@@ -278,6 +278,8 @@ pre.src .fn{color:#7fd6ff}
 .lex-bottom{margin:22px 0 8px}
 .lex-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 16px;border-radius:var(--r);border:1px solid rgba(127,127,127,.25);background:var(--surface);position:sticky;bottom:12px;z-index:5;box-shadow:0 8px 24px rgba(0,0,0,.08)}
 .lex-count{color:var(--fg-soft);font-weight:600}
+.lex-bar.warn{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--surface))}
+.lex-bar.warn .lex-count{color:var(--bad)}
 .lex-warn{display:none;margin-top:10px;padding:12px 14px;border-radius:var(--r);background:color-mix(in srgb,var(--bad) 10%,var(--surface));font-size:.9rem}
 .lex-warn .btn{margin-left:6px}
 .lex-res{margin:24px 0;padding:20px;border-radius:calc(var(--r)*1.4);background:var(--surface);border:1px solid rgba(127,127,127,.25)}
@@ -19599,7 +19601,9 @@ function lexExpected(t){ // la respuesta correcta, como texto
     case 'mcq': return lexTxt(t.opts[t.a]);
     case 'text': case 'term': case 'predict': return (t.a&&t.a.length)?String(t.a[0]):'';
     case 'order': return t.items.join(t.mono?'\n':'  →  ');
-    case 'fill': return t.blanks.map(b=>b[0]).join('  |  ');
+    case 'fill': { // blanks puede ser un array [[...]] o un objeto {nombre: [...]}
+      const bl=Array.isArray(t.blanks)?t.blanks:Object.values(t.blanks||{});
+      return bl.map(b=>Array.isArray(b)?b[0]:b).join('  |  '); }
     default: return t.solution||t.fix||'';
   }
 }
@@ -19610,20 +19614,27 @@ function lexRecord(X,ok,extra){
   v.innerHTML=`<div class="vh">${ICON('check')} Respuesta guardada</div><div style="color:var(--fg-soft);font-size:.85rem">Se corrige cuando finalices la lección. Hasta entonces la podés cambiar.</div>`;
   box.classList.add('answered'); lexCount(w);
 }
-function lexCount(w){ const lex=w.__lex, n=lex.l.tasks.length, a=Object.keys(lex.res).length; const c=w.querySelector('.lex-count'); if(c) c.textContent=`Respondiste ${a} de ${n}`; }
+function lexCount(w){ const lex=w.__lex, n=lex.l.tasks.length, a=Object.keys(lex.res).length; const c=w.querySelector('.lex-count'); const b=w.querySelector('.lex-bar');
+  if(b && b.classList.contains('warn')){ b.classList.remove('warn'); const f=b.querySelector('.btn-primary'); delete f.dataset.ok; f.innerHTML=ICON('check',15)+' Finalizar lección'; }
+  if(c) c.textContent=`Respondiste ${a} de ${n}`; }
 function lexBar(w){
   const bar=el('div','lex-bar');
   const cnt=el('span','lex-count',''); const fin=el('button','btn btn-primary',ICON('check',15)+' Finalizar lección');
-  const warn=el('div','lex-warn');
   fin.onclick=()=>{ const lex=w.__lex, n=lex.l.tasks.length, falt=n-Object.keys(lex.res).length;
-    if(falt>0 && !warn.dataset.ok){ warn.dataset.ok='1';
-      warn.innerHTML=`Te ${falt===1?'falta 1 ejercicio':'faltan '+falt+' ejercicios'} sin responder: cuentan como incorrectos. Para responderlos, buscá los que no dicen "Respuesta guardada". `;
-      const go2=el('button','btn btn-sm','Finalizar igual'); go2.onclick=()=>lexFinish(w); warn.appendChild(go2); warn.style.display='block'; return; }
+    // si faltan ejercicios, el primer clic avisa en la misma barra (siempre visible) y el segundo finaliza
+    if(falt>0 && !fin.dataset.ok){ fin.dataset.ok='1'; bar.classList.add('warn');
+      cnt.textContent=`Te ${falt===1?'falta 1 ejercicio':'faltan '+falt+' ejercicios'} sin responder (cuentan como incorrectos).`;
+      fin.innerHTML=ICON('check',15)+' Finalizar igual'; return; }
     lexFinish(w); };
-  bar.append(cnt,fin); const box=el('div','lex-bottom'); box.append(bar,warn);
+  bar.append(cnt,fin); const box=el('div','lex-bottom'); box.appendChild(bar);
   setTimeout(()=>lexCount(w),0); return box;
 }
 function lexFinish(w){
+  try{ lexFinishInner(w); }
+  catch(e){ console.error('lexFinish',e); w.__lex.done=false; LEX_QUIET=false;
+    const c=w.querySelector('.lex-count'); if(c) c.textContent='Hubo un error al corregir ('+(e.message||e)+'). Avisale a Claude con este mensaje.'; }
+}
+function lexFinishInner(w){
   const lex=w.__lex; if(lex.done) return; lex.done=true;
   const {m,l}=lex; const N=l.tasks.length; const items=[]; let ok=0, xp0=S.prog.xp||0;
   w.classList.remove('exam-on'); w.classList.add('exam-done');
@@ -19632,10 +19643,11 @@ function lexFinish(w){
     l.tasks.forEach((t,i)=>{
       const r=lex.res[i]||{ok:false,given:'',skip:true};
       const box=w.querySelector(`.ex[data-i="${i}"]`); const v=box.querySelector('.verdict');
-      if(r.ok){ ok++; markDone(t,i,m,l,v,r.xp||5,r.okHtml); }
-      else {
+      if(r.ok){ ok++; try{ markDone(t,i,m,l,v,r.xp||5,r.okHtml); }catch(e){ console.error('lex: ejercicio',i+1,e); } }
+      else { try{
         recordAttempt(taskKey(m.id,l.id,i),false);
-        const exp=lexExpected(t), mono=/^(predict|code|bug|js|sql|fill)$/.test(t.t)||t.mono;
+        let exp=''; try{ exp=lexExpected(t); }catch(e){}
+        const mono=/^(predict|code|bug|js|sql|fill)$/.test(t.t)||t.mono;
         const fmt=s=> mono?`<pre class="lex-pre">${esc(s)}</pre>`:`<b>${esc(s)}</b>`;
         v.className='verdict show no';
         v.innerHTML=`<div class="vh">${ICON('x')} ${r.skip?'Sin responder':'Incorrecto'}</div>`
@@ -19643,10 +19655,11 @@ function lexFinish(w){
           +(exp?`<div class="lex-row ok"><span>Respuesta correcta:</span> ${fmt(exp)}</div>`:'')
           +(t.why?`<div style="margin-top:6px;color:var(--fg-soft)">${rich(t.why)}</div>`:'')
           +(t.hint?`<div style="margin-top:4px;color:var(--fg-soft)"><b>Clave:</b> ${rich(t.hint)}</div>`:'');
-      }
-      if(box.__reveal) box.__reveal(r);
+      }catch(e){ console.error('lex: ejercicio',i+1,e); } }
+      try{ if(box.__reveal) box.__reveal(r); }catch(e){}
       box.classList.add(r.ok?'lex-ok':'lex-bad');
-      items.push({t,i,ok:!!r.ok,given:r.given||'',skip:!!r.skip,expected:lexExpected(t)});
+      let exp=''; try{ exp=lexExpected(t); }catch(e){}
+      items.push({t,i,ok:!!r.ok,given:r.given||'',skip:!!r.skip,expected:exp});
     });
   } finally { LEX_QUIET=false; }
   w.querySelectorAll('.ex button, .ex input, .ex textarea, .ex select').forEach(x=>x.disabled=true);
