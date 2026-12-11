@@ -19676,7 +19676,9 @@ function lexResults(res){
   const acts=el('div','lex-acts');
   if(!pass){ const pdf=el('button','btn btn-primary',ICON('book',15)+' Descargar PDF para estudiar'); const st=el('span','lex-pdfst','');
     pdf.onclick=async()=>{ pdf.disabled=true; st.textContent='Armando el PDF…'; try{ await lexPdf(res); st.textContent='✓ PDF descargado'; }catch(e){ console.error(e); st.textContent='No se pudo generar el PDF ('+(e.message||e)+').'; } pdf.disabled=false; };
-    acts.append(pdf,st); }
+    acts.append(pdf,st);
+    // al desaprobar, el PDF se descarga solo (el botón queda para volver a bajarlo)
+    setTimeout(async()=>{ await pdf.onclick(); pdf.innerHTML=ICON('book',15)+' Volver a descargar el PDF'; }, 400); }
   const again=el('button','btn'+(pass?' btn-primary':''),'↻ Reintentar lección'); again.onclick=()=>go('lesson',{mod:m.id,lesson:l.id});
   acts.appendChild(again);
   p.appendChild(acts);
