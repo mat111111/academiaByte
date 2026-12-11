@@ -89,6 +89,23 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .nav-i.active::before{content:"";position:absolute;left:-14px;top:14%;bottom:14%;width:4px;border-radius:0 4px 4px 0;background:var(--c,var(--brand))}
 .nav-sec{font-size:.64rem;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--faint);padding:14px 11px 5px;margin-top:2px}
 .nav-sec:first-child{margin-top:0;padding-top:4px}
+.vis-wrap{max-width:760px;margin:0 auto;padding:28px 20px}
+.vis-help{color:var(--fg-soft);margin:6px 0 16px}
+.vis-tools{display:flex;gap:8px;margin-bottom:18px}
+.vis-sec{border:1px solid rgba(127,127,127,.25);border-radius:var(--r);padding:12px 14px;margin-bottom:12px}
+.vis-sec-h{display:flex;align-items:center;gap:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:.8rem;cursor:pointer}
+.vis-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 14px;margin:10px 0 0 26px}
+.vis-items.off{opacity:.4;pointer-events:none}
+.vis-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.vis-lock{font-weight:400;text-transform:none;letter-spacing:0;color:var(--faint)}
+.vis-json{background:rgba(0,0,0,.06);border-radius:var(--r);padding:10px 12px;margin:10px 0;font-size:.85rem;white-space:pre-wrap;user-select:all}
+.vis-admin p{margin:0 0 10px}
+.vis-wait{padding:60px 20px;text-align:center;color:var(--fg-soft)}
+.vis-blocked{text-align:center;padding-top:80px}
+.vis-msg{align-self:center;font-size:.88rem;color:var(--fg-soft)}
+.vis-it{display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--fg-soft)}
+.vis-it .dot{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}
+.vis-sec input{width:17px;height:17px;accent-color:var(--brand,#7c5cff);cursor:pointer}
 .home-sec{font-size:1.25rem;margin:30px 0 14px;letter-spacing:-.01em;position:relative;padding-left:13px}
 .home-sec::before{content:"";position:absolute;left:0;top:.18em;bottom:.18em;width:4px;border-radius:3px;background:var(--brand)}
 .rail-foot{margin-top:auto;padding-top:12px}
@@ -248,6 +265,34 @@ pre.src .fn{color:#7fd6ff}
 .verdict .vh{font-weight:700;display:flex;align-items:center;gap:7px;margin-bottom:4px;font-family:var(--f-display)}
 .verdict.ok .vh{color:var(--ok)}.verdict.no .vh{color:var(--bad)}
 .verdict .xpget{color:var(--brand);font-weight:700}
+.verdict.pend{background:color-mix(in srgb,var(--c,var(--brand)) 8%,var(--surface));border:1px dashed color-mix(in srgb,var(--c,var(--brand)) 45%,transparent)}
+.verdict.pend .vh{color:var(--fg-soft)}
+.opt.sel{border-color:var(--c,var(--brand));background:color-mix(in srgb,var(--c,var(--brand)) 12%,var(--surface));box-shadow:0 0 0 2px color-mix(in srgb,var(--c,var(--brand)) 35%,transparent)}
+.lex.exam-on .ex-actions .btn-ghost{display:none}               /* sin "Ver solución" durante el examen */
+.lex.exam-on .fill-in.good,.lex.exam-on .fill-in.bad{border-color:inherit;background:transparent;color:inherit}
+.lex.exam-on .console .tcase{border-color:rgba(127,127,127,.3);background:transparent}
+.lex.exam-on .console .tcase>b,.lex.exam-on .console>div.dim:first-child{display:none}
+.lex .ex.lex-ok{box-shadow:inset 4px 0 0 var(--ok)} .lex .ex.lex-bad{box-shadow:inset 4px 0 0 var(--bad)}
+.lex-row{margin-top:6px}.lex-row>span{color:var(--muted);font-size:.84rem;margin-right:4px}.lex-row.ok b,.lex-row.ok .lex-pre{color:var(--ok)}
+.lex-pre{font-family:var(--f-mono);font-size:.8rem;white-space:pre-wrap;margin:4px 0 0;padding:8px 10px;border-radius:8px;background:rgba(127,127,127,.1)}
+.lex-bottom{margin:22px 0 8px}
+.lex-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 16px;border-radius:var(--r);border:1px solid rgba(127,127,127,.25);background:var(--surface);position:sticky;bottom:12px;z-index:5;box-shadow:0 8px 24px rgba(0,0,0,.08)}
+.lex-count{color:var(--fg-soft);font-weight:600}
+.lex-warn{display:none;margin-top:10px;padding:12px 14px;border-radius:var(--r);background:color-mix(in srgb,var(--bad) 10%,var(--surface));font-size:.9rem}
+.lex-warn .btn{margin-left:6px}
+.lex-res{margin:24px 0;padding:20px;border-radius:calc(var(--r)*1.4);background:var(--surface);border:1px solid rgba(127,127,127,.25)}
+.lex-res.pass{border-color:color-mix(in srgb,var(--ok) 55%,transparent)} .lex-res.fail{border-color:color-mix(in srgb,var(--bad) 50%,transparent)}
+.lex-score{display:flex;align-items:center;gap:18px;margin-bottom:14px}
+.lex-score .pct{font-family:var(--f-display);font-size:2.6rem;font-weight:800;line-height:1}
+.lex-res.pass .pct{color:var(--ok)} .lex-res.fail .pct{color:var(--bad)}
+.lex-title{font-weight:800;font-size:1.15rem;font-family:var(--f-display)} .lex-sub{color:var(--fg-soft);font-size:.9rem;margin-top:2px}
+.lex-h{font-weight:700;margin:16px 0 8px}.lex-h small{font-weight:400;color:var(--muted)}
+.lex-list{display:grid;gap:6px}
+.lex-item{display:flex;gap:8px;align-items:flex-start;text-align:left;padding:8px 10px;border-radius:10px;border:1px solid rgba(127,127,127,.2);background:transparent;color:inherit;font:inherit;font-size:.88rem;cursor:pointer}
+.lex-item .mk{font-weight:800;width:14px} .lex-item.ok .mk{color:var(--ok)} .lex-item.bad .mk{color:var(--bad)} .lex-item .n{color:var(--muted)}
+.lex-adv{margin-top:8px;padding:14px 16px;border-radius:var(--r);background:color-mix(in srgb,var(--brand) 9%,var(--surface))}
+.lex-adv-t{font-weight:700;margin:10px 0 4px} .lex-adv ul{margin:0;padding-left:20px} .lex-adv li{margin:3px 0;font-size:.9rem}
+.lex-acts{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:18px} .lex-pdfst{color:var(--fg-soft);font-size:.88rem}
 
 /* code editor exercise */
 .editor{border:1px solid var(--border2);border-radius:var(--r);overflow:hidden;background:#0b0d1c;margin-bottom:10px}
@@ -18510,6 +18555,7 @@ function avatarEl(id, cls, img){
 /* ---------- toast / levelup ---------- */
 let toastWrap;
 function toast(msg, icon){
+  if(LEX_QUIET && /XP/.test(msg)) return;   // al corregir una lección se muestra un solo aviso con el total
   if(!toastWrap){ toastWrap=el('div','toast-wrap'); document.body.appendChild(toastWrap); }
   const t=el('div','toast'); t.innerHTML=`<span class="tx">${icon||ICON('star')}</span><span>${msg}</span>`;
   toastWrap.appendChild(t); setTimeout(()=>{ t.style.transition='opacity .4s,transform .4s'; t.style.opacity='0'; t.style.transform='translateY(10px)'; setTimeout(()=>t.remove(),400); }, 2600);
@@ -18708,6 +18754,61 @@ function sectionNavItems(sec){
   return out;
 }
 const NAVS = SECTIONS.flatMap(sectionNavItems);
+/* ===== VISIBILIDAD (#visibilidad): ocultar secciones o ítems del menú y de la home =====
+   Se guarda en localStorage ('ab_hidden') como {secs:[títulos], items:[ids de nav]}.
+   Lo oculto acá solo saca el ítem del menú; lo oculto PARA TODOS además se bloquea por URL (ver blockedForVisitors). */
+function hiddenPrefs(){ try{ const h=JSON.parse(localStorage.getItem('ab_hidden')||'null'); if(h&&Array.isArray(h.secs)&&Array.isArray(h.items)) return h; }catch(e){} return {secs:[],items:[]}; }
+function saveHidden(h){ try{ localStorage.setItem('ab_hidden',JSON.stringify(h)); }catch(e){} }
+/* Lista PARA TODOS: viene del archivo visibilidad.json del repo (al lado de index.html).
+   Lo que esté ahí se oculta a cualquier visitante. Se edita en GitHub y se publica con un commit. */
+let GLOBAL_HIDDEN={secs:[],items:[]};
+function normHidden(h){ const ok=a=>Array.isArray(a)?a.filter(x=>typeof x==='string'):[]; return {secs:ok(h&&h.secs), items:ok(h&&h.items)}; }
+function isSecHidden(sec){ return !!sec.title && (hiddenPrefs().secs.includes(sec.title) || GLOBAL_HIDDEN.secs.includes(sec.title)); }
+function isItemHidden(id){ return id!=='home' && (hiddenPrefs().items.includes(id) || GLOBAL_HIDDEN.items.includes(id)); }
+let VIS_SERVER=false;   // true si la página la sirve tu servidor (Docker) y existe /api/visibilidad
+let VIS_ADMIN=null;     // {usuario} si hay sesión de admin iniciada, si no null
+async function fetchGlobalHidden(){
+  // 1° intento: tu servidor propio. 2° intento: el archivo estático (GitHub Pages).
+  try{ const r=await fetch('api/visibilidad',{cache:'no-store',signal:AbortSignal.timeout(4000)}); if(r.ok){ VIS_SERVER=true; return normHidden(await r.json()); } }catch(e){}
+  try{ const r=await fetch('visibilidad.json?v='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(4000)}); if(r.ok) return normHidden(await r.json()); }catch(e){}
+  return null;
+}
+async function fetchAdmin(){
+  if(!VIS_SERVER){ VIS_ADMIN=null; return; }
+  try{ const r=await fetch('api/me',{cache:'no-store',signal:AbortSignal.timeout(4000)}); const j=await r.json(); VIS_ADMIN=j.admin?{usuario:j.usuario}:null; }catch(e){ VIS_ADMIN=null; }
+}
+/* ---- Bloqueo por URL: un módulo oculto PARA TODOS tampoco se abre escribiendo su dirección ----
+   (el admin logueado sí puede entrar, para revisarlo). Lo oculto "solo en este navegador" no se bloquea. */
+let VIS_READY=false; // false mientras todavía no llegó la lista de ocultos: no mostramos módulos a ciegas
+function routeNavId(view,p){            // qué ítem del menú corresponde a cada ruta
+  if(view==='module'||view==='lesson') return 'mod:'+p.mod;   // #m-python, #l-python-x → mod:python
+  if(view==='game') return 'games';                           // #g-arena → Juegos
+  return view;                                                // #taller → taller, #ranking → ranking…
+}
+function blockedForVisitors(id){
+  if(!id||id==='home'||id==='visibilidad'||VIS_ADMIN) return false;
+  if(GLOBAL_HIDDEN.items.includes(id)) return true;          // el ítem está oculto
+  const secs=SECTIONS.filter(sec=>sectionNavItems(sec).some(n=>n.id===id));
+  return secs.length>0 && secs.every(sec=>sec.title && GLOBAL_HIDDEN.secs.includes(sec.title)); // o toda su sección
+}
+function renderBlocked(main){
+  const w=el('div','vis-wrap vis-blocked');
+  w.appendChild(el('h1','','Módulo no disponible'));
+  w.appendChild(el('p','vis-help','Este contenido está desactivado por el administrador.'));
+  const b=el('button','btn btn-primary','Volver al inicio'); b.onclick=()=>go('home'); w.appendChild(b);
+  main.appendChild(w);
+}
+async function loadGlobalHidden(){
+  try{
+    const h=await fetchGlobalHidden(); if(h) GLOBAL_HIDDEN=h;
+    await fetchAdmin();
+  }finally{
+    VIS_READY=true;
+    go(S.view,{mod:S.mod,lesson:S.lesson,game:S.game});   // dibuja (o bloquea) la vista con la lista ya cargada
+  }
+}
+
+function visibleSectionItems(sec){ if(isSecHidden(sec)) return []; return sectionNavItems(sec).filter(n=>!isItemHidden(n.id)); }
 function navTarget(id){ if(id==='home')return{view:'home'}; if(id.startsWith('mod:'))return{view:'module',mod:id.slice(4)}; return {view:id}; }
 function currentNavId(){ if(S.view==='home')return'home'; if(S.view==='module'||S.view==='lesson')return'mod:'+S.mod; if(S.view==='game')return'games'; return S.view; }
 
@@ -18717,7 +18818,7 @@ function renderRail(){
   brand.onclick=e=>{e.preventDefault();go('home');}; rail.appendChild(brand);
   const nav=el('nav','nav');
   SECTIONS.forEach(sec=>{
-    const items=sectionNavItems(sec); if(!items.length) return;
+    const items=visibleSectionItems(sec); if(!items.length) return;
     if(sec.title) nav.appendChild(el('div','nav-sec', esc(sec.title)));
     items.forEach(n=>{ const b=el('button','nav-i'); b.style.setProperty('--c','var(--'+n.c+')');
       b.innerHTML=`<span class="dot"></span><span>${n.label}</span>`;
@@ -19241,6 +19342,9 @@ function go(view, p){
   if(view!=='taller') tlLeave();
   renderRail();
   const main=$('#main'); main.innerHTML='';
+  const navId=routeNavId(view,S);
+  if(!VIS_READY && navId!=='home' && navId!=='visibilidad'){ main.appendChild(el('div','vis-wait','Cargando…')); return; }
+  if(blockedForVisitors(navId)){ renderBlocked(main); applyLang(); return; }
   if(view==='home') renderHome(main);
   else if(view==='module') renderModule(main);
   else if(view==='lesson') renderLesson(main);
@@ -19258,6 +19362,7 @@ function go(view, p){
   else if(view==='contact') renderContact(main);
   else if(view==='taller') renderTaller(main);
   else if(view==='guia2p') renderGuia2p(main);
+  else if(view==='visibilidad') renderVisibilidad(main);
   applyLang();
 }
 
@@ -19384,9 +19489,10 @@ function renderHome(main){
 
   SECTIONS.forEach(sec=>{
     if(!sec.title) return; // "Inicio" no se muestra como sección en la home
+    if(isSecHidden(sec)) return; // oculta desde #visibilidad
     const grid=el('div','mods'); let n=0;
-    (sec.mods||[]).forEach(id=>{ const m=MODS.find(x=>x.id===id); if(m){ grid.appendChild(cardForMod(m)); n++; } });
-    (sec.items||[]).forEach(id=>{ if(FEAT[id]&&FEATCARD[id]){ grid.appendChild(cardFor(id)); n++; } });
+    (sec.mods||[]).forEach(id=>{ if(isItemHidden('mod:'+id)) return; const m=MODS.find(x=>x.id===id); if(m){ grid.appendChild(cardForMod(m)); n++; } });
+    (sec.items||[]).forEach(id=>{ if(isItemHidden(id)) return; if(FEAT[id]&&FEATCARD[id]){ grid.appendChild(cardFor(id)); n++; } });
     if(!n) return;
     w.appendChild(el('h2','home-sec', esc(sec.title)));
     w.appendChild(grid);
@@ -19456,8 +19562,11 @@ function renderLesson(main){
   const art=el('div','article'); renderBlocks(art, l.body, m); w.appendChild(art);
   // ejercicios
   w.appendChild(el('h3','', 'Ejercicios'));
-  w.appendChild(el('p','',`<span style="color:var(--muted);font-size:.88rem">Resolvé para ganar XP. Las respuestas se corrigen al instante.</span>`));
-  l.tasks.forEach((t,i)=> w.appendChild(renderTask(t,i,m,l)) );
+  w.appendChild(el('p','',`<span style="color:var(--muted);font-size:.88rem">Respondé todos los ejercicios y tocá <b>Finalizar lección</b>: ahí ves tu nota, las respuestas correctas y el porqué. Necesitás <b>${LEX_PASS}%</b> para aprobar.</span>`));
+  const lexw=el('div','lex exam-on'); lexw.__lex={m,l,res:{},done:false};
+  LEX_BUILD=true; try{ l.tasks.forEach((t,i)=> lexw.appendChild(renderTask(t,i,m,l)) ); } finally { LEX_BUILD=false; }
+  lexw.appendChild(lexBar(lexw));
+  w.appendChild(lexw);
   // recap
   if(l.recap){ const r=el('div','recap'); r.innerHTML=`<h4>${ICON('bulb')} Para llevarte</h4><div class="cols">
     <div><div class="lbl">Recordá</div><ul>${l.recap.remember.map(x=>'<li>'+rich(x)+'</li>').join('')}</ul></div>
@@ -19470,6 +19579,291 @@ function renderLesson(main){
   w.appendChild(nav);
   v.appendChild(w); main.appendChild(v);
 }
+/* ================= LECCIÓN CON CORRECCIÓN AL FINAL =================
+   Mientras el contenedor .lex tiene la clase "exam-on", markDone/verdictBad no muestran si está bien:
+   guardan el resultado en lex.res[i]. Al tocar "Finalizar lección" se corrige todo junto. */
+const LEX_PASS=80;      // porcentaje para aprobar
+var LEX_BUILD=false;    // true mientras se dibujan los ejercicios de una lección
+var LEX_QUIET=false;    // evita 10 confetis juntos al corregir
+function lexOf(v){ const box=v&&v.closest&&v.closest('.ex'); const w=box&&box.closest('.lex.exam-on'); return (w&&w.__lex)?{box,w,lex:w.__lex}:null; }
+const lexTxt=h=>{ const d=document.createElement('div'); d.innerHTML=String(h==null?'':h); return d.textContent.replace(/\s+\n/g,'\n').trim(); };
+function lexGiven(box,t){ // lo que respondió el alumno, como texto
+  const cut=s=>{ s=String(s||'').trim(); return s.length>700?s.slice(0,700)+'…':s; };
+  if(t.t==='mcq'){ const b=box.querySelector('.opt.sel'); return b?lexTxt(b.lastElementChild.innerHTML):''; }
+  if(t.t==='fill') return [...box.querySelectorAll('.fill-in')].map(x=>x.value.trim()||'—').join('  |  ');
+  if(t.t==='order') return [...box.querySelectorAll('.parsons .pz')].map(p=>(p.children[1]||p).textContent.trim()).join(t.mono?'\n':'  →  ');
+  const ta=box.querySelector('textarea, input.ex-input'); return cut(ta&&ta.value);
+}
+function lexExpected(t){ // la respuesta correcta, como texto
+  switch(t.t){
+    case 'mcq': return lexTxt(t.opts[t.a]);
+    case 'text': case 'term': case 'predict': return (t.a&&t.a.length)?String(t.a[0]):'';
+    case 'order': return t.items.join(t.mono?'\n':'  →  ');
+    case 'fill': return t.blanks.map(b=>b[0]).join('  |  ');
+    default: return t.solution||t.fix||'';
+  }
+}
+function lexRecord(X,ok,extra){
+  const {box,w,lex}=X; const i=+box.dataset.i; const t=lex.l.tasks[i];
+  lex.res[i]=Object.assign({ok,given:lexGiven(box,t)},extra);
+  const v=box.querySelector('.verdict'); v.className='verdict show pend';
+  v.innerHTML=`<div class="vh">${ICON('check')} Respuesta guardada</div><div style="color:var(--fg-soft);font-size:.85rem">Se corrige cuando finalices la lección. Hasta entonces la podés cambiar.</div>`;
+  box.classList.add('answered'); lexCount(w);
+}
+function lexCount(w){ const lex=w.__lex, n=lex.l.tasks.length, a=Object.keys(lex.res).length; const c=w.querySelector('.lex-count'); if(c) c.textContent=`Respondiste ${a} de ${n}`; }
+function lexBar(w){
+  const bar=el('div','lex-bar');
+  const cnt=el('span','lex-count',''); const fin=el('button','btn btn-primary',ICON('check',15)+' Finalizar lección');
+  const warn=el('div','lex-warn');
+  fin.onclick=()=>{ const lex=w.__lex, n=lex.l.tasks.length, falt=n-Object.keys(lex.res).length;
+    if(falt>0 && !warn.dataset.ok){ warn.dataset.ok='1';
+      warn.innerHTML=`Te ${falt===1?'falta 1 ejercicio':'faltan '+falt+' ejercicios'} sin responder: cuentan como incorrectos. Para responderlos, buscá los que no dicen "Respuesta guardada". `;
+      const go2=el('button','btn btn-sm','Finalizar igual'); go2.onclick=()=>lexFinish(w); warn.appendChild(go2); warn.style.display='block'; return; }
+    lexFinish(w); };
+  bar.append(cnt,fin); const box=el('div','lex-bottom'); box.append(bar,warn);
+  setTimeout(()=>lexCount(w),0); return box;
+}
+function lexFinish(w){
+  const lex=w.__lex; if(lex.done) return; lex.done=true;
+  const {m,l}=lex; const N=l.tasks.length; const items=[]; let ok=0, xp0=S.prog.xp||0;
+  w.classList.remove('exam-on'); w.classList.add('exam-done');
+  LEX_QUIET=true;
+  try{
+    l.tasks.forEach((t,i)=>{
+      const r=lex.res[i]||{ok:false,given:'',skip:true};
+      const box=w.querySelector(`.ex[data-i="${i}"]`); const v=box.querySelector('.verdict');
+      if(r.ok){ ok++; markDone(t,i,m,l,v,r.xp||5,r.okHtml); }
+      else {
+        recordAttempt(taskKey(m.id,l.id,i),false);
+        const exp=lexExpected(t), mono=/^(predict|code|bug|js|sql|fill)$/.test(t.t)||t.mono;
+        const fmt=s=> mono?`<pre class="lex-pre">${esc(s)}</pre>`:`<b>${esc(s)}</b>`;
+        v.className='verdict show no';
+        v.innerHTML=`<div class="vh">${ICON('x')} ${r.skip?'Sin responder':'Incorrecto'}</div>`
+          +(r.given?`<div class="lex-row"><span>Tu respuesta:</span> ${fmt(r.given)}</div>`:'')
+          +(exp?`<div class="lex-row ok"><span>Respuesta correcta:</span> ${fmt(exp)}</div>`:'')
+          +(t.why?`<div style="margin-top:6px;color:var(--fg-soft)">${rich(t.why)}</div>`:'')
+          +(t.hint?`<div style="margin-top:4px;color:var(--fg-soft)"><b>Clave:</b> ${rich(t.hint)}</div>`:'');
+      }
+      if(box.__reveal) box.__reveal(r);
+      box.classList.add(r.ok?'lex-ok':'lex-bad');
+      items.push({t,i,ok:!!r.ok,given:r.given||'',skip:!!r.skip,expected:lexExpected(t)});
+    });
+  } finally { LEX_QUIET=false; }
+  w.querySelectorAll('.ex button, .ex input, .ex textarea, .ex select').forEach(x=>x.disabled=true);
+  const pct=Math.round(ok/N*100), pass=pct>=LEX_PASS;
+  const res={m,l,items,ok,N,pct,pass,xp:Math.max(0,(S.prog.xp||0)-xp0),fecha:new Date()};
+  try{ const k='ab_lex_'+m.id+':'+l.id; const prev=JSON.parse(localStorage.getItem(k)||'null'); localStorage.setItem(k,JSON.stringify({pct,ok,N,best:Math.max(pct,prev&&prev.best||0),fecha:Date.now(),intentos:((prev&&prev.intentos)||0)+1})); }catch(e){}
+  if(pass && S.prog.effectsOn && S.prog.effectsOn.includes('fx_confeti')) confetti();
+  if(res.xp) toast(`+${res.xp} XP · ${ok} de ${N} correctas`);
+  const panel=lexResults(res); w.querySelector('.lex-bottom').replaceWith(panel);
+  panel.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function lexResults(res){
+  const {m,l,items,ok,N,pct,pass}=res;
+  const p=el('div','lex-res '+(pass?'pass':'fail'));
+  p.appendChild(el('div','lex-score',`<div class="pct">${pct}%</div><div><div class="lex-title">${pass?'¡Aprobaste la lección!':'No llegaste al '+LEX_PASS+'%'}</div>
+    <div class="lex-sub">${ok} de ${N} correctas${res.xp?` · +${res.xp} XP`:''} · para aprobar necesitás ${LEX_PASS}%</div></div>`));
+  const list=el('div','lex-list');
+  items.forEach(it=>{ const r=el('button','lex-item '+(it.ok?'ok':'bad'),`<span class="mk">${it.ok?'✓':'✗'}</span><span class="n">${it.i+1}.</span><span class="q">${esc(lexTxt(it.t.q).slice(0,110))}</span>`);
+    r.onclick=()=>{ const b=document.querySelector(`.lex .ex[data-i="${it.i}"]`); if(b) b.scrollIntoView({behavior:'smooth',block:'center'}); }; list.appendChild(r); });
+  p.appendChild(el('div','lex-h','Ejercicio por ejercicio <small>(tocá uno para ver tu respuesta y la correcta)</small>')); p.appendChild(list);
+  if(!pass){
+    const adv=lexAdvice(res); res.advice=adv;
+    const a=el('div','lex-adv'); a.appendChild(el('div','lex-h','Recomendaciones para la próxima'));
+    adv.forEach(g=>{ a.appendChild(el('div','lex-adv-t',esc(g.t))); a.appendChild(el('ul','',g.items.map(x=>'<li>'+x+'</li>').join(''))); });
+    p.appendChild(a);
+  }
+  const acts=el('div','lex-acts');
+  if(!pass){ const pdf=el('button','btn btn-primary',ICON('book',15)+' Descargar PDF para estudiar'); const st=el('span','lex-pdfst','');
+    pdf.onclick=async()=>{ pdf.disabled=true; st.textContent='Armando el PDF…'; try{ await lexPdf(res); st.textContent='✓ PDF descargado'; }catch(e){ console.error(e); st.textContent='No se pudo generar el PDF ('+(e.message||e)+').'; } pdf.disabled=false; };
+    acts.append(pdf,st); }
+  const again=el('button','btn'+(pass?' btn-primary':''),'↻ Reintentar lección'); again.onclick=()=>go('lesson',{mod:m.id,lesson:l.id});
+  acts.appendChild(again);
+  p.appendChild(acts);
+  return p;
+}
+
+/* ---------- Recomendaciones según los errores ---------- */
+function lexFecha(d){ const x=new Date(); x.setDate(x.getDate()+d); return x.toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'numeric'}); }
+function lexAdvice(res){
+  const {items,l,N,ok,pct}=res; const bad=items.filter(x=>!x.ok); const out=[];
+  const of=tipos=>bad.filter(x=>tipos.includes(x.t.t));
+  const skipped=bad.filter(x=>x.skip);
+  const faltan=Math.max(0,Math.ceil(LEX_PASS/100*N)-ok);
+
+  const diag=[];
+  if(pct<50) diag.push('Sacaste menos de la mitad: el problema está en la <b>base</b> del tema, no en detalles. Antes de reintentar, leé completa la teoría del PDF, sin apuro.');
+  else diag.push(`Estás cerca: te ${faltan===1?'faltó 1 respuesta':'faltaron '+faltan+' respuestas'} para aprobar. Concentrate solo en los ${bad.length} ejercicios que fallaste.`);
+  if(skipped.length) diag.push(`Dejaste ${skipped.length===1?'1 ejercicio':skipped.length+' ejercicios'} sin responder. La próxima, respondé todo aunque dudes: una respuesta pensada vale más que una en blanco, y el error también te enseña.`);
+  out.push({t:'Qué pasó',items:diag});
+
+  const tipo=[];
+  const mc=of(['mcq']); if(mc.length) tipo.push(`<b>Opción múltiple (${mc.length} mal):</b> antes de leer las opciones, respondé la pregunta con tus palabras y después buscá la que coincide. Para cada opción que descartás, decí por qué es falsa. Desconfiá de "siempre", "nunca" y "solo".`);
+  const pr=of(['predict']); if(pr.length) tipo.push(`<b>Predecir la salida (${pr.length} mal):</b> no lo resuelvas "a ojo". Hacé una tabla con una columna por variable y una fila por línea ejecutada, y anotá cada valor. La salida tiene que ser exacta: espacios y saltos de línea cuentan.`);
+  const tx=of(['text','term']); if(tx.length){
+    const conceptos=tx.map(x=>x.expected).filter(e=>e && /[a-záéíóúñ]{3,}/i.test(e)).slice(0,6);   // palabras, no resultados numéricos
+    const calculos=tx.length-conceptos.length;
+    if(conceptos.length) tipo.push(`<b>Conceptos para recordar (${conceptos.length} mal):</b> armá tarjetas (pregunta adelante, respuesta atrás) con: ${conceptos.map(s=>'<b>'+esc(s)+'</b>').join(', ')}. Decí la respuesta en voz alta antes de dar vuelta la tarjeta.`);
+    if(calculos>0) tipo.push(`<b>Cálculos y respuestas cortas (${calculos} mal):</b> no memorices resultados: escribí el procedimiento completo, paso a paso, y verificá cada paso con la regla de la teoría. El error casi siempre está en un paso intermedio, no en la cuenta final.`); }
+  const od=of(['order']); if(od.length) tipo.push(`<b>Ordenar pasos (${od.length} mal):</b> para cada paso preguntate "¿qué tiene que estar hecho antes?". Así el orden sale del razonamiento y no de la memoria.`);
+  const fl=of(['fill']); if(fl.length) tipo.push(`<b>Completar código (${fl.length} mal):</b> son errores de sintaxis. Copiá a mano el código completo una vez y después reescribilo de memoria, hasta que salga sin mirar.`);
+  const cd=of(['code','bug','js','sql']); if(cd.length) tipo.push(`<b>Programar o corregir código (${cd.length} mal):</b> antes de escribir, definí qué entra, qué tiene que salir y qué restricciones hay. Probá con un caso borde (0, vacío, negativo) y compará tu código con la solución del PDF línea por línea.`);
+  if(tipo.length) out.push({t:'Según el tipo de error',items:tipo});
+
+  const claves=[...new Set(bad.map(x=>x.t.hint||x.t.why).filter(Boolean))].slice(0,6).map(h=>rich(h));
+  if(claves.length) out.push({t:'Ideas clave que te faltaron',items:claves});
+  if(l.recap&&l.recap.pitfalls&&l.recap.pitfalls.length) out.push({t:'Errores típicos de este tema (que no te pasen)',items:l.recap.pitfalls.map(x=>rich(x))});
+
+  out.push({t:'Cómo estudiarlo',items:[
+    '<b>Hoy:</b> leé el PDF y rehacé en papel los ejercicios que fallaste, <b>sin mirar la solución</b>. Recién después corregite.',
+    `<b>Mañana (${lexFecha(1)}):</b> explicá el tema en voz alta como si se lo enseñaras a alguien. Donde te trabás, ahí está lo que falta.`,
+    `<b>En 3 días (${lexFecha(3)}):</b> resolvé la sección "Practicá" del PDF y reintentá la lección. Objetivo: ${LEX_PASS}% o más.`,
+    `<b>En una semana (${lexFecha(7)}):</b> repasá las tarjetas y volvé a hacer la lección para confirmar que no se te olvidó.`,
+    '<b>Intercalá:</b> si estudiás otra lección del mismo módulo, alterná ejercicios de las dos en vez de hacer todos los de una seguidos.'
+  ]});
+  return out;
+}
+
+/* ---------- PDF de estudio (jsPDF + fuentes DejaVu, todo dentro de assets/) ---------- */
+let LEX_FONTS=null;
+function lexScript(src){ return new Promise((ok,ko)=>{ const sc=document.createElement('script'); sc.src=src; sc.onload=ok; sc.onerror=()=>ko(new Error('no se pudo cargar '+src)); document.head.appendChild(sc); }); }
+async function lexLoadPdf(){
+  if(!window.jspdf) await lexScript('assets/vendor/jspdf.umd.min.js');
+  if(LEX_FONTS) return LEX_FONTS;
+  // las fuentes se pasan a base64 para registrarlas en jsPDF (DejaVu tiene ∈, ⊆, ≤, flechas, griego, cirílico…)
+  const b64=async u=>{ const r=await fetch(u); if(!r.ok) throw new Error('falta '+u); const buf=new Uint8Array(await r.arrayBuffer()); let s=''; for(let i=0;i<buf.length;i+=0x8000) s+=String.fromCharCode.apply(null,buf.subarray(i,i+0x8000)); return btoa(s); };
+  const [reg,bold,mono]=await Promise.all(['DejaVuSans.ttf','DejaVuSans-Bold.ttf','DejaVuSansMono.ttf'].map(f=>b64('assets/fonts/'+f)));
+  return (LEX_FONTS={reg,bold,mono});
+}
+async function lexLoadAmp(){
+  if(!window.AB_AMPLIACIONES){ try{ await lexScript('assets/ampliaciones.js'); }catch(e){} }
+  return window.AB_AMPLIACIONES||{};
+}
+async function lexPdf(res){
+  const {m,l,items,N,ok,pct}=res; const bad=items.filter(x=>!x.ok);
+  const F=await lexLoadPdf(); const AMP=(await lexLoadAmp())[m.id+':'+l.id];
+  const {jsPDF}=window.jspdf; const doc=new jsPDF({unit:'mm',format:'a4'});
+  doc.addFileToVFS('DV.ttf',F.reg); doc.addFont('DV.ttf','DV','normal');
+  doc.addFileToVFS('DVB.ttf',F.bold); doc.addFont('DVB.ttf','DV','bold');
+  doc.addFileToVFS('DVM.ttf',F.mono); doc.addFont('DVM.ttf','DVM','normal');
+  const W=210,H=297,M=18,CW=W-2*M, PT=0.3528; let y=M;
+  const C={brand:[232,164,12],ok:[28,140,84],bad:[200,50,66],ink:[29,32,51],soft:[92,98,122],line:[222,224,234],box:[244,245,250],key:[255,247,224]};
+  const T=s=>lexTxt(rich(String(s==null?'':s))).replace(/ /g,' ');   // misma notación que la página ({{…}}, <b>, <code>)
+  const RAW=s=>String(s==null?'':s);
+  const lineH=size=>size*PT*1.42;
+  function need(h){ if(y+h>H-M-6){ doc.addPage(); y=M; } }
+  function txt(s,o={}){
+    const size=o.size||10.5, font=o.mono?'DVM':'DV', ind=o.ind||0, w=(o.w||CW)-ind, lh=lineH(size);
+    doc.setFont(font,o.bold?'bold':'normal'); doc.setFontSize(size); doc.setTextColor(...(o.c||C.ink));
+    String(s).split('\n').forEach(par=>{ (doc.splitTextToSize(par||' ',w)).forEach(ln=>{ need(lh);
+      if(o.bg){ doc.setFillColor(...o.bg); doc.rect(M+(o.bgx||0),y-0.6,CW-(o.bgx||0),lh,'F'); }
+      if(o.bar){ doc.setFillColor(...o.bar); doc.rect(M,y-0.6,1.2,lh,'F'); }
+      doc.text(ln,M+ind,y+lh*0.72); y+=lh; }); });
+    y+=(o.after==null?2:o.after);
+  }
+  const h1=s=>{ need(16); y+=4; txt(s,{size:17,bold:true,after:1}); doc.setDrawColor(...C.brand); doc.setLineWidth(0.8); doc.line(M,y,M+28,y); y+=6; };
+  const h2=s=>{ need(12); y+=2; txt(s,{size:13,bold:true,c:C.ink,after:2}); };
+  const h3=(s,c)=>{ need(10); y+=1; txt(s,{size:11,bold:true,c:c||C.soft,after:1.5}); };
+  const p=(s,o)=>txt(T(s),Object.assign({size:10.3},o||{}));
+  const code=s=>{ y+=1; txt(String(s).replace(/\t/g,'    '),{mono:true,size:8.6,bg:C.box,ind:3,after:3}); };
+  const bullets=(arr,num,html)=>arr.forEach((it,k)=>{ const mark=num?(k+1)+'.':'•'; const size=10.3, lh=lineH(size);
+    need(lh); doc.setFont('DV','normal'); doc.setFontSize(size); doc.setTextColor(...C.soft); doc.text(mark,M+1,y+lh*0.72);
+    txt(html?lexTxt(it):T(it),{size,ind:7,after:1.2}); });   // html: el texto ya viene formateado (recomendaciones)
+  const callout=(titulo,s,col)=>{ y+=1; need(lineH(10)*3); if(titulo) txt(titulo,{size:9.5,bold:true,c:col,bar:col,ind:4,bg:C.box,after:0}); txt(T(s),{size:10,bar:col,ind:4,bg:C.box,after:3}); };
+  function table(head,rows){
+    const n=head.length, cw=CW/n, size=8.8, lh=lineH(size);
+    const row=(cells,hd)=>{ doc.setFont('DV',hd?'bold':'normal'); doc.setFontSize(size);
+      const parts=cells.map(c=>doc.splitTextToSize(T(c),cw-3)); const h=Math.max(...parts.map(x=>x.length))*lh+2.4; need(h);
+      if(hd){ doc.setFillColor(...C.box); doc.rect(M,y,CW,h,'F'); }
+      doc.setTextColor(...C.ink); parts.forEach((ls,k)=>ls.forEach((ln,j)=>doc.text(ln,M+k*cw+1.5,y+1.2+lh*(j+0.72))));
+      doc.setDrawColor(...C.line); doc.setLineWidth(0.2); doc.line(M,y+h,M+CW,y+h); y+=h; };
+    y+=1; row(head,true); rows.forEach(r=>row(r,false)); y+=3;
+  }
+  const SIMS='Esta parte tiene una herramienta interactiva en la página: abrila para practicar con valores propios.';
+
+  // ---------- portada ----------
+  doc.setFillColor(...C.brand); doc.rect(0,0,W,9,'F'); y=24;
+  txt('GUÍA DE ESTUDIO · ACADEMIA BYTE',{size:9,bold:true,c:C.soft,after:2});
+  txt(T(l.title),{size:22,bold:true,after:1}); txt(m.name,{size:12,c:C.soft,after:6});
+  const sc=pct>=LEX_PASS?C.ok:C.bad; doc.setFillColor(...C.box); doc.roundedRect(M,y,CW,22,3,3,'F');
+  doc.setFont('DV','bold'); doc.setFontSize(26); doc.setTextColor(...sc); doc.text(pct+'%',M+6,y+14.5);
+  doc.setFontSize(11); doc.setTextColor(...C.ink); doc.text(`${ok} de ${N} correctas`,M+40,y+9.5);
+  doc.setFont('DV','normal'); doc.setFontSize(9.5); doc.setTextColor(...C.soft); doc.text(`Para aprobar: ${LEX_PASS}% · ${new Date().toLocaleDateString('es-AR',{day:'numeric',month:'long',year:'numeric'})}`,M+40,y+15.5); y+=30;
+  p('Cómo usar esta guía: primero mirá tus errores (sección 1) y las recomendaciones (2). Después estudiá la teoría (3) y el contenido ampliado (4), que va más allá de la página. Cerrá con la práctica (6) sin mirar las soluciones, y seguí el plan de repaso (7).',{c:C.soft});
+  if(l.goal) callout('OBJETIVO DE LA LECCIÓN',l.goal,C.brand);
+
+  // ---------- 1. errores ----------
+  h1('1. Tus errores, uno por uno');
+  bad.forEach(it=>{ const t=it.t;
+    h3(`Ejercicio ${it.i+1} · ${EXLBL[t.t]||'Ejercicio'}${it.skip?' · sin responder':''}`,C.bad);
+    p(t.q,{after:1.5}); if(t.code && (t.t==='predict'||t.t==='bug')) code(t.code);
+    const mono=/^(predict|code|bug|js|sql|fill)$/.test(t.t)||t.mono;
+    if(!it.skip && it.given){ txt('Tu respuesta:',{size:9,bold:true,c:C.bad,after:0.5}); mono?code(it.given):txt(RAW(it.given),{size:10.3,after:1.5}); }
+    if(it.expected){ txt('Respuesta correcta:',{size:9,bold:true,c:C.ok,after:0.5}); mono?code(it.expected):txt(RAW(it.expected),{size:10.3,bold:true,after:1.5}); }
+    if(t.why) callout('POR QUÉ',t.why,C.ok);
+    if(t.hint) callout('LA CLAVE PARA NO EQUIVOCARTE',t.hint,C.brand);
+    y+=2;
+  });
+
+  // ---------- 2. recomendaciones ----------
+  h1('2. Recomendaciones para vos');
+  (res.advice||lexAdvice(res)).forEach(g=>{ h3(g.t); bullets(g.items,false,true); });
+
+  // ---------- 3. teoría ----------
+  h1('3. Teoría de la lección');
+  (l.body||[]).forEach(b=>{ const [k,...a]=b;
+    if(k==='h') h2(T(a[0]));
+    else if(k==='p') p(a[0]);
+    else if(k==='ul') bullets(a[0]);
+    else if(k==='ol') bullets(a[0],true);
+    else if(k==='code') code(a[1]);
+    else if(k==='table') table(a[0],a[1]);
+    else if(k==='key') callout('CLAVE',a[0],C.brand);
+    else if(k==='tip') callout('TIP',a[0],C.ok);
+    else if(k==='warn') callout('ATENCIÓN',a[0],C.bad);
+    else if(k==='info') callout('DATO',a[0],C.soft);
+    else if(k==='playground'&&a[0]){ if(a[0].intro) p(a[0].intro); if(a[0].query) code(a[0].query); }
+    else if(['sim','tool','diagram','schema'].includes(k)) p(SIMS,{c:C.soft,size:9.5});
+  });
+
+  // ---------- 4. ampliado ----------
+  h1('4. Contenido ampliado');
+  if(AMP){
+    if(AMP.mas&&AMP.mas.length){ h2('Más a fondo'); AMP.mas.forEach(x=>p(x)); }
+    if(AMP.ej){ h2('Ejemplo resuelto paso a paso'); if(AMP.ej.t) p(AMP.ej.t,{bold:true}); if(AMP.ej.code) code(AMP.ej.code); bullets(AMP.ej.p||[],true); }
+    if(AMP.conf&&AMP.conf.length){ h2('Confusiones frecuentes'); bullets(AMP.conf); }
+    if(AMP.tips&&AMP.tips.length){ h2('Trucos para recordarlo'); bullets(AMP.tips); }
+  } else p('Todavía no hay contenido ampliado para esta lección. Repasá la teoría y los errores de arriba.',{c:C.soft});
+
+  // ---------- 5. para llevarte ----------
+  if(l.recap){ h1('5. Para llevarte');
+    if(l.recap.remember){ h3('Recordá',C.ok); bullets(l.recap.remember); }
+    if(l.recap.pitfalls){ h3('Errores típicos a evitar',C.bad); bullets(l.recap.pitfalls); } }
+
+  // ---------- 6. practicá ----------
+  const prac=[...((AMP&&AMP.prac)||[])];
+  bad.forEach(it=>{ if(it.expected && prac.length<10) prac.push([lexTxt(rich(it.t.q))+' (lo fallaste: resolvelo de nuevo sin mirar la sección 1)', it.expected, /^(predict|code|bug|js|sql|fill)$/.test(it.t.t)||it.t.mono]); });
+  if(prac.length){ h1('6. Practicá (sin mirar las soluciones)');
+    prac.forEach((q,k)=>{ need(14); txt(`${k+1}. `+T(q[0]),{size:10.3,after:1}); doc.setDrawColor(...C.line); doc.setLineWidth(0.2); for(let r=0;r<2;r++){ need(7); doc.line(M+6,y+5,M+CW,y+5); y+=7; } y+=2; });
+  }
+
+  // ---------- 7. plan ----------
+  h1('7. Plan de repaso');
+  [['Hoy','Leé esta guía, rehacé en papel los ejercicios que fallaste y corregite.'],
+   [lexFecha(1),'Explicá el tema en voz alta, sin mirar. Anotá dónde te trabaste.'],
+   [lexFecha(3),'Resolvé la sección 6 y reintentá la lección en la página (objetivo: '+LEX_PASS+'%).'],
+   [lexFecha(7),'Repasá tus tarjetas y volvé a hacer la lección para confirmar que quedó.']
+  ].forEach(([d,q])=>{ const lh=lineH(10.3); need(lh+2); doc.setDrawColor(...C.soft); doc.setLineWidth(0.3); doc.rect(M+1,y+0.8,3.4,3.4); txt(d.charAt(0).toUpperCase()+d.slice(1)+': '+q,{size:10.3,ind:8,after:2.5}); });
+
+  if(prac.length){ h1('Soluciones de la práctica'); prac.forEach((q,k)=>{ const s=String(q[1]); if(q[2]||/\n/.test(s)) { txt(`${k+1}.`,{bold:true,after:0.5}); code(s); } else txt(`${k+1}. `+T(s),{size:10.3,after:2}); }); }
+
+  // ---------- pie de página ----------
+  const tot=doc.getNumberOfPages();
+  for(let k=1;k<=tot;k++){ doc.setPage(k); doc.setFont('DV','normal'); doc.setFontSize(8); doc.setTextColor(...C.soft);
+    doc.text(`Academia Byte · ${T(l.title)}`,M,H-9); doc.text(`${k} / ${tot}`,W-M,H-9,{align:'right'}); }
+  doc.save(`Guia-${m.id}-${l.id}.pdf`);
+}
+
 function mkBtn(label,cls,fn){ const b=el('button',cls,label); b.onclick=fn; return b; }
 
 /* ---------- renderizador de bloques ---------- */
@@ -19667,9 +20061,9 @@ function subnetPractice(){
 /* ================= EJERCICIOS ================= */
 const EXLBL={mcq:'Elegí la correcta',text:'Respuesta corta',term:'Comando',order:'Ordená',predict:'Predecí la salida',code:'Escribí el programa',bug:'Encontrá el bug',sql:'Consulta SQL',fill:'Completá el programa',js:'Programá en JavaScript'};
 function renderTask(t,i,m,l){
-  const done=!!S.prog.tasks[taskKey(m.id,l.id,i)];
-  const box=el('div','ex'); box.style.setProperty('--c','var(--'+m.color+')'); box.dataset.k=taskKey(m.id,l.id,i);
-  box.appendChild(el('div','ex-tag',ICON('target')+' '+(EXLBL[t.t]||'Ejercicio')+(done?' · ✓ resuelto':'')));
+  const done=!LEX_BUILD && !!S.prog.tasks[taskKey(m.id,l.id,i)];   // en modo examen no mostramos si ya lo resolviste antes
+  const box=el('div','ex'); box.style.setProperty('--c','var(--'+m.color+')'); box.dataset.k=taskKey(m.id,l.id,i); box.dataset.i=i;
+  box.appendChild(el('div','ex-tag',ICON('target')+' '+(LEX_BUILD?(i+1)+'. ':'')+(EXLBL[t.t]||'Ejercicio')+(done?' · ✓ resuelto':'')));
   if(t.t==='mcq') mcqTask(box,t,i,m,l);
   else if(t.t==='text'||t.t==='term') textTask(box,t,i,m,l);
   else if(t.t==='order') orderTask(box,t,i,m,l);
@@ -19679,12 +20073,15 @@ function renderTask(t,i,m,l){
   else if(t.t==='sql') sqlTask(box,t,i,m,l);
   else if(t.t==='fill') fillTask(box,t,i,m,l);
   else if(t.t==='js') jsTask(box,t,i,m,l);
+  if(LEX_BUILD) box.querySelectorAll('.ex-actions .btn-primary').forEach(b=>{ if(/^Comprobar$/.test(b.textContent.trim())) b.textContent='Guardar respuesta'; });
   return box;
 }
 function verdictBox(box){ const v=el('div','verdict'); box.appendChild(v); return v; }
-function markDone(t,i,m,l,v,xp,okHtml){ recordAttempt(taskKey(m.id,l.id,i),true); if(S.prog.effectsOn.includes('fx_confeti')) confetti(); const first=awardTask(m.id,l.id,i,xp,'Ejercicio correcto');
+function markDone(t,i,m,l,v,xp,okHtml){ const X=lexOf(v); if(X){ lexRecord(X,true,{xp,okHtml}); return; }
+  recordAttempt(taskKey(m.id,l.id,i),true); if(!LEX_QUIET && S.prog.effectsOn.includes('fx_confeti')) confetti(); const first=awardTask(m.id,l.id,i,xp,'Ejercicio correcto');
   v.className='verdict show ok'; v.innerHTML=`<div class="vh">${ICON('check')} ${rndPraise()}</div>${okHtml||''}${t.why?'<div style="margin-top:6px;color:var(--fg-soft)">'+rich(t.why)+'</div>':''}${first?'<div class="xpget" style="margin-top:6px">+'+xp+' XP</div>':'<div style="margin-top:6px;color:var(--muted);font-size:.84rem">Ya lo habías resuelto</div>'}`; }
-function verdictBad(t,v,msg){ const bx=v.closest&&v.closest('.ex'); if(bx&&bx.dataset.k) recordAttempt(bx.dataset.k,false); v.className='verdict show no'; v.innerHTML=`<div class="vh">${ICON('x')} ${msg||'No es correcto'}</div>${t.hint?'<div style="margin-top:4px;color:var(--fg-soft)"><b>Pista:</b> '+rich(t.hint)+'</div>':''}`; }
+function verdictBad(t,v,msg){ const X=lexOf(v); if(X){ lexRecord(X,false,{msg}); return; }
+  const bx=v.closest&&v.closest('.ex'); if(bx&&bx.dataset.k) recordAttempt(bx.dataset.k,false); v.className='verdict show no'; v.innerHTML=`<div class="vh">${ICON('x')} ${msg||'No es correcto'}</div>${t.hint?'<div style="margin-top:4px;color:var(--fg-soft)"><b>Pista:</b> '+rich(t.hint)+'</div>':''}`; }
 function rndPraise(){ const p=['¡Exacto!','¡Muy bien!','¡Correcto!','¡Lo clavaste!','¡Perfecto!','¡Bien ahí!']; return p[Math.floor(Math.random()*p.length)]; }
 
 function seededOrder(key, n){
@@ -19699,6 +20096,17 @@ function seededOrder(key, n){
 }
 function mcqTask(box,t,i,m,l){
   box.appendChild(el('div','ex-q',rich(t.q)));
+  if(LEX_BUILD){ // modo examen
+    const opts=el('div','opts'); const v=verdictBox(box); const btns=[];
+    const order=seededOrder(taskKey(m.id,l.id,i), t.opts.length);
+    order.forEach((orig,pos)=>{ const b=el('button','opt'); b.dataset.orig=orig; btns.push(b);
+      b.innerHTML=`<span class="k">${String.fromCharCode(65+pos)}</span><span>${rich(t.opts[orig])}</span>`;
+      b.onclick=()=>{ if(b.disabled)return; btns.forEach(x=>x.classList.remove('sel')); b.classList.add('sel');
+        if(orig===t.a) markDone(t,i,m,l,v,5); else verdictBad(t,v); };
+      opts.appendChild(b); });
+    box.__reveal=()=>btns.forEach(b=>{ b.disabled=true; if(+b.dataset.orig===t.a) b.classList.add('correct'); else if(b.classList.contains('sel')) b.classList.add('wrong'); });
+    box.insertBefore(opts, v); return;
+  }
   const opts=el('div','opts'); const v=verdictBox(box); let answered=S.prog.tasks[taskKey(m.id,l.id,i)];
   const order=seededOrder(taskKey(m.id,l.id,i), t.opts.length); let correctBtn=null;
   order.forEach((orig,pos)=>{ const b=el('button','opt'+(answered&&orig===t.a?' correct':'')); b.innerHTML=`<span class="k">${String.fromCharCode(65+pos)}</span><span>${rich(t.opts[orig])}</span>`;
@@ -21111,16 +21519,111 @@ function g2pResult(b){
 }
 function g2pToSec(n){ G2TAB='guia'; renderGuia2p(); setTimeout(()=>g2pScroll('g2p-s'+n),60); }
 
+/* ================= VISIBILIDAD (#visibilidad) ================= */
+let VIS_MODE=(()=>{ try{ return sessionStorage.getItem('ab_vis_mode')==='global'?'global':'local'; }catch(e){ return 'local'; } })(); // 'local' = solo este navegador · 'global' = para todos (visibilidad.json)
+const VIS_REPO_EDIT='https://github.com/mat111111/academiaByte/edit/main/visibilidad.json';
+function renderVisibilidad(main){
+  main=main||$('#main'); main.innerHTML='';
+  const glob=VIS_MODE==='global';
+  const w=el('div','vis-wrap');
+  w.appendChild(el('h1','', 'Visibilidad del menú'));
+  // selector de modo
+  const tabs=el('div','vis-tabs');
+  [['local','Solo en este navegador'],['global','Para todos los visitantes']].forEach(([m,t])=>{
+    const b=el('button','btn btn-sm'+(VIS_MODE===m?' btn-primary':''),t); b.onclick=()=>{ VIS_MODE=m; try{ sessionStorage.setItem('ab_vis_mode',m); }catch(e){} renderVisibilidad(main); }; tabs.appendChild(b); });
+  w.appendChild(tabs);
+  w.appendChild(el('p','vis-help', glob && VIS_SERVER
+    ? 'Destildá lo que querés ocultar <b>a todos</b> los visitantes. Se publica al tocar <b>Guardar para todos</b>.'
+    : glob
+    ? 'Destildá lo que querés ocultar <b>a todos</b>. Acá ves el resultado al instante, pero para que se aplique a los demás tenés que guardar el texto de abajo en <code>visibilidad.json</code> del repo (botón "Abrir en GitHub" → pegar → Commit). GitHub Pages lo publica en 1–2 minutos.'
+    : 'Destildá una sección o un ítem para ocultarlo del menú y del Inicio <b>solo en este navegador</b>. Lo que está oculto para todos aparece bloqueado.'));
+  const tools=el('div','vis-tools');
+  const all=el('button','btn btn-sm','Mostrar todo'); all.onclick=()=>{ if(glob) GLOBAL_HIDDEN={secs:[],items:[]}; else saveHidden({secs:[],items:[]}); renderRail(); renderVisibilidad(main); };
+  const back=el('button','btn btn-sm','Volver al inicio'); back.onclick=()=>go('home');
+  tools.append(all,back); w.appendChild(tools);
+
+  // h = la lista que se está editando en este modo
+  const getH=()=> glob ? GLOBAL_HIDDEN : hiddenPrefs();
+  const setH=x=>{ if(glob) GLOBAL_HIDDEN=x; else saveHidden(x); renderRail(); if(glob) pre.textContent=JSON.stringify(GLOBAL_HIDDEN,null,2); };
+  const toggle=(key,val,show)=>{ const x=getH(); x[key]=x[key].filter(v=>v!==val); if(!show) x[key].push(val); setH({secs:x.secs,items:x.items}); };
+  const h=getH();
+  SECTIONS.forEach(sec=>{
+    if(!sec.title) return; // "Inicio" siempre visible
+    const lockedSec=!glob && GLOBAL_HIDDEN.secs.includes(sec.title);
+    const box=el('div','vis-sec');
+    const lab=el('label','vis-sec-h'); const cb=el('input'); cb.type='checkbox';
+    cb.checked=!h.secs.includes(sec.title) && !lockedSec; cb.disabled=lockedSec;
+    cb.onchange=()=>{ toggle('secs',sec.title,cb.checked); list.classList.toggle('off',!cb.checked); };
+    lab.append(cb, el('span','', esc(sec.title)+(lockedSec?' <small class="vis-lock">(oculta para todos)</small>':''))); box.appendChild(lab);
+    const list=el('div','vis-items'); if(!cb.checked) list.classList.add('off');
+    sectionNavItems(sec).forEach(n=>{
+      const locked=!glob && GLOBAL_HIDDEN.items.includes(n.id);
+      const l=el('label','vis-it'); l.style.setProperty('--c','var(--'+n.c+')');
+      const c=el('input'); c.type='checkbox'; c.checked=!h.items.includes(n.id) && !locked; c.disabled=locked;
+      c.onchange=()=>toggle('items',n.id,c.checked);
+      l.append(c, el('span','dot'), el('span','', esc(n.label)+(locked?' <small class="vis-lock">(para todos)</small>':''))); list.appendChild(l);
+    });
+    box.appendChild(list); w.appendChild(box);
+  });
+
+  // modo "para todos" con servidor propio: hay que estar logueado para tocar
+  const pre=el('pre','vis-json');
+  if(glob && VIS_SERVER){
+    const pub=el('div','vis-sec vis-admin');
+    if(!VIS_ADMIN){
+      w.querySelectorAll('.vis-sec input').forEach(i=>i.disabled=true);  // sin sesión: solo mirar
+      all.disabled=true;
+      pub.appendChild(el('p','', 'Para cambiar lo que ven <b>todos</b> tenés que iniciar sesión como administrador.'));
+      const lg=el('a','btn btn-sm btn-primary','Iniciar sesión'); lg.href='login?next='+encodeURIComponent('/#visibilidad');
+      pub.appendChild(lg);
+    } else {
+      pub.appendChild(el('p','', 'Sesión iniciada como <b>'+esc(VIS_ADMIN.usuario)+'</b>. Los cambios se ven acá al instante; tocá <b>Guardar para todos</b> para publicarlos.'));
+      const row=el('div','vis-tools');
+      const msg=el('span','vis-msg','');
+      const sv=el('button','btn btn-sm btn-primary','Guardar para todos');
+      sv.onclick=async()=>{
+        sv.disabled=true; msg.textContent='Guardando…';
+        try{
+          const r=await fetch('api/visibilidad',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(GLOBAL_HIDDEN)});
+          if(r.status===401){ VIS_ADMIN=null; msg.textContent='Tu sesión venció. Volvé a iniciar sesión.'; setTimeout(()=>renderVisibilidad(main),1500); return; }
+          if(!r.ok) throw new Error('HTTP '+r.status);
+          GLOBAL_HIDDEN=normHidden(await r.json()); msg.textContent='✓ Guardado. Ya lo ven todos.';
+        }catch(e){ msg.textContent='No se pudo guardar ('+(e.message||e)+').'; }
+        sv.disabled=false;
+      };
+      const ds=el('button','btn btn-sm','Descartar cambios');
+      ds.onclick=async()=>{ const h=await fetchGlobalHidden(); if(h) GLOBAL_HIDDEN=h; renderRail(); renderVisibilidad(main); };
+      const out=el('button','btn btn-sm','Cerrar sesión');
+      out.onclick=async()=>{ try{ await fetch('api/logout',{method:'POST'}); }catch(e){} VIS_ADMIN=null; const h=await fetchGlobalHidden(); if(h) GLOBAL_HIDDEN=h; renderRail(); renderVisibilidad(main); };
+      row.append(sv,ds,out,msg); pub.appendChild(row);
+    }
+    tools.after(pub);   // arriba de la lista, así el botón Guardar siempre está a mano
+  }
+  // modo "para todos" en GitHub Pages (sin servidor): el JSON listo para pegar en el repo
+  else if(glob){
+    const pub=el('div','vis-sec');
+    pub.appendChild(el('div','vis-sec-h','Contenido de visibilidad.json'));
+    pre.textContent=JSON.stringify(GLOBAL_HIDDEN,null,2); pub.appendChild(pre);
+    const row=el('div','vis-tools');
+    const cp=el('button','btn btn-sm btn-primary','Copiar');
+    cp.onclick=async()=>{ try{ await navigator.clipboard.writeText(pre.textContent); cp.textContent='¡Copiado!'; }catch(e){ cp.textContent='Seleccioná y copiá a mano'; } setTimeout(()=>cp.textContent='Copiar',1800); };
+    const gh=el('a','btn btn-sm','Abrir en GitHub'); gh.href=VIS_REPO_EDIT; gh.target='_blank'; gh.rel='noopener';
+    row.append(cp,gh); pub.appendChild(row); w.appendChild(pub);
+  }
+  main.appendChild(w);
+}
+
 /* ================= BOOT ================= */
 function parseHash(){ const h=(location.hash||'').replace(/^#/,''); if(!h||h==='home')return{view:'home'};
   if(h.startsWith('l-')){ const [,mod,les]=h.split('-'); return {view:'lesson',mod,lesson:les}; }
   if(h.startsWith('m-')) return {view:'module',mod:h.slice(2)};
   if(h.startsWith('g-')) return {view:'game',game:h.slice(2)};
-  if(['games','focus','shop','ranking','assistant','contact','exam','progreso','builder','notas','utiles','taller','guia2p'].includes(h)) return {view:h};
+  if(['games','focus','shop','ranking','assistant','contact','exam','progreso','builder','notas','utiles','taller','guia2p','visibilidad'].includes(h)) return {view:h};
   return {view:'home'}; }
 window.addEventListener('hashchange',()=>{ const p=parseHash(); if(p.view!==S.view||p.mod!==S.mod||p.lesson!==S.lesson||p.game!==S.game) go(p.view,p); });
 function lastNav(){ try{ const r=JSON.parse(localStorage.getItem('ab_nav')||'null'); if(r&&r.view) return r; }catch(e){} return null; }
 const hp=parseHash(); const start=(hp.view!=='home') ? hp : (lastNav()||hp); go(start.view,start);
+loadGlobalHidden(); // trae visibilidad.json (lo oculto para todos) y redibuja
 applyEffects();
 window.__capsP=initCaps();
 mountFloatingPomodoro();
