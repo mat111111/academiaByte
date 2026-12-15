@@ -1,5 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Academia Byte</title>
+<meta name="claude:search" content="Plataforma para aprender a programar en español: cursos con lecciones, ejercicios que se corrigen solos, juegos, XP y ranking. Incluye a Byta, una tutora animada que hace preguntas, repasa lo que fallaste y enseña con IA, y un entrenador de Programación II en TypeScript con simulacros. Parecida a una academia online o a Duolingo para programación.">
 <meta name="description" content="Aprendé a programar en español con lecciones, ejercicios que se corrigen solos, juegos y Byta, tu tutora.">
 <meta name="theme-color" content="#0e1020">
 <link rel="manifest" href="manifest.webmanifest">
@@ -24528,12 +24529,19 @@ const MASTERY=[['Sin empezar','var(--surface2)'],['Flojo','color-mix(in srgb,var
    escribir y recarga. Sirve para cambiar de compu o no perder nada si se
    borran los datos del navegador. */
 const BACKUP_PREFIX=/^(c8_|ab_)/;
-function backupExport(){
+async function backupExport(){
   const data={};
   for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(BACKUP_PREFIX.test(k) && k!=='ab_byta_ai') data[k]=localStorage.getItem(k); }
-  const blob=new Blob([JSON.stringify({app:'academia-byte',v:1,date:new Date().toISOString(),data},null,1)],{type:'application/json'});
+  const json=JSON.stringify({app:'academia-byte',v:1,date:new Date().toISOString(),data},null,1), name='academia-byte-progreso-'+bytaDay()+'.json';
+  // dentro de claude.ai las descargas comunes están bloqueadas: se piden con la capacidad "downloads"
+  if(window.claude && window.claude.use){
+    try{ const dl=await window.claude.use('downloads');
+      if(dl){ try{ await dl.save({filename:name, data:json}); toast('Copia descargada 💾'); }catch(e){ if(!e || e.code!=='declined') toast('No se pudo descargar la copia'); } return; }
+    }catch(e){}
+  }
+  const blob=new Blob([json],{type:'application/json'});
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
-  a.download='academia-byte-progreso-'+bytaDay()+'.json'; document.body.appendChild(a); a.click();
+  a.download=name; document.body.appendChild(a); a.click();
   setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1000);
   toast('Copia descargada 💾');
 }
