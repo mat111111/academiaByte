@@ -27541,6 +27541,10 @@ function mountByta(){
       body.appendChild(el('div','byta-feedback callout warn','<div><b>Acá no me dejan usar ninguna voz 😢</b> Pasa en algunas apps y navegadores (por ejemplo, la app de escritorio de Claude). Probá abrir Academia Byte en <b>Microsoft Edge</b> o <b>Chrome</b>: tu página de GitHub Pages o esta misma desde claude.ai en el navegador.</div>'));
       body.appendChild(el('div','p2-legend',VOICE_TIPS)); placePanel(); return;
     }
+    // las voces "naturales" de Windows 11 (Dalia, Elena, Jorge…) solo las puede usar el Narrador;
+    // de los navegadores, solo Edge trae su propia versión online. Si no estás en Edge, lo aviso.
+    const isEdge=/Edg\//.test(navigator.userAgent);
+    if(!isEdge && !all.some(v=>/natural/i.test(v.name))) body.appendChild(el('div','byta-feedback callout tip','<div>¿Tenés <b>Dalia</b> o <b>Elena</b> en Windows? Son voces <i>naturales</i> que Windows solo le presta al Narrador, por eso no aparecen acá. <b>Microsoft Edge</b> trae su propia versión: abrí Academia Byte en Edge y vas a ver «Microsoft Dalia Online (Natural)» 💕</div>'));
     if(!es.length) body.appendChild(el('div','byta-feedback callout warn','<div>No tenés voces en <b>español</b> instaladas: te muestro las que hay (van a hablar con acento). Abajo te explico cómo agregar una en español en Windows 💕</div>'));
     const vs= es.length? es : others;
     const c=bytaCfg(); let sel=(bytaVoice()||vs[0]).name; let pitch=c.pitch!=null?c.pitch:1.2, rate=c.rate!=null?c.rate:0.98; let si=0;
