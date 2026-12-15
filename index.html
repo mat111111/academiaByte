@@ -854,6 +854,16 @@ body.fx-stars .topbar .wrap::after{content:"✦ ✧ ⋆ ✶ ✧";position:absolu
 .byta-banner.off{opacity:0}
 /* el cuerpo del panel hace scroll: sus hijos no se tienen que achicar (si no, el código y los diagramas quedaban cortados) */
 .byta-panel-body>*{flex-shrink:0}
+.byta-voices{display:flex;flex-direction:column;gap:5px;max-height:38vh;overflow:auto}
+.byta-voice{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);cursor:pointer}
+.byta-voice.on{border-color:#ff86a8;background:color-mix(in srgb,#ff5c8a 12%,var(--surface2))}
+.byta-voice input{accent-color:#ff5c8a}
+.byta-voice .vn{flex:1;display:flex;flex-direction:column;min-width:0}.byta-voice .vn b{font-size:.84rem}.byta-voice .vn small{font-size:.7rem;color:var(--fg-soft)}
+.byta-voice .vn i{color:#ff5c8a;font-style:normal;font-weight:700}
+/* mientras habla: una ondita rosa alrededor */
+.byta-fab.talking{box-shadow:0 0 0 3px var(--brand),0 0 0 3px #ff86a8,0 10px 26px -8px rgba(0,0,0,.55);animation:bytaTalk 1.1s ease-in-out infinite}
+@keyframes bytaTalk{0%,100%{box-shadow:0 0 0 3px var(--brand),0 0 0 4px rgba(255,134,168,.7),0 10px 26px -8px rgba(0,0,0,.55)}50%{box-shadow:0 0 0 3px var(--brand),0 0 0 11px rgba(255,134,168,0),0 10px 26px -8px rgba(0,0,0,.55)}}
+@media (prefers-reduced-motion:reduce){.byta-fab.talking{animation:none}}
 .byta-panel.wide{width:min(680px,95vw);max-width:95vw;max-height:min(86vh,800px)}
 .byta-panel-head{cursor:grab;touch-action:none;user-select:none}
 .byta-panel-head.grabbing{cursor:grabbing}
@@ -25454,7 +25464,8 @@ function bytaRenderQuestion(){
         b.classList.add('correct'); bytaMood('celebrate');
         if(wrongCount===0) bytaStreak++; else bytaStreak=0;
         const streakMsg = bytaStreak>=3 && bytaStreak%3===0 ? ` <b>¡${bytaStreak} seguidas! 🔥</b>` : '';
-        fb.className='byta-feedback callout tip'; fb.innerHTML='<div><b>'+bytaLine('praise')+'</b>'+streakMsg+' '+rich(t.why||'')+'</div>';
+        const praise=bytaLine('praise'); bytaSpeak(praise+(streakMsg?' '+streakMsg:''));
+        fb.className='byta-feedback callout tip'; fb.innerHTML='<div><b>'+praise+'</b>'+streakMsg+' '+rich(t.why||'')+'</div>';
         if(bytaLove) bytaLove.hearts(streakMsg?9:4);
         if(bytaOnQuizAnswer(item,true)==='mastered') fb.firstChild.insertAdjacentHTML('beforeend','<div class="byta-note">'+bytaLine('mastered')+'</div>');
         bytaMarkSeen(item); next.style.display='';
@@ -25466,7 +25477,8 @@ function bytaRenderQuestion(){
         // fallar la misma pregunta, pasa a "enojada" (cargada, de cariño)
         bytaMood(wrongCount>=2?'annoyed':'sad');
         bytaStreak=0; bytaOnQuizAnswer(item,false);
-        const comfort='<span class="byta-comfort">'+bytaLine('comfort')+'</span> ';
+        const cline=bytaLine('comfort'); bytaSpeak(cline);
+        const comfort='<span class="byta-comfort">'+cline+'</span> ';
         fb.className='byta-feedback callout warn'; fb.innerHTML = '<div>'+comfort + (t.hint? ('<b>Pista:</b> '+rich(t.hint)) : '¡Probá de nuevo, vos podés! 💕')+'</div>';
         setTimeout(()=>{ $$('.opt',opts).forEach(x=>{ x.disabled=false; x.classList.remove('wrong'); }); if(correctBtn) correctBtn.classList.remove('correct'); bytaMood(null); },1700);
       }
@@ -25893,19 +25905,64 @@ function bytaDrawAcc(ctx, key, S_){
 }
 
 /* ---- voz: la del navegador (Web Speech API), sin conectar nada ---- */
-function bytaSpeak(html){
-  try{
-    if(!bytaCfg().voice || !window.speechSynthesis) return;
-    const text=String(html).replace(/<[^>]+>/g,'').replace(/[\p{Extended_Pictographic}️‍]/gu,'').trim();
-    if(!text) return;
-    const u=new SpeechSynthesisUtterance(text);
-    const vs=speechSynthesis.getVoices();
-    const v=vs.find(v=>/^es[-_]AR/i.test(v.lang)) || vs.find(v=>/^es[-_](419|US|MX)/i.test(v.lang)) || vs.find(v=>/^es/i.test(v.lang));
-    if(v){ u.voice=v; u.lang=v.lang; } else u.lang='es-AR';
-    u.pitch=1.25; u.rate=1.05;
-    speechSynthesis.cancel(); speechSynthesis.speak(u);
-  }catch(e){}
+/* ---- la voz de Byta ----
+   Usa las voces que trae tu dispositivo/navegador (Web Speech API): son
+   gratis y andan sin internet, pero cada compu tiene las suyas. Las
+   "naturales" (Edge: Elena o Dalia; Mac/iPhone: Paulina o Mónica
+   Premium/Mejorada; Chrome: Google español) suenan muchísimo mejor que las
+   básicas, así que las ordeno primero y dejo elegir en Ajustes → Mi voz. */
+const BYTA_VOICE_GOOD=/(natural|neural|online|premium|enhanced|mejorada|siri|google)/i;
+const BYTA_VOICE_FEM=/(elena|dalia|paulina|m[oó]nica|marisol|helena|laura|sabina|esperanza|francisca|valentina|camila|isabela|salom[eé]|paloma|larissa|elvira|ximena|catalina|abril|lupe|penélope|penelope|luc[ií]a|carla|sof[ií]a|renata|emilia|marina|ana\b|google)/i;
+const BYTA_VOICE_BAD=/(compact|eloquence|espeak|jorge|diego|juan|carlos|pablo|[aá]lvaro|jordi|tom[aá]s|ra[uú]l|enrique|eddy|grandpa|grandma|rocko|reed|shelley|sandy|flo\b|alberto|gonzalo|gerardo|jorge|lorenzo|tom\b)/i;
+function bytaVoiceScore(v){
+  let sc=0; const l=v.lang||'';
+  if(/^es[-_]AR/i.test(l)) sc+=30; else if(/^es[-_](419|MX|US|CO|CL|UY|PE|VE)/i.test(l)) sc+=22; else if(/^es[-_]ES/i.test(l)) sc+=15; else if(/^es/i.test(l)) sc+=10;
+  if(BYTA_VOICE_GOOD.test(v.name)) sc+=25; if(BYTA_VOICE_FEM.test(v.name)) sc+=12; if(BYTA_VOICE_BAD.test(v.name)) sc-=30;
+  return sc;
 }
+function bytaVoices(){
+  if(!window.speechSynthesis) return [];
+  return speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang)).map(v=>({v, s:bytaVoiceScore(v)})).sort((a,b)=>b.s-a.s).map(x=>x.v);
+}
+function bytaVoice(){ const c=bytaCfg(), vs=bytaVoices(); return (c.voiceName && vs.find(v=>v.name===c.voiceName)) || vs[0] || null; }
+// lo que se lee: sin HTML, sin emojis y sin código (el código queda en pantalla)
+function bytaSpeechText(t){
+  return String(t)
+    .replace(/```[\s\S]*?```/g,' (te dejé el código en pantalla) ')
+    .replace(/<pre[\s\S]*?<\/pre>/gi,' (te dejé el código en pantalla) ')
+    .replace(/<br\s*\/?>/gi,'. ').replace(/<[^>]+>/g,'')
+    .replace(/&nbsp;/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'y')
+    .replace(/^\s*\[(feliz|saludando|pensativa|triste|enojada|neutral)\]\s*/i,'')
+    .replace(/`([^`]+)`/g,'$1').replace(/\*\*([^*]+)\*\*/g,'$1').replace(/^#+\s*/gm,'')
+    .replace(/https?:\/\/\S+/g,'el enlace').replace(/[→⟶]/g,', ').replace(/\s+[·•]\s+/g,', ')
+    .replace(/[\p{Extended_Pictographic}️‍]/gu,'').replace(/\s+/g,' ').trim();
+}
+function bytaTalking(on){ const f=document.getElementById('bytaFab'); if(f) f.classList.toggle('talking',!!on); }
+function bytaStopTalking(){ try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} bytaTalking(false); }
+/* opts.force: habla aunque la voz esté apagada (para probar voces); opts.voice/pitch/rate: probar sin guardar.
+   Los textos largos se parten en oraciones: Chrome corta las frases muy largas a los ~15 segundos. */
+function bytaSpeak(html, opts={}){
+  try{
+    const c=bytaCfg();
+    if((!c.voice && !opts.force) || !window.speechSynthesis) return;
+    const text=bytaSpeechText(html); if(!text) return;
+    const v=opts.voice || bytaVoice();
+    const parts=[]; let buf='';
+    text.split(/(?<=[.!?¿¡:;])\s+/).forEach(seg=>{ if((buf+' '+seg).length>190 && buf){ parts.push(buf); buf=seg; } else buf=buf? buf+' '+seg : seg; });
+    if(buf) parts.push(buf);
+    speechSynthesis.cancel();
+    parts.forEach((t,i)=>{
+      const u=new SpeechSynthesisUtterance(t);
+      if(v){ u.voice=v; u.lang=v.lang; } else u.lang='es-AR';
+      u.pitch=opts.pitch!=null? opts.pitch : (c.pitch!=null? c.pitch : 1.2);
+      u.rate=opts.rate!=null? opts.rate : (c.rate!=null? c.rate : 0.98);
+      if(i===0) u.onstart=()=>bytaTalking(true);
+      if(i===parts.length-1){ u.onend=()=>bytaTalking(false); u.onerror=()=>bytaTalking(false); }
+      speechSynthesis.speak(u);
+    });
+  }catch(e){ bytaTalking(false); }
+}
+if(window.speechSynthesis){ try{ speechSynthesis.getVoices(); }catch(e){} }   // algunos navegadores cargan la lista recién cuando se la pide
 
 /* ítems del banco de preguntas de Byta que tocan repaso hoy */
 let BYTA_BANK_MAP=null;
@@ -26774,7 +26831,8 @@ function p2Trace(api, mode){
     const s=p2Stat('trace',ok); score.innerHTML=`Llevás <b>${s[0]}</b> de <b>${s[1]}</b> bien en total`;
     p2Log(ok);
     fb.style.display=''; fb.className='byta-feedback callout '+(ok?'tip':'warn');
-    fb.innerHTML='<div><b>'+(ok?bytaLine('praise'):bytaLine('comfort'))+'</b><br>'+q.why+'</div>';
+    const said=ok?bytaLine('praise'):bytaLine('comfort'); bytaSpeak(said);
+    fb.innerHTML='<div><b>'+said+'</b><br>'+q.why+'</div>';
     if(ok){ api.mood('celebrate',1500); api.hearts(4); } else api.mood('sad',1600);
     next.style.display=''; api.place();
   }));
@@ -26977,7 +27035,8 @@ function p2Uml(api){
     const ok=i===q.a, btns=box.querySelectorAll('.opt'); btns[q.a].classList.add('correct'); if(!ok) b.classList.add('wrong'); btns.forEach(x=>x.disabled=true);
     const s=p2Stat('uml',ok); seen[key]=1; LS.set('ab_p2_uml_seen',seen); p2Log(ok);
     score.innerHTML=`Llevás <b>${s[0]}</b> de <b>${s[1]}</b> bien · vistas ${Object.keys(seen).length}/${all.length}`;
-    fb.style.display=''; fb.className='byta-feedback callout '+(ok?'tip':'warn'); fb.innerHTML='<div><b>'+(ok?bytaLine('praise'):bytaLine('comfort'))+'</b><br>'+q.why+'</div>';
+    const said=ok?bytaLine('praise'):bytaLine('comfort'); bytaSpeak(said);
+    fb.style.display=''; fb.className='byta-feedback callout '+(ok?'tip':'warn'); fb.innerHTML='<div><b>'+said+'</b><br>'+q.why+'</div>';
     if(ok){ api.mood('celebrate',1500); api.hearts(4); } else api.mood('sad',1500);
     next.style.display=''; api.place();
   }));
@@ -27229,7 +27288,7 @@ function mountByta(){
     bytaMood('wave');
     setTimeout(()=>{ if(fab.classList.contains('wave')) bytaMood(null); }, 1200);
   }
-  function close(){ p2Leave(); leaveChat(); panel.style.display='none'; panel.classList.remove('wide'); panel.style.maxHeight=''; bytaMood(null); }
+  function close(){ bytaStopTalking(); p2Leave(); leaveChat(); panel.style.display='none'; panel.classList.remove('wide'); panel.style.maxHeight=''; bytaMood(null); }
   panel.querySelector('#bytaClose').onclick=close;
 
   /* ---- arrastrar la mueve; un click (sin moverse) abre/cierra el panel.
@@ -27453,6 +27512,50 @@ function mountByta(){
   }
   bytaLove={ hearts, pet, say:bytaSay, line:bytaLine, celebrate, comfort, offerHelp, refreshChip:()=>refreshChip() };
 
+  /* ================= elegir la voz de Byta ================= */
+  const VOICE_SAMPLES=[
+    n=>`¡Hola${n?', '+n:''}! Soy Byta. Hoy vamos a aprender juntos, ¿dale? Vas a ver que te sale.`,
+    n=>`¡Muy bien${n?', '+n:''}! Esa la sacaste perfecta. Estoy re orgullosa de vos.`,
+    n=>`Tranqui, equivocarse es parte de aprender. Probemos de nuevo, despacito.`
+  ];
+  function renderVoices(){
+    p2Leave(); leaveChat(); setWide(false);
+    body.innerHTML='';
+    const bar=el('div','byta-qbar'); const bk=el('button','btn btn-ghost btn-sm','← Ajustes'); bk.onclick=()=>{ bytaStopTalking(); renderSettings(); }; bar.appendChild(bk);
+    bar.appendChild(el('b','byta-chat-t','Elegí mi voz 🎙️')); body.appendChild(bar);
+    if(!window.speechSynthesis){ body.appendChild(el('div','byta-feedback callout warn','<div>Este navegador no puede hablar 😢 Probá con Chrome, Edge o Safari.</div>')); placePanel(); return; }
+    const vs=bytaVoices();
+    if(!vs.length){
+      body.appendChild(el('div','byta-note','Cargando las voces de tu dispositivo…'));
+      speechSynthesis.onvoiceschanged=()=>{ speechSynthesis.onvoiceschanged=null; if(panel.style.display!=='none') renderVoices(); };
+      setTimeout(()=>{ if(!bytaVoices().length && body.querySelector('.byta-note')) body.innerHTML+='<div class="byta-feedback callout warn"><div>No encontré voces en español en este dispositivo. Mirá los consejos de abajo para instalar una.</div></div>'+VOICE_TIPS; placePanel(); },2500);
+      placePanel(); return;
+    }
+    const c=bytaCfg(); let sel=(bytaVoice()||vs[0]).name; let pitch=c.pitch!=null?c.pitch:1.2, rate=c.rate!=null?c.rate:0.98; let si=0;
+    body.appendChild(el('div','byta-leadin','Estas son las voces en español de tu dispositivo, de la más natural a la más básica. Tocá ▶ para escucharme y quedate con la que te guste 💕'));
+    const list=el('div','byta-voices'); body.appendChild(list);
+    const sample=()=>VOICE_SAMPLES[(si++)%VOICE_SAMPLES.length](esc(bytaName()));
+    vs.slice(0,14).forEach(v=>{
+      const good=BYTA_VOICE_GOOD.test(v.name), r=el('label','byta-voice'+(v.name===sel?' on':''));
+      r.innerHTML=`<input type="radio" name="bytav" ${v.name===sel?'checked':''}><span class="vn"><b>${esc(v.name)}</b><small>${esc(v.lang)}${good?' · <i>natural</i>':''}${v.localService===false?' · necesita internet':''}</small></span>`;
+      const play=el('button','btn btn-ghost btn-sm','▶'); play.title='Escuchar'; play.setAttribute('aria-label','Escuchar '+v.name);
+      play.onclick=e=>{ e.preventDefault(); bytaSpeak(sample(),{force:true, voice:v, pitch, rate}); };
+      r.querySelector('input').onchange=()=>{ sel=v.name; list.querySelectorAll('.byta-voice').forEach(x=>x.classList.remove('on')); r.classList.add('on'); bytaSpeak(sample(),{force:true, voice:v, pitch, rate}); };
+      r.appendChild(play); list.appendChild(r);
+    });
+    // tono y velocidad: más agudo y un poquito más lento suena más tierno
+    const sl=(label,min,max,step,val,fn)=>{ const w=el('div','byta-row'); w.appendChild(el('div','byta-row-l','<b>'+label+'</b>')); const i=el('input','byta-range'); i.type='range'; i.min=min; i.max=max; i.step=step; i.value=val; i.oninput=()=>fn(+i.value); i.onchange=()=>{ const v=vs.find(x=>x.name===sel); bytaSpeak(sample(),{force:true, voice:v, pitch, rate}); }; w.appendChild(i); return w; };
+    body.appendChild(sl('Tono (más tierno →)',0.8,1.6,0.05,pitch,v=>pitch=v));
+    body.appendChild(sl('Velocidad',0.75,1.2,0.05,rate,v=>rate=v));
+    const acts=el('div','byta-actions');
+    const save=el('button','btn btn-primary btn-sm','Usar esta voz 💕');
+    save.onclick=()=>{ bytaCfgSet({voiceName:sel, pitch, rate, voice:true}); bytaSpeak('¡Listo! Desde ahora te hablo con esta voz en cada respuesta.',{force:true}); hearts(5); setTimeout(()=>renderSettings(),400); };
+    acts.appendChild(save); body.appendChild(acts);
+    body.appendChild(el('details','p2-legend','<summary>¿Suena robótica? Cómo conseguir voces más lindas</summary>'+VOICE_TIPS));
+    placePanel();
+  }
+  const VOICE_TIPS='<ul><li><b>Microsoft Edge</b> trae las voces más naturales y gratis: buscá <b>Elena (Argentina)</b> o <b>Dalia (México)</b> "Online (Natural)".</li><li><b>Mac</b>: Ajustes del Sistema → Accesibilidad → Contenido leído → Voz del sistema → Administrar voces… → Español: descargá <b>Paulina</b> o <b>Mónica</b> (Mejorada o Premium). Después recargá la página.</li><li><b>iPhone</b>: Ajustes → Accesibilidad → Contenido leído → Voces → Español: descargá una "Mejorada".</li><li><b>Chrome</b>: "Google español de Estados Unidos" suena bastante bien (necesita internet).</li><li><b>Android</b>: Ajustes → Accesibilidad → Texto a voz → Motor de Google → Instalar datos de voz → Español.</li></ul>';
+
   /* ================= panel: vistas extra (resumen, ajustes, ayuda) ================= */
   const body=panel.querySelector('#bytaBody');
   function backBtn(){ const b=el('button','btn btn-ghost btn-sm byta-back','← Menú'); b.onclick=()=>renderMenu(); return b; }
@@ -27473,8 +27576,10 @@ function mountByta(){
     body.appendChild(row('Cuánto hablo', talk, 'Los mimos siempre te los respondo 💕'));
     body.appendChild(row('Corazones', toggle(c.hearts, v=>bytaCfgSet({hearts:v}))));
     body.appendChild(row('Animaciones', toggle(c.motion, v=>{ bytaCfgSet({motion:v}); applyMotion(); }), 'Flote, balanceo y miradas solas'));
-    const voiceWrap=el('div','byta-inline'); voiceWrap.appendChild(toggle(c.voice, v=>{ bytaCfgSet({voice:v}); if(v) bytaSpeak('¡Hola! Ahora te hablo en voz alta'); }));
-    body.appendChild(row('Voz', voiceWrap, 'Leo mis mensajes en voz alta'));
+    const voiceWrap=el('div','byta-inline'); voiceWrap.appendChild(toggle(c.voice, v=>{ bytaCfgSet({voice:v}); if(v){ if(!bytaCfg().voiceName) renderVoices(); else bytaSpeak('¡Hola! Ahora te hablo en voz alta 💕'); } else bytaStopTalking(); }));
+    const vb=el('button','btn btn-ghost btn-sm','Elegir voz 🎙️'); vb.onclick=()=>renderVoices(); voiceWrap.appendChild(vb);
+    const cv=bytaVoice();
+    body.appendChild(row('Voz', voiceWrap, cv? 'Te hablo en cada respuesta · '+esc(cv.name) : 'Te hablo en cada respuesta'));
     const goal=el('select','byta-select'); [3,5,10,15].forEach(n=>{ const o=el('option','',n+' ejercicios'); o.value=n; if(+c.goal===n) o.selected=true; goal.appendChild(o); });
     goal.onchange=()=>{ bytaCfgSet({goal:+goal.value}); refreshChip(); };
     body.appendChild(row('Meta diaria', goal, 'Ejercicios nuevos + preguntas mías acertadas'));
@@ -27706,7 +27811,7 @@ function mountByta(){
   const MOOD_IMG={celebrate:'happy',wave:'wave',thinking:'thinking',sad:'sad',annoyed:'annoyed'};
   function chatLoad(){ try{ return JSON.parse(sessionStorage.getItem(CHAT_KEY)||'null') || {topic:null, msgs:[]}; }catch(e){ return {topic:null, msgs:[]}; } }
   function chatSave(c){ try{ sessionStorage.setItem(CHAT_KEY, JSON.stringify(c)); }catch(e){} }
-  function leaveChat(){ if(chatActive){ chatActive=false; bytaMood(null); } }
+  function leaveChat(){ if(chatActive){ chatActive=false; bytaMood(null); bytaStopTalking(); } }
   function bytaAvatar(mood){ const im=el('img','byta-av'); im.alt=''; im.src=BYTA_IMG[MOOD_IMG[mood]||'idle']; return im; }
   function chatBubble(role, html, mood){
     const row=el('div','byta-msg '+role);
@@ -27744,13 +27849,17 @@ function mountByta(){
     const bar=el('div','byta-qbar');
     const bk=el('button','btn btn-ghost btn-sm','← Menú'); bk.onclick=()=>renderMenu(); bar.appendChild(bk);
     bar.appendChild(el('b','byta-chat-t','Hablá con Byta 💬'));
-    const nw=el('button','btn btn-ghost btn-sm','Nueva charla'); nw.onclick=()=>{ chatSave({topic:null,msgs:[]}); renderChat(); }; bar.appendChild(nw);
+    const spk=el('button','btn btn-ghost btn-sm', bytaCfg().voice?'🔊':'🔇'); spk.title='Que Byta lea sus respuestas en voz alta';
+    spk.onclick=()=>{ const on=!bytaCfg().voice; bytaCfgSet({voice:on}); spk.textContent=on?'🔊':'🔇'; if(!on) bytaStopTalking(); else if(!bytaCfg().voiceName) renderVoices(); };
+    bar.appendChild(spk);
+    const nw=el('button','btn btn-ghost btn-sm','Nueva charla'); nw.onclick=()=>{ bytaStopTalking(); chatSave({topic:null,msgs:[]}); renderChat(); }; bar.appendChild(nw);
     body.appendChild(bar);
     if(!bytaAIReady()){ body.appendChild(aiSetupBox(()=>renderChat())); placePanel(); return; }
     chatLog=el('div','byta-chat'); body.appendChild(chatLog);
     const c=chatLoad();
     const n=bytaName();
-    chatBubble('byta', `¡Hola${n?', '+esc(n):''}! 💕 Hoy te enseño yo. ¿De qué tema querés que charlemos?`, 'wave');
+    const hi=`¡Hola${n?', '+esc(n):''}! 💕 Hoy te enseño yo. ¿De qué tema querés que charlemos?`;
+    chatBubble('byta', hi, 'wave'); if(!c.msgs.length) bytaSpeak(hi);
     if(!c.msgs.length){
       const chips=el('div','byta-chips');
       const add=(label, topic)=>{ const b=el('button','byta-chip-b',esc(label)); b.onclick=()=>{ chips.remove(); const cc=chatLoad(); cc.topic=topic; chatSave(cc); sendChat('Quiero aprender: '+label); }; chips.appendChild(b); };
@@ -27773,7 +27882,7 @@ function mountByta(){
     if(chatBusy) return;
     const c=chatLoad(); c.msgs.push({role:'user', content:text.trim()}); chatSave(c);
     chatBubble('user', esc(text.trim()).replace(/\n/g,'<br>'));
-    chatBusy=true; bytaMood('thinking');
+    chatBusy=true; bytaMood('thinking'); bytaStopTalking();
     const b=chatBubble('byta','<span class="byta-typing"><i></i><i></i><i></i></span>','thinking');
     let shownMood=false;
     try{
@@ -27786,6 +27895,7 @@ function mountByta(){
       const mm=full.match(MOOD_TAG), mood=mm? MOOD_MAP[mm[1].toLowerCase()] : null, clean=full.replace(MOOD_TAG,'').trim();
       const cc=chatLoad(); cc.msgs.push({role:'assistant', content:full, mood}); chatSave(cc);
       b.t.innerHTML=mdLite(clean||'…'); setChatMood(mood,b);
+      if(chatActive) bytaSpeak(clean);
       if(mood==='celebrate') hearts(4);
       // si terminó con una pregunta, se queda pensativa esperando tu respuesta
       setTimeout(()=>{ if(!chatActive || chatBusy) return; bytaMood(/\?[^?]{0,6}$/.test(clean)? 'thinking' : null); if(b.av && /\?[^?]{0,6}$/.test(clean)) b.av.src=BYTA_IMG.thinking; }, mood? 2600 : 400);
