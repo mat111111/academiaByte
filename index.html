@@ -727,7 +727,10 @@ body.fx-stars .topbar .wrap::after{content:"✦ ✧ ⋆ ✶ ✧";position:absolu
    .byta-tilt (más afuera, controlado por JS) hace la inclinación 3D hacia
    el mouse. Cada nivel anima una propiedad distinta así los transforms no
    se pisan entre sí aunque se vean combinados visualmente. */
-.byta-bust{animation:bytaBob 2.6s ease-in-out infinite}
+/* tamaño explícito: sin esto el canvas (84%) tomaba el ancho de un padre que
+   a su vez se achicaba al contenido, y su tamaño dependía de la densidad de
+   píxeles de la pantalla (en unas se veía chiquito, en otras crecía). */
+.byta-bust{width:100%;height:100%;display:flex;align-items:center;justify-content:center;animation:bytaBob 2.6s ease-in-out infinite}
 /* flote + respiración: sube un poco y se "infla" apenas al inhalar */
 @keyframes bytaBob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-2.5px) scale(1.014)}}
 @media (prefers-reduced-motion:reduce){.byta-bust,.byta-wiggle{animation:none!important}}
@@ -735,6 +738,28 @@ body.fx-stars .topbar .wrap::after{content:"✦ ✧ ⋆ ✶ ✧";position:absolu
 @keyframes bytaJump{0%,100%{transform:translateY(0)}40%{transform:translateY(-7px)}}
 .byta-fab.celebrate .byta-wiggle,.byta-fab.wave .byta-wiggle{animation:bytaWiggle .5s ease-in-out 3}
 @keyframes bytaWiggle{0%,100%{transform:rotate(0)}50%{transform:rotate(7deg)}}
+
+.byta-fab:focus-visible{outline:3px solid var(--brand);outline-offset:4px}
+/* ---- cariño: globito de diálogo y corazones ----
+   Los dos viven en <body> (no adentro del botón) con position:fixed, así
+   no los recorta ni los inclina el 3D de la ficha. */
+.byta-say{position:fixed;z-index:150;max-width:230px;padding:9px 13px;border-radius:16px;
+  background:var(--surface);color:var(--fg);border:1.5px solid #f4a7bb;box-shadow:0 12px 30px -12px rgba(0,0,0,.45);
+  font-size:.86rem;line-height:1.35;cursor:pointer;opacity:0;transform:translateY(6px) scale(.96);
+  transition:opacity .22s ease,transform .28s cubic-bezier(.22,1.4,.4,1);pointer-events:none}
+.byta-say.on{opacity:1;transform:none;pointer-events:auto}
+.byta-say b{color:#e0567a}
+.byta-say::after{content:"";position:absolute;left:var(--tail,24px);width:12px;height:12px;background:var(--surface);
+  border:1.5px solid #f4a7bb;border-top:none;border-left:none;bottom:-7px;transform:rotate(45deg)}
+.byta-say.below::after{bottom:auto;top:-7px;transform:rotate(225deg)}
+.byta-heart{position:fixed;z-index:151;width:18px;height:18px;pointer-events:none;
+  animation:bytaHeart var(--dur,1.4s) cubic-bezier(.2,.7,.3,1) forwards}
+.byta-heart svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 3px rgba(224,86,122,.35))}
+@keyframes bytaHeart{
+  0%{opacity:0;transform:translate(0,0) scale(.3) rotate(0)}
+  15%{opacity:1;transform:translate(calc(var(--dx)*.2),-10px) scale(1.15) rotate(calc(var(--rot)*.3))}
+  100%{opacity:0;transform:translate(var(--dx),var(--rise)) scale(.8) rotate(var(--rot))}}
+@media (prefers-reduced-motion:reduce){.byta-heart{display:none}}
 
 .byta-panel{position:fixed;z-index:149;
   width:320px;max-width:min(92vw,360px);max-height:min(72vh,520px);background:var(--surface);border:1px solid var(--border2);
@@ -751,6 +776,7 @@ body.fx-stars .topbar .wrap::after{content:"✦ ✧ ⋆ ✶ ✧";position:absolu
 .byta-actions{display:flex;justify-content:flex-end}
 .byta-greet{font-family:var(--f-display);color:var(--brand);font-size:1rem;margin-bottom:2px}
 .byta-leadin{font-size:.82rem;color:var(--fg-soft);font-style:italic}
+.byta-comfort{display:block;margin-bottom:3px;font-weight:600}
 
 .fpomo{position:fixed;z-index:151;width:270px;min-width:230px;max-width:min(94vw,420px);min-height:210px;max-height:88vh;
   background:var(--surface);border:1px solid var(--border2);border-radius:var(--r-lg);box-shadow:0 22px 60px -18px rgba(0,0,0,.6);
@@ -25125,7 +25151,7 @@ function bytaMood(m){
    y frases variadas para que no suene repetida; el saludo se muestra una sola vez
    por apertura del panel (lo resetea open() en mountByta), las frases de entrada
    en cambio van en cada pregunta, incluso al pedir "Otra pregunta". */
-let bytaGreetedThisOpen=false;
+let bytaGreetedThisOpen=false, bytaStreak=0;
 const BYTA_GREETS=['Hola de nuevo','Qué bueno verte','Volviste','Hola','Che, justo vos'];
 const BYTA_LEADINS=['¿Te animás con esta?','A ver qué te parece esta:','Dale, probemos con esto:','Esta te la tengo que preguntar:','Vamos con otra:'];
 function bytaName(){ return (S.prog.nick||'').trim(); }
@@ -25164,7 +25190,10 @@ function bytaRenderQuestion(){
       fb.style.display='';
       if(orig===t.a){
         b.classList.add('correct'); bytaMood('celebrate');
-        fb.className='byta-feedback callout tip'; fb.innerHTML='<b>¡Exacto!</b> '+rich(t.why||'');
+        if(wrongCount===0) bytaStreak++; else bytaStreak=0;
+        const streakMsg = bytaStreak>=3 && bytaStreak%3===0 ? ` <b>¡${bytaStreak} seguidas! 🔥</b>` : '';
+        fb.className='byta-feedback callout tip'; fb.innerHTML='<b>'+bytaLine('praise')+'</b>'+streakMsg+' '+rich(t.why||'');
+        if(bytaLove) bytaLove.hearts(streakMsg?9:4);
         bytaMarkSeen(item); next.style.display='';
         setTimeout(()=>bytaMood(null), 1500);
       } else {
@@ -25173,7 +25202,9 @@ function bytaRenderQuestion(){
         // primera falla: "triste" (comprensiva); si insiste y vuelve a
         // fallar la misma pregunta, pasa a "enojada" (cargada, de cariño)
         bytaMood(wrongCount>=2?'annoyed':'sad');
-        fb.className='byta-feedback callout warn'; fb.innerHTML = t.hint? ('<b>Pista:</b> '+rich(t.hint)) : 'Esa no es. ¡Probá de nuevo!';
+        bytaStreak=0;
+        const comfort='<span class="byta-comfort">'+bytaLine('comfort')+'</span> ';
+        fb.className='byta-feedback callout warn'; fb.innerHTML = comfort + (t.hint? ('<b>Pista:</b> '+rich(t.hint)) : '¡Probá de nuevo!');
         setTimeout(()=>{ $$('.opt',opts).forEach(x=>{ x.disabled=false; x.classList.remove('wrong'); }); if(correctBtn) correctBtn.classList.remove('correct'); bytaMood(null); },1700);
       }
     };
@@ -25221,6 +25252,7 @@ function makeBytaFace(canvas){
   let gx=0, gy=0, tx=0, ty=0, mouseAt=0, wanderAt=0;
   const BLINK_MS=170;
   let blinkStart=-1, nextBlink=last+1200+Math.random()*2500;
+  let blush=0, blushT=0;   // rubor en los cachetes, 0..1 (sube con los mimos)
 
   function side(){
     const d=Math.min(window.devicePixelRatio||1,2);
@@ -25310,6 +25342,9 @@ function makeBytaFace(canvas){
   }
   return {
     setKey(k){ if(!imgs[k] || k===key) return; prevKey=key; key=k; fade=0; },
+    setBlush(v){ blushT=Math.max(0,Math.min(1,v)); },
+    // "mimo" en los ojos: un parpadeo lento ya mismo, como cuando alguien te sonríe
+    blinkNow(){ if(blinkStart<0) nextBlink=performance.now(); },
     mouse(){ mouseAt=performance.now(); },
     // nx,ny: dirección del mouse respecto de Byta, normalizada a -1..1
     tick(nx,ny){
@@ -25329,9 +25364,43 @@ function makeBytaFace(canvas){
       ctx.clearRect(0,0,S,S);
       if(fade<1 && prevKey){ drawFace(prevKey,S,close,1); drawFace(key,S,close,fade*fade*(3-2*fade)); }
       else drawFace(key,S,close,1);
+      blush+=(blushT-blush)*(1-Math.pow(1-.08, dt/16));
+      const e=BYTA_EYES[key];
+      if(e && blush>.02){
+        // dos manchitas rosas difuminadas abajo de cada ojo, corridas hacia afuera
+        const r=e.er*S;
+        [[e.l,-1],[e.r,1]].forEach(([p,side])=>{
+          const x=p[0]*S+side*r*.35, y=p[1]*S+r*1.85;
+          const g=ctx.createRadialGradient(x,y,0,x,y,r*1.35);
+          g.addColorStop(0,`rgba(255,105,130,${(.42*blush).toFixed(3)})`); g.addColorStop(1,'rgba(255,105,130,0)');
+          ctx.fillStyle=g; ctx.beginPath(); ctx.ellipse(x,y,r*1.35,r*.8,0,0,Math.PI*2); ctx.fill();
+        });
+      }
     }
   };
 }
+
+/* ---- Byta amorosa: frases, globito, corazones y mimos ----
+   {,n} se reemplaza por ", Nombre" (o nada si todavía no eligió apodo),
+   así las frases suenan bien con o sin nombre. */
+const BYTA_SAY={
+  hello:['¡Hola{,n}! 👋 Tocame cuando quieras practicar un ratito.','¡Hola{,n}! 💕 Acá estoy si me necesitás.'],
+  morning:['¡Buen día{,n}! ☀️ ¿Arrancamos con una preguntita?','¡Buen día{,n}! ☀️ Qué lindo empezar el día aprendiendo.'],
+  afternoon:['¡Buenas tardes{,n}! 💕 ¿Practicamos un poquito?','¡Buenas tardes{,n}! Me alegra verte por acá 😊'],
+  night:['¡Buenas noches{,n}! 🌙 Un ratito y a descansar, ¿sí?','¡Buenas noches{,n}! 🌙 No te quedes hasta muy tarde 💕'],
+  back:['¡Volviste{,n}! 💕 Qué bueno verte.','¡Holaa{,n}! Te estaba esperando 😊'],
+  pet:['¡Ay, me encantan los mimos! 🥰','Jiji, me hacés cosquillas 💕','¡Gracias{,n}! Me pusiste colorada 😳💗','Mmm, qué lindo… ¿practicamos después? 💕'],
+  pause:['Llevás un buen rato{,n} 💪 ¿Una pausa de 5 minutos y un vaso de agua? 💧','¡Qué constancia{,n}! 💕 Estirá un poco y tomá agua, después seguimos.'],
+  praise:['¡Exacto!','¡Bien ahí{,n}! 💖','¡Eso! Sabía que la sacabas 💕','¡Qué crack! 💖','¡Perfecto{,n}!'],
+  comfort:['Tranqui, de los errores se aprende 💪','No pasa nada, probá de nuevo 💕','¡Casi! Mirá la pista 👀']
+};
+function bytaLine(kind){
+  const arr=BYTA_SAY[kind]||[''], n=bytaName();
+  return arr[Math.floor(Math.random()*arr.length)].replace('{,n}', n? ', '+esc(n) : '');
+}
+let bytaLove=null;
+const BYTA_HEART_SVG='<svg viewBox="0 0 24 22"><path d="M12 21s-7.5-4.6-10-9.3C.3 8.4 2 4 6.1 3.4 8.6 3 10.6 4.3 12 6.3 13.4 4.3 15.4 3 17.9 3.4 22 4 23.7 8.4 22 11.7 19.5 16.4 12 21 12 21z" fill="currentColor"/></svg>';
+const BYTA_HEART_COLORS=['#ff5c8a','#ff86a8','#f2477a','#ffb3c8','#e86fd0'];
 function mountByta(){
   if(document.getElementById('bytaFab')) return;
   const MIN_SIZE=44, MAX_SIZE=160, DEF_SIZE=60;
@@ -25380,6 +25449,7 @@ function mountByta(){
     // ojo con el orden: hay que renderizar el contenido ANTES de placePanel(),
     // si no, mide el panel todavía vacío (bajito) y lo ubica mal apenas el
     // saludo + la pregunta + las opciones lo hacen más alto.
+    hideSay();
     panel.style.display='flex'; bytaGreetedThisOpen=false; bytaRenderQuestion(); placePanel();
     fab.classList.remove('has-ping');
     // saluda con la mano al abrir (coincide con el saludo de texto, una vez por apertura)
@@ -25396,7 +25466,7 @@ function mountByta(){
   fab.addEventListener('pointerdown', e=>{
     if(e.target.closest('#bytaResize')) return;
     const r=fab.getBoundingClientRect();
-    drag={ dx:e.clientX-r.left, dy:e.clientY-r.top, moved:false };
+    drag={ dx:e.clientX-r.left, dy:e.clientY-r.top, moved:false, t0:performance.now() };
     fab.classList.add('grabbing'); fab.setPointerCapture(e.pointerId); e.preventDefault();
   });
   fab.addEventListener('pointermove', e=>{
@@ -25409,9 +25479,12 @@ function mountByta(){
   });
   function endDrag(e){
     if(!drag) return;
-    const wasClick=!drag.moved;
+    const wasClick=!drag.moved, drag0=drag.t0;
     fab.classList.remove('grabbing'); try{ fab.releasePointerCapture(e.pointerId); }catch(_){}
     drag=null; savePos();
+    // en celular no hay "pasarle el mouse": mantenerla apretada (sin moverla) son mimos
+    const longPress = wasClick && performance.now()-drag0 > 550;
+    if(longPress){ pet(); return; }
     if(wasClick){ panel.style.display==='none' ? open() : close(); }
   }
   fab.addEventListener('pointerup', endDrag);
@@ -25468,6 +25541,122 @@ function mountByta(){
     const c=clampXY(pos.x,pos.y,pos.size); pos.x=c.x; pos.y=c.y; applyFabStyle();
     if(panel.style.display!=='none') placePanel();
   });
+
+  /* ================= cariño e interacción ================= */
+  const say=el('div','byta-say'); say.setAttribute('role','status'); say.setAttribute('aria-live','polite');
+  document.body.appendChild(say);
+  let sayTimer=0;
+  // globito arriba de ella (o abajo si no entra), con la "colita" apuntándole
+  function bytaSay(html, ms=4800){
+    if(panel.style.display!=='none') return;          // con el panel abierto ya está hablando ahí
+    say.innerHTML=html; say.classList.add('on');
+    const fr=fab.getBoundingClientRect(), w=say.offsetWidth, h=say.offsetHeight;
+    let x=fr.left+fr.width/2-w/2, y=fr.top-h-14, below=false;
+    if(y<6){ y=fr.bottom+14; below=true; }
+    x=Math.max(8,Math.min(x,window.innerWidth-w-8));
+    say.style.left=x+'px'; say.style.top=y+'px';
+    say.classList.toggle('below',below);
+    say.style.setProperty('--tail', Math.max(14,Math.min(w-26, fr.left+fr.width/2-x-6))+'px');
+    clearTimeout(sayTimer); sayTimer=setTimeout(hideSay, ms);
+  }
+  function hideSay(){ say.classList.remove('on'); }
+  say.addEventListener('click', ()=>{ hideSay(); open(); });
+
+  // corazones que salen flotando de su cabeza, cada uno con su desvío, giro y color
+  function hearts(n=3){
+    const fr=fab.getBoundingClientRect();
+    for(let i=0;i<n;i++){
+      const h=el('span','byta-heart', BYTA_HEART_SVG);
+      const size=12+Math.random()*12;
+      h.style.width=h.style.height=size+'px';
+      h.style.color=BYTA_HEART_COLORS[Math.floor(Math.random()*BYTA_HEART_COLORS.length)];
+      h.style.left=(fr.left+fr.width*(.25+Math.random()*.5)-size/2)+'px';
+      h.style.top=(fr.top+fr.height*.18)+'px';
+      h.style.setProperty('--dx', (Math.random()*70-35).toFixed(0)+'px');
+      h.style.setProperty('--rise', (-(50+Math.random()*60)).toFixed(0)+'px');
+      h.style.setProperty('--rot', (Math.random()*50-25).toFixed(0)+'deg');
+      h.style.setProperty('--dur', (1.1+Math.random()*.7).toFixed(2)+'s');
+      h.style.animationDelay=(i*90)+'ms';
+      document.body.appendChild(h);
+      setTimeout(()=>h.remove(), 2600+i*90);
+    }
+  }
+
+  let moodTimer=0, petCooldown=0;
+  function moodFor(m, ms){ clearTimeout(moodTimer); bytaMood(m); moodTimer=setTimeout(()=>{ if(fab.classList.contains(m)) bytaMood(null); }, ms); }
+  // mimos: carita feliz, cachetes colorados, lluvia de corazones y una frase
+  function pet(){
+    const now=Date.now(); if(now<petCooldown) return; petCooldown=now+2500;
+    if(panel.style.display==='none') moodFor('celebrate',1700);
+    if(bytaFace){ bytaFace.setBlush(1); setTimeout(()=>bytaFace.setBlush(hovering?.45:0), 2600); }
+    hearts(7);
+    bytaSay(bytaLine('pet'), 3200);
+  }
+
+  /* hover: al pasarle el mouse por encima se sonroja un poco y suelta un
+     corazoncito; la primera vez en la sesión además te saluda. */
+  let hovering=false, hoverTimer=0, greetedHover=false;
+  fab.addEventListener('pointerenter', e=>{
+    if(e.pointerType!=='mouse') return;
+    hovering=true;
+    hoverTimer=setTimeout(()=>{
+      if(!hovering) return;
+      if(bytaFace){ bytaFace.setBlush(.45); bytaFace.blinkNow(); }
+      hearts(1);
+      if(!greetedHover && panel.style.display==='none'){ greetedHover=true; bytaSay(bytaLine('hello')); }
+    }, 450);
+  });
+  fab.addEventListener('pointerleave', ()=>{ hovering=false; clearTimeout(hoverTimer); if(bytaFace) bytaFace.setBlush(0); });
+
+  /* acariciarla con el mouse: si el puntero va y viene de lado a lado por
+     encima de ella (4 cambios de dirección en menos de 1,2 s, sin apretar
+     el botón) cuenta como "mimos". Se detecta mirando el signo del
+     desplazamiento horizontal: cada vez que cambia, es una pasada nueva. */
+  let lastPX=null, lastDir=0, turns=[];
+  fab.addEventListener('pointermove', e=>{
+    if(drag || e.pointerType!=='mouse' || e.buttons) return;
+    if(lastPX!=null){
+      const dx=e.clientX-lastPX;
+      if(Math.abs(dx)>=3){
+        const dir=Math.sign(dx), now=performance.now();
+        if(lastDir && dir!==lastDir){ turns.push(now); turns=turns.filter(t=>now-t<1200); if(turns.length>=4){ turns=[]; pet(); } }
+        lastDir=dir; lastPX=e.clientX;
+      }
+    } else lastPX=e.clientX;
+  });
+  fab.addEventListener('pointerleave', ()=>{ lastPX=null; lastDir=0; turns=[]; });
+
+  // con teclado: al enfocarla (Tab) también sonríe con los cachetes colorados
+  fab.addEventListener('focus', ()=>{ if(bytaFace) bytaFace.setBlush(.45); });
+  fab.addEventListener('blur', ()=>{ if(bytaFace) bytaFace.setBlush(0); });
+
+  bytaLove={ hearts, pet, say:bytaSay, line:bytaLine };
+
+  /* saludo según la hora, una vez por sesión, un ratito después de entrar */
+  setTimeout(()=>{
+    try{ if(sessionStorage.getItem('ab_byta_hi')) return; sessionStorage.setItem('ab_byta_hi','1'); }catch(_){}
+    const h=new Date().getHours();
+    moodFor('wave',1200);
+    bytaSay(bytaLine(h>=6&&h<13?'morning':h<20&&h>=13?'afternoon':'night'), 5500);
+    hearts(2);
+  }, 2500);
+
+  /* si te fuiste a otra pestaña más de 2 minutos, te recibe cuando volvés */
+  let hiddenAt=0;
+  document.addEventListener('visibilitychange', ()=>{
+    if(document.hidden){ hiddenAt=Date.now(); return; }
+    if(hiddenAt && Date.now()-hiddenAt>120000){
+      setTimeout(()=>{ moodFor('wave',1200); bytaSay(bytaLine('back')); hearts(3); }, 600);
+    }
+    hiddenAt=0;
+  });
+
+  /* cuidado: cada 50 minutos de pestaña visible te sugiere una pausa */
+  let visibleMs=0, lastTick=Date.now();
+  setInterval(()=>{
+    const now=Date.now(); if(!document.hidden) visibleMs+=now-lastTick; lastTick=now;
+    if(visibleMs>=50*60000){ visibleMs=0; bytaSay(bytaLine('pause'), 8000); hearts(2); }
+  }, 30000);
 
   // invitación suave: un puntito una sola vez por sesión, si todavía no interactuó
   setTimeout(()=>{
