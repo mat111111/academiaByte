@@ -25152,12 +25152,13 @@ function bytaMood(m){
    por apertura del panel (lo resetea open() en mountByta), las frases de entrada
    en cambio van en cada pregunta, incluso al pedir "Otra pregunta". */
 let bytaGreetedThisOpen=false, bytaStreak=0;
-const BYTA_GREETS=['Hola de nuevo','Qué bueno verte','Volviste','Hola','Che, justo vos'];
-const BYTA_LEADINS=['¿Te animás con esta?','A ver qué te parece esta:','Dale, probemos con esto:','Esta te la tengo que preguntar:','Vamos con otra:'];
+// {,n} se reemplaza por ", Apodo" (o nada), igual que en BYTA_SAY
+const BYTA_GREETS=['¡Hola{,n}! 💕 Qué lindo verte','¡Holaa{,n}! Te estaba esperando 😊','¡Qué alegría que vengas a practicar{,n}! 💖','¡Hola{,n}! Me encanta aprender con vos 🥰','¡Hola, hola{,n}! 💕'];
+const BYTA_LEADINS=['Te preparé esta con mucho cariño 💕','Esta me encanta, a ver qué te parece:','Mirá esta, seguro te sale 😊','Vamos juntos con esta 💖','Esta es especial para vos:'];
 function bytaName(){ return (S.prog.nick||'').trim(); }
 function bytaGreeting(){
   const g=BYTA_GREETS[Math.floor(Math.random()*BYTA_GREETS.length)], name=bytaName();
-  return name ? `${g}, ${esc(name)}! 👋` : `${g}! 👋`;
+  return g.replace('{,n}', name? ', '+esc(name) : '');
 }
 function bytaRenderQuestion(){
   const body=$('#bytaBody'); if(!body) return;
@@ -25165,7 +25166,7 @@ function bytaRenderQuestion(){
   if(!bytaGreetedThisOpen){ body.appendChild(el('div','byta-greet', bytaGreeting())); bytaGreetedThisOpen=true; }
   const item=bytaPick();
   const tag=$('#bytaTag');
-  if(!item){ if(tag) tag.textContent=''; body.appendChild(el('div','ex-q','Todavía no tengo preguntas para mostrarte. ¡Seguí explorando temas y volvé más tarde!')); return; }
+  if(!item){ if(tag) tag.textContent=''; body.appendChild(el('div','ex-q','Todavía no tengo preguntitas para vos 💕 Explorá algún tema y después volvé, que te armo unas lindas.')); return; }
   if(tag) tag.textContent=item.modName;
   body.appendChild(el('div','byta-lesson-tag', esc(item.lessonTitle)));
   const t=item.task;
@@ -25175,7 +25176,7 @@ function bytaRenderQuestion(){
   const order=t.opts.map((_,i)=>i);
   for(let i=order.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const tmp=order[i]; order[i]=order[j]; order[j]=tmp; }
   const fb=el('div','byta-feedback'); fb.style.display='none';
-  const next=el('button','btn btn-ghost btn-sm','Otra pregunta →'); next.style.display='none';
+  const next=el('button','btn btn-ghost btn-sm','Otra preguntita 💕'); next.style.display='none';
   // "pensativa" un instante antes de traer la siguiente pregunta, como si la
   // estuviera pensando (no es solo decorativo: tapa el pequeño salto visual
   // de vaciar y volver a llenar el panel).
@@ -25204,7 +25205,7 @@ function bytaRenderQuestion(){
         bytaMood(wrongCount>=2?'annoyed':'sad');
         bytaStreak=0;
         const comfort='<span class="byta-comfort">'+bytaLine('comfort')+'</span> ';
-        fb.className='byta-feedback callout warn'; fb.innerHTML = comfort + (t.hint? ('<b>Pista:</b> '+rich(t.hint)) : '¡Probá de nuevo!');
+        fb.className='byta-feedback callout warn'; fb.innerHTML = comfort + (t.hint? ('<b>Pista:</b> '+rich(t.hint)) : '¡Probá de nuevo, vos podés! 💕');
         setTimeout(()=>{ $$('.opt',opts).forEach(x=>{ x.disabled=false; x.classList.remove('wrong'); }); if(correctBtn) correctBtn.classList.remove('correct'); bytaMood(null); },1700);
       }
     };
@@ -25408,7 +25409,7 @@ function mountByta(){
   const pos=Object.assign({x:null,y:null,size:DEF_SIZE}, LS.get('ab_byta_pos',{}));
   pos.size=Math.max(MIN_SIZE,Math.min(MAX_SIZE,pos.size||DEF_SIZE));
 
-  const fab=el('button','byta-fab'); fab.id='bytaFab'; fab.title='Byta: tocá para preguntarte algo, arrastrá para moverla'; fab.setAttribute('aria-label','Byta, tu ayudante');
+  const fab=el('button','byta-fab'); fab.id='bytaFab'; fab.title='Byta 💕 Tocame y te pregunto algo · arrastrame para moverme'; fab.setAttribute('aria-label','Byta, tu ayudante');
   fab.innerHTML=`<span class="byta-shadow" id="bytaShadow"></span><div class="byta-tilt" id="bytaTilt"><div class="byta-wiggle" id="bytaWiggle"><div class="byta-bust" id="bytaBust">
     <canvas id="bytaCanvas" class="byta-face" role="img" aria-label="Byta"></canvas>
   </div></div></div><span class="byta-ping"></span><span class="byta-resize" id="bytaResize" title="Arrastrá para cambiar el tamaño">
