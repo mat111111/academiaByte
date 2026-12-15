@@ -25865,6 +25865,18 @@ function mountByta(){
   }
   function hideSay(){ say.classList.remove('on'); }
   say.addEventListener('click', ()=>{ const fn=sayClick; hideSay(); fn ? fn() : open(); });
+  /* tocar afuera cierra el panel (como cualquier ventanita flotante). Se usa
+     pointerdown en fase de captura para enterarse aunque otro elemento frene
+     el evento; se ignoran los toques en el panel, en Byta y en su globito, y
+     los de elementos que ya no están en la página (el panel se re-dibuja
+     entero al pasar de pregunta, y ese botón viejo ya no "está adentro"). */
+  document.addEventListener('pointerdown', e=>{
+    if(panel.style.display==='none') return;
+    const t=e.target;
+    if(!t || !t.isConnected) return;
+    if(panel.contains(t) || fab.contains(t) || say.contains(t)) return;
+    close();
+  }, true);
 
   // corazones que salen flotando de su cabeza, cada uno con su desvío, giro y color
   function hearts(n=3){
