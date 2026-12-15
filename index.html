@@ -11,7 +11,8 @@
 <meta property="og:site_name" content="Academia Byte">
 <meta property="og:title" content="Academia Byte · Aprendé a programar">
 <meta property="og:description" content="Aprendé a programar en español con lecciones, ejercicios que se corrigen solos, juegos y Byta, tu tutora.">
-<meta property="og:image" content="icons/og.png">
+<meta property="og:url" content="https://mat111111.github.io/academiaByte/">
+<meta property="og:image" content="https://mat111111.github.io/academiaByte/icons/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script>
@@ -785,7 +786,7 @@ body.fx-stars .topbar .wrap::after{content:"✦ ✧ ⋆ ✶ ✧";position:absolu
 /* ---- cariño: globito de diálogo y corazones ----
    Los dos viven en <body> (no adentro del botón) con position:fixed, así
    no los recorta ni los inclina el 3D de la ficha. */
-.byta-say{position:fixed;z-index:150;max-width:230px;padding:9px 13px;border-radius:16px;
+.byta-say{position:fixed;z-index:157;max-width:230px;padding:9px 13px;border-radius:16px;
   background:var(--surface);color:var(--fg);border:1.5px solid #f4a7bb;box-shadow:0 12px 30px -12px rgba(0,0,0,.45);
   font-size:.86rem;line-height:1.35;cursor:pointer;opacity:0;transform:translateY(6px) scale(.96);
   transition:opacity .22s ease,transform .28s cubic-bezier(.22,1.4,.4,1);pointer-events:none}
@@ -794,7 +795,7 @@ body.fx-stars .topbar .wrap::after{content:"✦ ✧ ⋆ ✶ ✧";position:absolu
 .byta-say::after{content:"";position:absolute;left:var(--tail,24px);width:12px;height:12px;background:var(--surface);
   border:1.5px solid #f4a7bb;border-top:none;border-left:none;bottom:-7px;transform:rotate(45deg)}
 .byta-say.below::after{bottom:auto;top:-7px;transform:rotate(225deg)}
-.byta-heart{position:fixed;z-index:151;width:18px;height:18px;pointer-events:none;
+.byta-heart{position:fixed;z-index:158;width:18px;height:18px;pointer-events:none;
   animation:bytaHeart var(--dur,1.4s) cubic-bezier(.2,.7,.3,1) forwards}
 .byta-heart svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 3px rgba(224,86,122,.35))}
 @keyframes bytaHeart{
@@ -803,7 +804,7 @@ body.fx-stars .topbar .wrap::after{content:"✦ ✧ ⋆ ✶ ✧";position:absolu
   100%{opacity:0;transform:translate(var(--dx),var(--rise)) scale(.8) rotate(var(--rot))}}
 @media (prefers-reduced-motion:reduce){.byta-heart{display:none}}
 
-.byta-panel{position:fixed;z-index:149;
+.byta-panel{position:fixed;z-index:156;
   width:320px;max-width:min(92vw,360px);max-height:min(72vh,520px);background:var(--surface);border:1px solid var(--border2);
   border-radius:var(--r-lg);box-shadow:0 22px 60px -18px rgba(0,0,0,.6);overflow:hidden;display:flex;flex-direction:column;
   animation:pop .25s cubic-bezier(.22,1.3,.4,1) both}
@@ -847,6 +848,133 @@ body.fx-stars .topbar .wrap::after{content:"✦ ✧ ⋆ ✶ ✧";position:absolu
 .byta-fab.quiet{opacity:.4;filter:saturate(.5);cursor:default}
 .backup-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .backup-note{margin-top:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+/* ===== Byta: menú de estudio, temas, chat ===== */
+.byta-banner{background:linear-gradient(135deg,color-mix(in srgb,#ff5c8a 22%,var(--surface2)),color-mix(in srgb,var(--brand) 18%,var(--surface2)));border:1px solid #ff86a8;border-radius:12px;padding:8px 11px;font-size:.86rem;transition:opacity .4s}
+.byta-banner.off{opacity:0}
+/* el cuerpo del panel hace scroll: sus hijos no se tienen que achicar (si no, el código y los diagramas quedaban cortados) */
+.byta-panel-body>*{flex-shrink:0}
+.byta-panel.wide{width:min(680px,95vw);max-width:95vw;max-height:min(86vh,800px)}
+.byta-panel-head{cursor:grab;touch-action:none;user-select:none}
+.byta-panel-head.grabbing{cursor:grabbing}
+.byta-menu-q{font-weight:700;font-size:.9rem;margin-top:2px}
+.byta-menu-sub{font-family:var(--f-display);color:var(--brand);font-size:.92rem;margin-top:6px}
+.byta-menu-sub span{font-family:inherit;color:var(--fg-soft);font-size:.72rem;font-weight:500}
+.byta-menu{display:grid;gap:6px}
+.byta-mi{display:flex;align-items:center;gap:10px;text-align:left;padding:9px 11px;border-radius:12px;border:1px solid var(--border2);
+  background:var(--surface2);color:var(--fg);cursor:pointer;transition:border-color .15s,transform .15s,background .15s;font:inherit}
+.byta-mi:hover{border-color:var(--brand);transform:translateY(-1px)}
+.byta-mi:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.byta-mi .ic{font-size:1.25rem;flex:none;width:26px;text-align:center}
+.byta-mi .tx{display:flex;flex-direction:column;min-width:0}
+.byta-mi b{font-size:.86rem}.byta-mi small{font-size:.72rem;color:var(--fg-soft)}
+.byta-mi.ai{border-color:#ff86a8;background:color-mix(in srgb,#ff5c8a 10%,var(--surface2))}
+.byta-qbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.byta-topic{border:none;background:none;color:var(--fg-soft);font:inherit;font-size:.76rem;cursor:pointer;padding:2px 4px;text-align:left}
+.byta-topic u{color:var(--brand)}
+.byta-topics{display:flex;flex-direction:column;gap:5px}
+.byta-tp{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--fg);cursor:pointer;text-align:left;font:inherit;font-size:.84rem}
+.byta-tp:hover{border-color:var(--brand)}
+.byta-tp i{width:10px;height:10px;border-radius:50%;flex:none}
+.byta-tp span{flex:1;min-width:0}.byta-tp small{color:var(--fg-soft);font-size:.72rem}
+.byta-tp.all{font-weight:700}
+.byta-chat-t{flex:1;font-family:var(--f-display);color:var(--brand)}
+.byta-chat{display:flex;flex-direction:column;gap:8px;min-height:180px;max-height:min(50vh,430px);overflow:auto;padding:4px 2px}
+.byta-msg{display:flex;gap:7px;align-items:flex-end}
+.byta-msg.user{justify-content:flex-end}
+.byta-av{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none;border:2px solid #ff86a8}
+.byta-bub{max-width:82%;padding:8px 11px;border-radius:14px;font-size:.86rem;line-height:1.5;background:var(--surface2);border:1px solid var(--border);overflow-wrap:anywhere}
+.byta-msg.byta .byta-bub{border-bottom-left-radius:4px}
+.byta-msg.user .byta-bub{background:color-mix(in srgb,var(--brand) 22%,var(--surface2));border-bottom-right-radius:4px}
+.byta-bub pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:7px 9px;overflow:auto;font-family:var(--f-mono,'JetBrains Mono',monospace);font-size:.78rem;margin:6px 0;white-space:pre}
+.byta-bub code{font-family:var(--f-mono,'JetBrains Mono',monospace);font-size:.82em;background:var(--bg);padding:0 4px;border-radius:4px}
+.byta-chips{display:flex;flex-wrap:wrap;gap:6px;padding-left:37px}
+.byta-chip-b{border:1px solid #ff86a8;background:transparent;color:var(--fg);border-radius:14px;padding:5px 10px;font:inherit;font-size:.78rem;cursor:pointer}
+.byta-chip-b:hover{background:color-mix(in srgb,#ff5c8a 15%,transparent)}
+.byta-chat-in{display:flex;gap:6px;align-items:flex-end}
+.byta-ta{flex:1;resize:none;background:var(--surface2);color:var(--fg);border:1px solid var(--border2);border-radius:10px;padding:8px 10px;font:inherit;font-size:.86rem}
+.byta-ta:focus{outline:2px solid var(--brand);outline-offset:0}
+.byta-typing{display:inline-flex;gap:4px}.byta-typing i{width:6px;height:6px;border-radius:50%;background:var(--fg-soft);animation:abBoot 1s infinite}
+.byta-typing i:nth-child(2){animation-delay:.15s}.byta-typing i:nth-child(3){animation-delay:.3s}
+.byta-err{color:var(--bad)}
+.byta-ai-box{font-size:.82rem;line-height:1.5;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:10px 12px}
+.byta-ai-box p{margin:0 0 6px}.byta-ai-box a{color:var(--brand)}
+.byta-ai-row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.byta-key{flex:1;min-width:150px;max-width:none}
+/* ===== Programación II ===== */
+.p2-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.p2-title{display:flex;flex-direction:column;flex:1;min-width:0}
+.p2-title b{font-family:var(--f-display);color:var(--brand);font-size:.98rem}.p2-title span{font-size:.74rem;color:var(--fg-soft)}
+.p2-tabs{display:flex;gap:4px;flex-wrap:wrap}
+.p2-tab{border:1px solid var(--border2);background:var(--surface2);color:var(--fg-soft);border-radius:14px;padding:4px 10px;font:inherit;font-size:.76rem;cursor:pointer}
+.p2-tab.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand);font-weight:700}
+.p2-score{font-size:.76rem;color:var(--fg-soft)}
+.p2-code{background:#11142a;color:#e6e9f7;border:1px solid var(--border);border-radius:10px;padding:9px 0;margin:0;overflow:auto;font-family:var(--f-mono,'JetBrains Mono',monospace);font-size:.78rem;line-height:1.55;max-height:46vh}
+.p2-code .ln{display:block;padding:0 12px;white-space:pre}
+.p2-code.num .ln{padding-left:42px;position:relative}
+.p2-code.num .ln::before{content:attr(data-n);position:absolute;left:0;width:30px;text-align:right;color:#5f6790}
+.p2-code .ln.hl{background:color-mix(in srgb,#f6c445 22%,transparent);box-shadow:inset 3px 0 0 #f6c445}
+.tk-k{color:#ff86c8}.tk-s{color:#9be28a}.tk-n{color:#ffcb6b}.tk-c{color:#6f78a8;font-style:italic}.tk-t{color:#7fd8ff}.tk-y{color:#c9a7ff}
+.p2-opt .p2-ot{white-space:pre-line;font-family:var(--f-mono,'JetBrains Mono',monospace);font-size:.8rem}
+.p2-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px}
+.p2-card{display:flex;flex-direction:column;gap:2px;text-align:left;padding:9px 11px;border-radius:12px;border:1px solid var(--border2);background:var(--surface2);color:var(--fg);cursor:pointer;font:inherit}
+.p2-card:hover{border-color:var(--brand)}.p2-card b{font-size:.84rem}.p2-card span{font-size:.72rem;color:var(--fg-soft)}
+.p2-card.done{border-color:color-mix(in srgb,var(--ok) 60%,var(--border2))}
+.p2-mem{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8px}
+@media (max-width:620px){.p2-mem{grid-template-columns:1fr}}
+.p2-mem-code .p2-code{max-height:40vh}
+.p2-mem-right{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start;font-size:.76rem}
+.p2-mem-col h5{margin:0 0 4px;font-size:.72rem;text-transform:none;color:var(--fg-soft)}
+.p2-frame{border:1px solid var(--border2);border-radius:8px;padding:5px 7px;margin-bottom:5px;background:var(--surface2)}
+.p2-frame.top{border-color:#f6c445}
+.p2-frame-n{font-weight:700;font-size:.74rem;margin-bottom:2px}
+.p2-var{display:flex;justify-content:space-between;gap:6px;font-family:var(--f-mono,'JetBrains Mono',monospace);font-size:.74rem;padding:1px 0}
+.p2-var>span:first-child{color:var(--fg-soft)}
+.p2-ref{color:var(--rc);font-weight:700;cursor:help}
+.p2-obj{border:2px solid var(--rc);border-radius:8px;padding:4px 7px;margin-bottom:5px;background:color-mix(in srgb,var(--rc) 8%,var(--surface2));transition:box-shadow .2s,transform .2s}
+.p2-obj.hi{animation:p2pulse .9s ease-out 1}.p2-obj.glow{box-shadow:0 0 0 3px color-mix(in srgb,var(--rc) 45%,transparent);transform:scale(1.02)}
+@keyframes p2pulse{0%{box-shadow:0 0 0 0 var(--rc)}100%{box-shadow:0 0 0 10px transparent}}
+.p2-obj-h{font-weight:700;color:var(--rc);font-size:.74rem}
+.p2-static{border:1px dashed var(--border2);border-radius:6px;padding:3px 6px}
+.p2-empty{color:var(--fg-soft);font-style:italic;font-size:.72rem}
+.p2-console{grid-column:1/-1;background:#0b0d1d;color:#9be28a;border-radius:8px;padding:6px 9px;font-family:var(--f-mono,'JetBrains Mono',monospace);font-size:.76rem}
+.p2-console b{color:#8c93b8;font-weight:600}
+.p2-mem-ctr{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.p2-mem-cnt{font-size:.76rem;color:var(--fg-soft)}
+.p2-edit{white-space:pre;padding:9px 12px}
+.p2-gap{font:inherit;color:#ffe08a;background:#232a4d;border:1px dashed #f6c445;border-radius:5px;padding:0 4px;margin:0 1px;min-width:4ch}
+.p2-gap:focus{outline:2px solid #f6c445;border-style:solid}
+.p2-results{display:flex;flex-direction:column;gap:3px}
+.p2-test{font-size:.8rem;padding:3px 8px;border-radius:6px}
+.p2-test.ok{background:color-mix(in srgb,var(--ok) 15%,transparent)}.p2-test.bad{background:color-mix(in srgb,var(--bad) 15%,transparent)}
+.p2-uml-wrap{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:6px;overflow:auto}
+.p2-uml{width:100%;height:auto;display:block;max-height:42vh}
+.p2-u-box{fill:var(--surface);stroke:var(--fg-soft);stroke-width:1.3}.p2-u-head{fill:var(--surface3);stroke:var(--fg-soft);stroke-width:1.3}
+.p2-u-sep{stroke:var(--fg-soft);stroke-width:1}.p2-u-line{stroke:var(--fg);stroke-width:1.5;fill:none}
+.p2-u-hollow{fill:var(--surface);stroke:var(--fg);stroke-width:1.5}.p2-u-fill{fill:var(--fg);stroke:var(--fg);stroke-width:1.5}
+.p2-u-name{font:700 13px var(--f-display,sans-serif);fill:var(--fg);text-anchor:middle}.p2-u-name.abs{font-style:italic}
+.p2-u-st{font:11px sans-serif;fill:var(--fg-soft);text-anchor:middle}
+.p2-u-t{font:11px var(--f-mono,'JetBrains Mono',monospace);fill:var(--fg)}.p2-u-t.st{text-decoration:underline}
+.p2-u-m{font:11px var(--f-mono,'JetBrains Mono',monospace);fill:var(--brand);text-anchor:middle}
+.p2-legend{font-size:.78rem;color:var(--fg-soft)}.p2-legend summary{cursor:pointer;color:var(--fg)}.p2-legend ul{margin:6px 0 0;padding-left:18px}
+.p2-timer{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;padding:3px 9px;font-size:.82rem}
+.p2-timer.low{color:var(--bad);border-color:var(--bad)}
+.p2-qnav{display:flex;flex-wrap:wrap;gap:4px}
+.p2-qn{width:28px;height:28px;border-radius:6px;border:1px solid var(--border2);background:var(--surface2);color:var(--fg);font:inherit;font-size:.76rem;cursor:pointer}
+.p2-qn.ans{background:color-mix(in srgb,var(--brand) 30%,var(--surface2))}.p2-qn.cur{outline:2px solid var(--brand)}
+.p2-moodle{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.p2-moodle.good{border-left:4px solid var(--ok)}.p2-moodle.bad{border-left:4px solid var(--bad)}
+.p2-mq-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.8rem}.p2-mq-h span{font-size:.7rem;color:var(--fg-soft)}
+.p2-mq{font-size:.88rem;line-height:1.5}.p2-mq-sel{font-size:.72rem;color:var(--fg-soft)}
+.p2-radio{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border-radius:8px;cursor:pointer;font-size:.86rem;border:1px solid transparent}
+.p2-radio:hover{background:var(--surface)}.p2-radio.on{background:color-mix(in srgb,var(--brand) 14%,var(--surface));border-color:var(--brand)}
+.p2-radio input{margin-top:3px;accent-color:var(--brand)}
+.p2-tag{font-size:.7rem!important;border-radius:6px;padding:1px 7px;font-weight:700}
+.p2-tag.ok{background:color-mix(in srgb,var(--ok) 25%,transparent);color:var(--fg)!important}.p2-tag.no{background:color-mix(in srgb,var(--bad) 25%,transparent);color:var(--fg)!important}
+.p2-tag.real{background:color-mix(in srgb,#ff5c8a 22%,transparent);color:var(--fg)!important}
+.p2-mq-your{font-size:.8rem;color:var(--bad)}.p2-mq-right{font-size:.8rem;background:color-mix(in srgb,var(--ok) 14%,transparent);border-radius:6px;padding:4px 8px}
+.p2-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.p2-sum div{display:flex;flex-direction:column;font-size:.8rem}.p2-sum span{font-size:.7rem;color:var(--fg-soft)}
+@media (max-width:520px){.p2-sum{grid-template-columns:1fr}}
+
 
 .fpomo{position:fixed;z-index:151;width:270px;min-width:230px;max-width:min(94vw,420px);min-height:210px;max-height:88vh;
   background:var(--surface);border:1px solid var(--border2);border-radius:var(--r-lg);box-shadow:0 22px 60px -18px rgba(0,0,0,.6);
@@ -24402,7 +24530,7 @@ const MASTERY=[['Sin empezar','var(--surface2)'],['Flojo','color-mix(in srgb,var
 const BACKUP_PREFIX=/^(c8_|ab_)/;
 function backupExport(){
   const data={};
-  for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(BACKUP_PREFIX.test(k)) data[k]=localStorage.getItem(k); }
+  for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(BACKUP_PREFIX.test(k) && k!=='ab_byta_ai') data[k]=localStorage.getItem(k); }
   const blob=new Blob([JSON.stringify({app:'academia-byte',v:1,date:new Date().toISOString(),data},null,1)],{type:'application/json'});
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
   a.download='academia-byte-progreso-'+bytaDay()+'.json'; document.body.appendChild(a); a.click();
@@ -24423,7 +24551,7 @@ function backupCard(){
     const n=Object.keys(obj.data).filter(k=>BACKUP_PREFIX.test(k)).length;
     note.innerHTML=`Copia del <b>${esc(new Date(obj.date).toLocaleDateString('es-AR'))}</b> (${n} datos). Esto <b>reemplaza</b> tu progreso actual. `;
     const ok=el('button','btn btn-primary btn-sm','Sí, restaurar'); const no=el('button','btn btn-ghost btn-sm','Cancelar');
-    ok.onclick=()=>{ Object.keys(obj.data).forEach(k=>{ if(BACKUP_PREFIX.test(k)) localStorage.setItem(k, obj.data[k]); }); note.textContent='¡Listo! Recargando…'; setTimeout(()=>location.reload(),600); };
+    ok.onclick=()=>{ Object.keys(obj.data).forEach(k=>{ if(BACKUP_PREFIX.test(k) && k!=='ab_byta_ai') localStorage.setItem(k, obj.data[k]); }); note.textContent='¡Listo! Recargando…'; setTimeout(()=>location.reload(),600); };
     no.onclick=()=>{ note.textContent=''; file.value=''; };
     note.appendChild(ok); note.appendChild(no);
   };
@@ -25234,12 +25362,14 @@ function bytaAllMcq(){
 let BYTA_BANK=null;
 function bytaBank(){ if(!BYTA_BANK) BYTA_BANK=bytaAllMcq(); return BYTA_BANK; }
 function bytaPick(){
-  const bank=bytaBank(); if(!bank.length) return null;
-  const due=bytaDueItems();
+  // con un tema elegido, solo preguntas de ese módulo (o de esa lección)
+  const inTopic=x=> !bytaTopic || (x.modId===bytaTopic.mod && (!bytaTopic.lesson || x.lessonId===bytaTopic.lesson));
+  const bank=bytaBank().filter(inTopic); if(!bank.length) return null;
+  const due=bytaDueItems().filter(inTopic);
   if(due.length && Math.random()<.7) return Object.assign({}, due[Math.floor(Math.random()*due.length)], {review:true});
   const seen=LS.get('ab_byta_seen', {});
   let pool=bank;
-  if(S.mod){ const inMod=bank.filter(x=>x.modId===S.mod); if(inMod.length>=3) pool=inMod; }
+  if(S.mod && !bytaTopic){ const inMod=bank.filter(x=>x.modId===S.mod); if(inMod.length>=3) pool=inMod; }
   const fresh=pool.filter(x=> !seen[x.modId+'·'+x.lessonId+'·'+x.task.q]);
   const from = fresh.length? fresh : pool;
   return from[Math.floor(Math.random()*from.length)];
@@ -25275,15 +25405,13 @@ function bytaGreeting(){
 function bytaRenderQuestion(){
   const body=$('#bytaBody'); if(!body) return;
   body.innerHTML='';
-  if(!bytaGreetedThisOpen){
-    body.appendChild(el('div','byta-greet', bytaGreeting())); bytaGreetedThisOpen=true;
-    // "seguimos donde quedaste": la última lección abierta que no terminaste
-    const last=LS.get('ab_byta_last',null);
-    if(last && !S.prog.lessons[last.mod+':'+last.lesson] && !(S.view==='lesson'&&S.lesson===last.lesson) && Date.now()-last.at<14*86400000){
-      const c=el('button','btn btn-ghost btn-sm byta-cont','Seguir con «'+esc(last.title)+'» →');
-      c.onclick=()=>{ const pnl=$('#bytaPanel'); if(pnl) pnl.style.display='none'; bytaMood(null); go('lesson',{mod:last.mod,lesson:last.lesson}); };
-      body.appendChild(c);
-    }
+  { // barra de arriba: volver al menú y el tema (con atajo para cambiarlo)
+    const bar=el('div','byta-qbar');
+    const back=el('button','btn btn-ghost btn-sm','← Menú'); back.onclick=()=>{ if(bytaLove && bytaLove.menu) bytaLove.menu(); };
+    let label='🎲 Aleatorias';
+    if(bytaTopic){ const m=MODS.find(x=>x.id===bytaTopic.mod), l=m && bytaTopic.lesson? m.lessons.find(x=>x.id===bytaTopic.lesson) : null; label='📚 '+(l? l.title : m? m.name : ''); }
+    const tp=el('button','byta-topic', esc(label)+' <u>cambiar</u>'); tp.onclick=()=>{ if(bytaLove && bytaLove.topics) bytaLove.topics(); };
+    bar.appendChild(back); bar.appendChild(tp); body.appendChild(bar);
   }
   const item=bytaPick();
   const tag=$('#bytaTag');
@@ -25777,6 +25905,1244 @@ function bytaDueItems(){
   if(!BYTA_BANK_MAP){ BYTA_BANK_MAP={}; bytaBank().forEach(it=>{ BYTA_BANK_MAP[it.modId+':'+it.lessonId+':'+it.idx]=it; }); }
   return bytaSrsDue().map(k=>BYTA_BANK_MAP[k]).filter(Boolean);
 }
+/* =====================================================================
+   PROGRAMACIÓN II (TypeScript) — núcleo de práctica
+   Sin DOM: acá vive todo lo que se puede probar solo (y lo pruebo en Node
+   con el compilador real de TypeScript antes de publicar):
+   - tsStrip / tsRun: saca los tipos de un TypeScript sencillo y lo ejecuta
+   - generadores de "¿qué imprime?", "¿compila?" y "encontrá el bug"
+   - recorridos de memoria, etapas del proyecto Kiosco, diagramas UML y
+     el banco del simulacro tipo autoevaluación
+   ===================================================================== */
+const P2 = (function(){
+
+/* ---------- azar con semilla (así una pregunta se puede repetir igual) ---------- */
+function rng(seed){
+  // mulberry32: con semillas chicas y consecutivas (1, 2, 3…) igual da números bien mezclados
+  let a=(Math.imul((seed>>>0)||1, 0x9E3779B1))>>>0;
+  return ()=>{ a=(a+0x6D2B79F5)>>>0; let t=a; t=Math.imul(t^(t>>>15), t|1); t^=t+Math.imul(t^(t>>>7), t|61); return ((t^(t>>>14))>>>0)/4294967296; };
+}
+const pick=(r,a)=>a[Math.floor(r()*a.length)];
+const int=(r,a,b)=>a+Math.floor(r()*(b-a+1));
+function shuffle(r,a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+// arma 4 opciones distintas con la correcta en un lugar al azar
+function options(r, correct, wrongs){
+  const seen=new Set([correct]); const out=[];
+  for(const w of wrongs){ if(out.length>=3) break; if(w!=null && !seen.has(w)){ seen.add(w); out.push(w); } }
+  const all=shuffle(r,[correct,...out]);
+  return {opts:all, a:all.indexOf(correct)};
+}
+
+/* ---------- TypeScript → JavaScript (para el subconjunto que usamos) ----------
+   No es un compilador: para eso está tsc. Alcanza para el TypeScript de
+   las prácticas: clases, herencia, interfaces, enums, getters/setters,
+   sobrecargas, genéricos simples y anotaciones de tipo. */
+function enumToJs(src){
+  return src.replace(/\benum\s+(\w+)\s*\{([^}]*)\}/g, (m,name,body)=>{
+    let next=0; const parts=[];
+    body.split(',').map(s=>s.trim()).filter(Boolean).forEach(item=>{
+      const mm=item.match(/^(\w+)\s*(?:=\s*(.+))?$/); if(!mm) return;
+      const key=mm[1], val=mm[2];
+      if(val!==undefined && /^["']/.test(val.trim())){ parts.push(`E[${JSON.stringify(key)}]=${val.trim()};`); }
+      else { const n = val!==undefined ? Number(val) : next; next=n+1; parts.push(`E[E[${JSON.stringify(key)}]=${n}]=${JSON.stringify(key)};`); }
+    });
+    return `const ${name}=(()=>{const E={};${parts.join('')}return E;})();`;
+  });
+}
+// constructor(private nombre: string) → asigna this.nombre = nombre (lo que hace TS)
+function paramProps(src){
+  return src.replace(/constructor\s*\(([^)]*)\)\s*\{/g, (m,params)=>{
+    const names=[]; params.split(',').forEach(p=>{ const mm=p.trim().match(/^(?:public|private|protected|readonly)(?:\s+readonly)?\s+(\w+)/); if(mm) names.push(mm[1]); });
+    if(!names.length) return m;
+    return m+'/*PP*/'+names.map(n=>`this.${n}=${n};`).join('');
+  }).replace(/\{\/\*PP\*\/((?:this\.\w+=\w+;)+)(\s*super\([^;]*\);)/g, '{$2$1');  // si hay super(), las asignaciones van después
+}
+function tsStrip(code){
+  let s=code.replace(/\r/g,'');
+  s=s.replace(/\binterface\s+\w+(?:\s+extends\s+[\w,\s]+)?\s*\{[^}]*\}/g,'');
+  s=s.replace(/^\s*type\s+\w+\s*=[^;]*;/gm,'');
+  s=enumToJs(s);
+  s=paramProps(s);
+  // métodos abstractos y firmas de sobrecarga (no tienen cuerpo)
+  s=s.replace(/^[ \t]*(?:(?:public|private|protected)\s+)?abstract\s+[^\n;{]*;[ \t]*$/gm,'');
+  s=s.replace(/^[ \t]*(?:(?:public|private|protected|static)\s+)*\w+\s*\([^)\n]*\)\s*:\s*[^;{\n=]+;[ \t]*$/gm,'');
+  s=s.replace(/^[ \t]*function\s+\w+\s*\([^)\n]*\)\s*:\s*[^;{\n]+;[ \t]*$/gm,'');
+  s=s.replace(/\babstract\s+(?=class\b)/g,'');
+  s=s.replace(/\s+implements\s+[\w,\s<>]+(?=\{)/g,' ');
+  s=s.replace(/\b(?:public|private|protected|readonly|override|declare)\s+(?=[\w#\[])/g,'');
+  s=s.replace(/(\bnew\s+\w+)\s*<[^<>()]*>/g,'$1');
+  s=s.replace(/\s+as\s+(?:const|[A-Za-z_]\w*(?:\[\])*)/g,'');
+  const T='[A-Za-z_][\\w.]*(?:<[^<>()]*(?:<[^<>()]*>)?[^<>()]*>)?(?:\\[\\])*';
+  const ann=new RegExp('([\\w\\)\\]])\\??:\\s*(?:'+T+'|\\{[^{}]*\\})(?:\\s*\\|\\s*(?:'+T+'|"[^"]*"|\'[^\']*\'))*(?=\\s*(?:[,;)=\\{\\n]|=>))','g');
+  s=s.replace(ann,'$1');
+  s=s.replace(/(\w)!(?=[.;,)\s])/g,'$1');  // x! (no nulo)
+  return s;
+}
+// formatea como console.log del navegador para valores simples
+function fmt(v){
+  if(typeof v==='string') return v;
+  if(Array.isArray(v)) return '['+v.map(x=>typeof x==='string'?JSON.stringify(x):fmt(x)).join(', ')+']';
+  if(v===undefined) return 'undefined';
+  if(v===null) return 'null';
+  if(typeof v==='object'){ try{ return JSON.stringify(v); }catch(e){ return String(v); } }
+  return String(v);
+}
+// ejecuta TypeScript del generador; devuelve las líneas impresas
+function tsRun(code){
+  const out=[]; const con={ log:(...a)=>out.push(a.map(fmt).join(' ')) };
+  let error=null;
+  try{ (new Function('console', '"use strict";\n'+tsStrip(code)))(con); }
+  catch(e){ error=(e && e.name ? e.name+': '+e.message : String(e)); out.push('⚠ '+error); }
+  return {out, error};
+}
+
+/* =====================================================================
+   1) SEGUIR EL CÓDIGO: "¿qué imprime?"
+   Cada generador arma un programa distinto cada vez; la respuesta
+   correcta sale de EJECUTARLO (no la escribo a mano) y las incorrectas
+   son errores típicos de razonamiento.
+   ===================================================================== */
+const FAMILIAS=[['Vehiculo','Auto','Deportivo'],['Persona','Empleado','Gerente'],['Animal','Mamifero','Perro'],['Figura','Poligono','Cuadrado'],['Cuenta','CajaAhorro','CuentaSueldo'],['Dispositivo','Telefono','Smartphone']];
+const J=l=>l.join('\n');
+
+function genCtor(r){
+  const fam=pick(r,FAMILIAS), n=r()<.5?2:3, names=fam.slice(0,n);
+  const pre=r()<.45, param=r()<.5, k=int(r,1,3);
+  let code='';
+  names.forEach((c,i)=>{
+    if(i===0){
+      code+= param ? `class ${c} {\n  constructor(n: number) {\n    console.log("${c} " + n);\n  }\n}\n` : `class ${c} {\n  constructor() {\n    console.log("${c}");\n  }\n}\n`;
+    } else {
+      const p=names[i-1];
+      const sup = param ? `super(n + ${k});` : 'super();';
+      const log = param ? `console.log("${c} " + n);` : `console.log("${c}");`;
+      const before = (pre && i===n-1) ? `    console.log("antes de super en ${c}");\n` : '';
+      code+= `class ${c} extends ${p} {\n  constructor(${param?'n: number':''}) {\n${before}    ${sup}\n    ${log}\n  }\n}\n`;
+    }
+  });
+  const v=int(r,1,5);
+  code+= `\nnew ${names[n-1]}(${param?v:''});`;
+  const out=tsRun(code).out;
+  const rev=out.slice().reverse();
+  const onlyLast=[out[out.length-1]];
+  const noPre=out.filter(x=>!x.startsWith('antes'));
+  const preLast=pre? [...noPre, out.find(x=>x.startsWith('antes'))] : null;
+  const sameN= param? out.map(x=>x.replace(/ \d+$/,' '+v)) : null;
+  const o=options(r, J(out), [J(rev), sameN&&J(sameN), preLast&&J(preLast), J(onlyLast), J(noPre)]);
+  return {kind:'output', tema:'Constructores y herencia', code, q:'¿Qué imprime este programa?', ...o,
+    why:`Al crear un ${names[n-1]}, cada constructor llama primero a <code>super(...)</code>: así se construye de la clase base hacia la derivada. Por eso se imprime primero ${names[0]}${pre?'. Lo que está <b>antes</b> de <code>super()</code> corre antes de construir la base, por eso aparece primero':''}.${param?` Ojo con el número: cada <code>super(n + ${k})</code> le pasa a la base un valor ${k} más grande.`:''}`};
+}
+
+function genPoly(r){
+  const set=pick(r,[
+    ['Animal','Perro','hablar','"..."','"Guau"'],
+    ['Empleado','Gerente','rol','"empleado"','"gerente"'],
+    ['Figura','Circulo','nombre','"figura"','"círculo"'],
+    ['Notificacion','Email','canal','"genérico"','"email"']]);
+  const [B,D,m,vb,vd]=set, variant=int(r,0,2);
+  let code=`class ${B} {\n  ${m}(): string {\n    return ${vb};\n  }\n  presentarse(): string {\n    return "Soy " + this.${m}();\n  }\n}\n`;
+  if(variant===0) code+=`class ${D} extends ${B} {\n  ${m}(): string {\n    return ${vd};\n  }\n}\n\nconst x: ${B} = new ${D}();\nconsole.log(x.presentarse());`;
+  if(variant===1) code+=`class ${D} extends ${B} {\n  ${m}(): string {\n    return super.${m}() + " y " + ${vd};\n  }\n}\n\nconst x: ${B} = new ${D}();\nconsole.log(x.presentarse());`;
+  if(variant===2) code+=`class ${D} extends ${B} {\n  ${m}(): string {\n    return ${vd};\n  }\n  presentarse(): string {\n    return super.presentarse() + "!";\n  }\n}\n\nconst lista: ${B}[] = [new ${B}(), new ${D}()];\nfor (const e of lista) {\n  console.log(e.presentarse());\n}`;
+  const out=tsRun(code).out;
+  const sb=vb.replace(/"/g,''), sd=vd.replace(/"/g,'');
+  const wr = variant===2 ? [J(['Soy '+sb,'Soy '+sb+'!']), J(['Soy '+sb,'Soy '+sd]), J(['Soy '+sb+'!','Soy '+sd+'!']), J(['Soy '+sd,'Soy '+sd+'!'])]
+           : variant===1 ? ['Soy '+sb, 'Soy '+sd, 'Soy '+sd+' y '+sb, sb+' y '+sd]
+           : ['Soy '+sb, sd, 'Soy '+sb+' '+sd];
+  const o=options(r, J(out), wr);
+  return {kind:'output', tema:'Polimorfismo', code, q:'¿Qué imprime?', ...o,
+    why:`La variable es de tipo <code>${B}</code>, pero el <b>objeto</b> es un <code>${D}</code>. En tiempo de ejecución se usa el método del objeto real (eso es el polimorfismo): <code>this.${m}()</code> llama a la versión de <code>${D}</code>.${variant===1?' Y <code>super.'+m+'()</code> trae la versión de la base para sumarle algo.':''}${variant===2?' En la lista, el primer objeto es un '+B+' "puro", así que usa sus métodos sin cambios.':''}`};
+}
+
+function genStatic(r){
+  const C=pick(r,['Ticket','Pedido','Turno','Factura']), s0=pick(r,[0,0,100,10]), step=pick(r,[1,1,2,5]), k=int(r,2,4), ask=int(r,1,k);
+  let code=`class ${C} {\n  static ultimo: number = ${s0};\n  numero: number;\n  constructor() {\n    ${C}.ultimo += ${step};\n    this.numero = ${C}.ultimo;\n  }\n}\n\n`;
+  for(let i=1;i<=k;i++) code+=`const t${i} = new ${C}();\n`;
+  code+=`console.log(t${ask}.numero);\nconsole.log(${C}.ultimo);`;
+  const out=tsRun(code).out;
+  const own=[String(s0+step), String(s0+step)], off=[String(s0+step*(ask-1)), String(s0+step*(k-1))], same=[String(s0+step*k), String(s0+step*k)];
+  const o=options(r, J(out), [J(own), J(off), J(same), J([String(s0+step*ask), String(s0+step)])]);
+  return {kind:'output', tema:'Miembros static', code, q:'¿Qué imprime?', ...o,
+    why:`<code>static ultimo</code> es <b>uno solo para toda la clase</b>, no uno por objeto. Cada <code>new</code> lo aumenta ${step}, y cada objeto guarda en su propio <code>numero</code> el valor que tenía en ese momento. t${ask} se creó ${ask}° → ${out[0]}; después de ${k} objetos, <code>${C}.ultimo</code> vale ${out[1]}.`};
+}
+
+function genTry(r){
+  const L=int(r,5,15), v=pick(r,[L-int(r,1,4), L+int(r,1,4)]), fin=r()<.25;
+  const code=`function procesar(x: number): string {\n  try {\n    console.log("inicio");\n    if (x > ${L}) {\n      throw new Error("muy grande");\n    }\n    console.log("ok");\n    return "A";\n  } catch (e) {\n    console.log("error");\n    return "B";\n  } finally {\n    console.log("fin");${fin?'\n    return "C";':''}\n  }\n}\n\nconsole.log(procesar(${v}));`;
+  const out=tsRun(code).out;
+  const big=v>L, ret=fin?'C':(big?'B':'A');
+  const w=[
+    J(big?['inicio','error',ret]:['inicio','ok',ret]),                 // olvida el finally
+    J(big?['inicio','error',ret,'fin']:['inicio','ok',ret,'fin']),     // finally después del valor devuelto
+    J(big?['inicio','ok','error','fin',ret]:['inicio','error','fin','B']),
+    J(big?['inicio','error','fin',big?'B':'A']:['inicio','ok','fin','A'])
+  ];
+  const o=options(r, J(out), w);
+  return {kind:'output', tema:'Excepciones (try/catch/finally)', code, q:`¿Qué imprime <code>procesar(${v})</code>?`, ...o,
+    why:`${big?`${v} &gt; ${L}, entonces se lanza el error: se salta "ok" y va al <code>catch</code>.`:`${v} no es mayor que ${L}: no hay error, imprime "ok".`} El <code>finally</code> se ejecuta <b>siempre</b>, incluso cuando hay un <code>return</code>, y corre <b>antes</b> de que la función devuelva su valor.${fin?' Y como el finally también tiene <code>return "C"</code>, ese valor <b>pisa</b> al anterior.':''}`};
+}
+
+function genRef(r){
+  const variant=int(r,0,2), a=int(r,1,9), b=int(r,1,9), v=int(r,10,20);
+  let code=`class Punto {\n  x: number;\n  y: number;\n  constructor(x: number, y: number) {\n    this.x = x;\n    this.y = y;\n  }\n}\n\n`;
+  let w=[];
+  if(variant===0){
+    code+=`const p1 = new Punto(${a}, ${b});\nconst p2 = p1;\nconst p3 = new Punto(${a}, ${b});\np2.x = ${v};\nconsole.log(p1.x);\nconsole.log(p1 === p2);\nconsole.log(p1 === p3);`;
+    w=[J([String(a),'true','true']), J([String(a),'false','false']), J([String(v),'true','true']), J([String(v),'false','true'])];
+  } else if(variant===1){
+    code+=`function mover(p: Punto): void {\n  p.x = p.x + 1;\n}\nfunction reemplazar(p: Punto): void {\n  p = new Punto(0, 0);\n}\n\nconst q = new Punto(${a}, ${b});\nmover(q);\nreemplazar(q);\nconsole.log(q.x + "," + q.y);`;
+    w=['0,0', `${a},${b}`, '1,0', `${a+1},0`];
+  } else {
+    code+=`function sumarUno(n: number): void {\n  n = n + 1;\n}\nfunction sumarUnoX(p: Punto): void {\n  p.x = p.x + 1;\n}\n\nlet n = ${a};\nconst p = new Punto(${a}, ${b});\nsumarUno(n);\nsumarUnoX(p);\nconsole.log(n);\nconsole.log(p.x);`;
+    w=[J([String(a+1),String(a+1)]), J([String(a),String(a)]), J([String(a+1),String(a)])];
+  }
+  const out=tsRun(code).out;
+  const o=options(r, J(out), w);
+  return {kind:'output', tema:'Referencias y objetos', code, q:'¿Qué imprime?', ...o,
+    why: variant===0 ? 'Una variable de tipo objeto guarda una <b>referencia</b> (la dirección del objeto), no el objeto. <code>p2 = p1</code> copia la referencia: los dos apuntan al <b>mismo</b> objeto, por eso cambiar <code>p2.x</code> cambia <code>p1.x</code>. <code>===</code> compara referencias: <code>p3</code> es otro objeto aunque tenga los mismos valores.'
+       : variant===1 ? 'La función recibe una <b>copia de la referencia</b>. Con esa copia puede modificar el objeto (<code>p.x = ...</code> sí se nota afuera), pero si le asigna otro objeto (<code>p = new Punto(0,0)</code>) solo cambia su copia local: el de afuera sigue igual.'
+       : 'Los números se pasan <b>por valor</b>: la función trabaja con una copia y el <code>n</code> de afuera no cambia. Los objetos se pasan por referencia (copia de la dirección): modificar <code>p.x</code> sí se ve afuera.'};
+}
+
+function genSetter(r){
+  const a=int(r,100,500), b=int(r,10,90), d=int(r,10,90), neg=-int(r,10,99);
+  const code=`class Cuenta {\n  private _saldo: number = 0;\n\n  get saldo(): number {\n    return this._saldo;\n  }\n  set saldo(valor: number) {\n    if (valor >= 0) {\n      this._saldo = valor;\n    }\n  }\n  depositar(monto: number): void {\n    this.saldo = this.saldo + monto;\n  }\n  retirar(monto: number): void {\n    this.saldo = this.saldo - monto;\n  }\n}\n\nconst c = new Cuenta();\nc.saldo = ${a};\nc.saldo = ${neg};\nc.retirar(${a+b});\nc.depositar(${d});\nconsole.log(c.saldo);`;
+  const out=tsRun(code).out;
+  const o=options(r, out[0], [String(neg-b+d+a-a), String(a-(a+b)+d), String(d), String(neg+d), String(a+d)]);
+  return {kind:'output', tema:'Encapsulamiento (get/set)', code, q:'¿Qué imprime?', ...o,
+    why:`El <b>setter</b> protege el dato: solo acepta valores &gt;= 0. <code>c.saldo = ${neg}</code> se ignora, y <code>retirar(${a+b})</code> también, porque dejaría el saldo en ${a-(a+b)}. Queda en ${a}; después se depositan ${d} → ${a+d}.`};
+}
+
+function genArray(r){
+  let arr=[int(r,1,9),int(r,1,9),int(r,1,9)];
+  const ops=[], pool=['push','pop','shift','unshift','splice'];
+  const k=int(r,3,4); let code=`const lista: number[] = [${arr.join(', ')}];\n`;
+  for(let i=0;i<k;i++){ const op=pick(r,pool); ops.push(op);
+    if(op==='push'||op==='unshift'){ const v=int(r,10,40); code+=`lista.${op}(${v});\n`; }
+    else if(op==='splice'){ code+=`lista.splice(1, 1);\n`; }
+    else code+=`lista.${op}();\n`;
+  }
+  code+=`console.log(lista.join("-"));\nconsole.log(lista.length);`;
+  const out=tsRun(code).out;
+  // error típico: confundir pop/shift y push/unshift (los extremos)
+  const swapped=tsRun(code.replace(/\.pop\(/g,'.TMP1(').replace(/\.shift\(/g,'.pop(').replace(/\.TMP1\(/g,'.shift(').replace(/\.push\(/g,'.TMP2(').replace(/\.unshift\(/g,'.push(').replace(/\.TMP2\(/g,'.unshift(')).out;
+  const noSplice=tsRun(code.replace(/lista\.splice\(1, 1\);\n/g,'')).out;
+  const len=[out[0], String(Number(out[1])+1)];
+  const parts=out[0].split('-'), n=Number(out[1]);
+  const o=options(r, J(out), [J(swapped), J(noSplice), J(len), J([parts.slice().reverse().join('-'), out[1]]),
+    J([out[0], String(Math.max(0,n-1))]), J([parts.slice(1).join('-')||'(vacía)', String(Math.max(0,n-1))]), J([parts.concat(parts[0]).join('-'), String(n+1)])]);
+  return {kind:'output', tema:'Arreglos', code, q:'¿Qué imprime?', ...o,
+    why:'<code>push</code> agrega al <b>final</b> y <code>pop</code> saca del final; <code>unshift</code> agrega al <b>principio</b> y <code>shift</code> saca del principio. <code>splice(1, 1)</code> borra 1 elemento desde la posición 1 (el segundo). Seguilo paso a paso anotando la lista en un papel.'};
+}
+
+function genMap(r){
+  const items=shuffle(r,['alfajor','agua','chicle','galletitas','yerba']).slice(0,3);
+  const v=items.map(()=>int(r,1,20));
+  let code=`const stock = new Map<string, number>();\nstock.set("${items[0]}", ${v[0]});\nstock.set("${items[1]}", ${v[1]});\nstock.set("${items[0]}", ${v[2]});\nstock.delete("${items[1]}");\n`;
+  code+=`console.log(stock.size);\nconsole.log(stock.get("${items[0]}"));\nconsole.log(stock.has("${items[1]}"));`;
+  const out=tsRun(code).out;
+  const o=options(r, J(out), [J(['3',String(v[0]),'true']), J(['2',String(v[2]),'false']), J(['1',String(v[0]),'false']), J(['2',String(v[0]+v[2]),'true'])]);
+  return {kind:'output', tema:'Colecciones (Map)', code, q:'¿Qué imprime?', ...o,
+    why:`Un <code>Map</code> guarda pares clave → valor y <b>no repite claves</b>: el segundo <code>set("${items[0]}", ...)</code> reemplaza el valor anterior. <code>delete</code> saca "${items[1]}", así que queda 1 elemento y <code>has</code> da false.`};
+}
+
+function genEnum(r){
+  const v=int(r,3,10), variant=int(r,0,1);
+  let code, why;
+  if(variant===0){
+    code=`enum Prioridad {\n  Baja,\n  Media,\n  Alta = ${v},\n  Urgente\n}\n\nconsole.log(Prioridad.Media);\nconsole.log(Prioridad.Urgente);\nconsole.log(Prioridad[${v}]);`;
+    why=`En un enum numérico, si no le das valor, cada miembro vale el anterior + 1 empezando en 0: Baja=0, Media=1. <code>Alta = ${v}</code> fija el valor y <code>Urgente</code> sigue desde ahí: ${v+1}. Con <code>Prioridad[${v}]</code> se hace el camino inverso: del número al nombre.`;
+  } else {
+    code=`enum Estado {\n  Activo = "ACT",\n  Suspendido = "SUS",\n  Baja = "BAJ"\n}\n\nconst e: Estado = Estado.Suspendido;\nconsole.log(e);\nconsole.log(e === Estado.Suspendido);`;
+    why='En un enum de <b>strings</b>, cada miembro vale exactamente el texto que le asignaste. Por eso <code>console.log(e)</code> muestra "SUS", no "Suspendido".';
+  }
+  const out=tsRun(code).out;
+  const w = variant===0 ? [J(['1','3','Alta']), J(['2',String(v),'Alta']), J(['1',String(v+1),String(v)]), J(['Media','Urgente','Alta'])]
+                        : [J(['Suspendido','true']), J(['1','true']), J(['SUS','false'])];
+  const o=options(r, J(out), w);
+  return {kind:'output', tema:'Enumeraciones', code, q:'¿Qué imprime?', ...o, why};
+}
+
+function genOverload(r){
+  const a=int(r,1,9), b=int(r,1,9);
+  const code=`class Calculadora {\n  sumar(a: number, b: number): number;\n  sumar(a: string, b: string): string;\n  sumar(a: any, b: any): any {\n    if (typeof a === "number") {\n      return a + b;\n    }\n    return a + " " + b;\n  }\n}\n\nconst c = new Calculadora();\nconsole.log(c.sumar(${a}, ${b}));\nconsole.log(c.sumar("${a}", "${b}"));`;
+  const out=tsRun(code).out;
+  const o=options(r, J(out), [J([String(a+b),`${a}${b}`]), J([`${a}${b}`,`${a} ${b}`]), J([String(a+b),String(a+b)])]);
+  return {kind:'output', tema:'Sobrecarga en TypeScript', code, q:'¿Qué imprime?', ...o,
+    why:'En TypeScript la sobrecarga son varias <b>firmas</b> (sin cuerpo) y <b>una sola implementación</b>. Decidir qué hacer según el tipo queda a cargo de quien programa la función (acá con <code>typeof</code>), justo lo que pregunta la autoevaluación de la Unidad 1.'};
+}
+
+function genIface(r){
+  const set=pick(r,[['Volador','volar','Pajaro','"aleteando"','Avion','"con motores"'],['Pagable','pagar','Tarjeta','"con tarjeta"','Efectivo','"en efectivo"']]);
+  const [I,m,A,va,B,vb]=set;
+  const code=`interface ${I} {\n  ${m}(): string;\n}\n\nclass ${A} implements ${I} {\n  ${m}(): string {\n    return ${va};\n  }\n}\nclass ${B} implements ${I} {\n  ${m}(): string {\n    return ${vb};\n  }\n}\n\nconst cosas: ${I}[] = [new ${B}(), new ${A}()];\nfor (const c of cosas) {\n  console.log(c.${m}());\n}\nconsole.log(cosas[0] instanceof ${A});`;
+  const out=tsRun(code).out;
+  const sa=va.replace(/"/g,''), sb=vb.replace(/"/g,'');
+  const o=options(r, J(out), [J([sa,sb,'true']), J([sb,sa,'true']), J([sa,sb,'false'])]);
+  return {kind:'output', tema:'Interfaces', code, q:'¿Qué imprime?', ...o,
+    why:`Las dos clases cumplen el "contrato" <code>${I}</code>, así que se pueden guardar juntas en un <code>${I}[]</code>. Cada objeto responde con <b>su</b> versión de <code>${m}()</code>, en el orden de la lista. <code>cosas[0]</code> es un ${B}, por eso <code>instanceof ${A}</code> da false.`};
+}
+
+const GEN_OUTPUT=[genCtor,genPoly,genStatic,genTry,genRef,genSetter,genArray,genMap,genEnum,genOverload,genIface];
+
+/* ---------- "¿compila?" (los veredictos los verifico con tsc) ---------- */
+const MOTIVOS={
+  abstracta:'No compila: no se puede crear un objeto de una clase abstracta',
+  interfaz:'No compila: la clase no implementa todo lo que pide la interfaz',
+  privado:'No compila: se usa un miembro private desde afuera de la clase',
+  tipo:'No compila: se asigna un valor de otro tipo',
+  metodo:'No compila: el tipo declarado de la variable no tiene ese método',
+  super:'No compila: falta llamar a super() en el constructor de la derivada',
+  readonly:'No compila: se modifica una propiedad readonly',
+  abstractoSinImpl:'No compila: la clase hija no implementa un método abstracto',
+  static:'No compila: un miembro static se usa desde un objeto',
+  ok:'Compila sin errores'
+};
+function genCompile(r){
+  const kind=pick(r,['abstracta','abstracta_ok','interfaz','interfaz_ok','privado','protegido_ok','tipo','metodo','metodo_ok','super','readonly','abstractoSinImpl','static','static_ok']);
+  const F=pick(r,[['Figura','Cuadrado','area'],['Empleado','Vendedor','sueldo'],['Vehiculo','Moto','velocidad']]);
+  const [B,D,m]=F; let code, ok=false, motivo, why;
+  switch(kind){
+    case 'abstracta': code=`abstract class ${B} {\n  abstract ${m}(): number;\n}\n\nconst x = new ${B}();`; motivo='abstracta'; why=`<code>${B}</code> es abstracta: es un "molde incompleto". Se puede usar como tipo, pero no se puede hacer <code>new ${B}()</code>.`; break;
+    case 'abstracta_ok': code=`abstract class ${B} {\n  abstract ${m}(): number;\n}\nclass ${D} extends ${B} {\n  ${m}(): number {\n    return 10;\n  }\n}\n\nconst x: ${B} = new ${D}();\nconsole.log(x.${m}());`; ok=true; why=`Se crea un <code>${D}</code> (concreta, implementa <code>${m}</code>) y se guarda en una variable del tipo abstracto: eso sí se puede.`; break;
+    case 'interfaz': code=`interface Imprimible {\n  imprimir(): void;\n  copias: number;\n}\n\nclass Factura implements Imprimible {\n  copias: number = 1;\n}`; motivo='interfaz'; why='La interfaz exige <code>imprimir()</code> y <code>copias</code>. Factura solo tiene <code>copias</code>: le falta el método.'; break;
+    case 'interfaz_ok': code=`interface Imprimible {\n  imprimir(): void;\n}\n\nclass Factura implements Imprimible {\n  total: number = 0;\n  imprimir(): void {\n    console.log("Total: " + this.total);\n  }\n}`; ok=true; why='Factura tiene todo lo que pide la interfaz (y puede tener más cosas, como <code>total</code>).'; break;
+    case 'privado': code=`class Persona {\n  private dni: number;\n  constructor(dni: number) {\n    this.dni = dni;\n  }\n}\n\nconst p = new Persona(12345678);\nconsole.log(p.dni);`; motivo='privado'; why='<code>dni</code> es private: solo se puede usar <b>dentro</b> de la clase Persona. Para leerlo desde afuera haría falta un getter.'; break;
+    case 'protegido_ok': code=`class ${B} {\n  protected nombre: string = "base";\n}\nclass ${D} extends ${B} {\n  saludar(): string {\n    return "Hola " + this.nombre;\n  }\n}\n\nconsole.log(new ${D}().saludar());`; ok=true; why='<code>protected</code> se puede usar dentro de la clase <b>y de sus hijas</b>. Acá se usa dentro de un método de la hija: está permitido.'; break;
+    case 'tipo': code=`let edad: number = 20;\nedad = "veinte";`; motivo='tipo'; why='<code>edad</code> se declaró <code>number</code>: TypeScript no deja guardarle un string.'; break;
+    case 'metodo': code=`class ${B} {\n  ${m}(): number {\n    return 1;\n  }\n}\nclass ${D} extends ${B} {\n  extra(): string {\n    return "solo en ${D}";\n  }\n}\n\nconst x: ${B} = new ${D}();\nconsole.log(x.extra());`; motivo='metodo'; why=`El objeto es un ${D}, pero la variable es de tipo <code>${B}</code>: el compilador solo deja usar lo que tiene ${B}. Haría falta un casteo, por ejemplo <code>(x as ${D}).extra()</code>.`; break;
+    case 'metodo_ok': code=`class ${B} {\n  ${m}(): number {\n    return 1;\n  }\n}\nclass ${D} extends ${B} {\n  extra(): string {\n    return "solo en ${D}";\n  }\n}\n\nconst x: ${B} = new ${D}();\nconsole.log((x as ${D}).extra());`; ok=true; why=`El casteo <code>as ${D}</code> le dice al compilador "confiá, es un ${D}". Compila (y acá funciona porque el objeto de verdad es un ${D}).`; break;
+    case 'super': code=`class ${B} {\n  nombre: string;\n  constructor(nombre: string) {\n    this.nombre = nombre;\n  }\n}\nclass ${D} extends ${B} {\n  nivel: number;\n  constructor(nombre: string, nivel: number) {\n    this.nivel = nivel;\n  }\n}`; motivo='super'; why='Una clase derivada con constructor <b>tiene que</b> llamar a <code>super(...)</code> antes de usar <code>this</code>, para que se construya la parte de la base.'; break;
+    case 'readonly': code=`class Producto {\n  readonly codigo: string;\n  constructor(codigo: string) {\n    this.codigo = codigo;\n  }\n}\n\nconst p = new Producto("A1");\np.codigo = "B2";`; motivo='readonly'; why='<code>readonly</code> se puede asignar solo en la declaración o en el constructor. Después ya no se puede cambiar.'; break;
+    case 'abstractoSinImpl': code=`abstract class ${B} {\n  abstract ${m}(): number;\n}\nclass ${D} extends ${B} {\n  nombre: string = "${D}";\n}`; motivo='abstractoSinImpl'; why=`Si ${D} no es abstracta, tiene que implementar <code>${m}()</code>, que en la base es abstracto.`; break;
+    case 'static': code=`class Contador {\n  static total: number = 0;\n}\n\nconst c = new Contador();\nconsole.log(c.total);`; motivo='static'; why='Un miembro static es de la <b>clase</b>, no del objeto: se usa como <code>Contador.total</code>.'; break;
+    case 'static_ok': code=`class Contador {\n  static total: number = 0;\n  constructor() {\n    Contador.total++;\n  }\n}\n\nnew Contador();\nconsole.log(Contador.total);`; ok=true; why='Se accede al static a través de la clase (<code>Contador.total</code>): correcto.'; break;
+  }
+  const correct= ok? MOTIVOS.ok : MOTIVOS[motivo];
+  const pool=Object.keys(MOTIVOS).filter(k=>MOTIVOS[k]!==correct).map(k=>MOTIVOS[k]);
+  const wr=shuffle(r,pool); if(!ok) wr.unshift(MOTIVOS.ok);
+  const o=options(r, correct, wr);
+  return {kind:'compila', tema:'¿Compila?', code, q:'¿Compila este código?', ...o, why, _ok:ok, _kind:kind};
+}
+
+/* ---------- "encontrá el bug": compilan, pero hacen algo mal ---------- */
+const BUGS=[
+ {code:`class Producto {\n  private _precio: number = 0;\n  get precio(): number {\n    return this._precio;\n  }\n  set precio(valor: number) {\n    if (valor > 0) {\n      this._precio = this._precio;\n    }\n  }\n}`, line:8, q:'Al hacer <code>p.precio = 500</code>, el precio sigue en 0. ¿Qué línea tiene el error?', why:'La línea 8 se asigna a sí mismo el valor viejo. Debería ser <code>this._precio = valor;</code>.'},
+ {code:`function promedio(notas: number[]): number {\n  let suma = 0;\n  for (let i = 0; i <= notas.length; i++) {\n    suma += notas[i];\n  }\n  return suma / notas.length;\n}`, line:3, q:'<code>promedio([7, 8, 9])</code> devuelve NaN. ¿Qué línea está mal?', why:'Con <code>i &lt;= notas.length</code> se lee una posición de más (<code>notas[3]</code> es <code>undefined</code>) y la suma da NaN. Tiene que ser <code>i &lt; notas.length</code>.'},
+ {code:`class Alumno {\n  nombre: string = "";\n  constructor(nombre: string) {\n    nombre = nombre;\n  }\n}\n\nconst a = new Alumno("Lucía");\nconsole.log(a.nombre);`, line:4, q:'Imprime una línea vacía en vez de "Lucía". ¿Dónde está el error?', why:'<code>nombre = nombre</code> asigna el parámetro a sí mismo. Para guardar en el objeto hay que usar <code>this.nombre = nombre</code>.'},
+ {code:`class Cuenta {\n  static saldo: number = 0;\n  depositar(m: number): void {\n    Cuenta.saldo += m;\n  }\n}\n\nconst ana = new Cuenta();\nconst beto = new Cuenta();\nana.depositar(100);\nconsole.log(Cuenta.saldo);`, line:2, q:'Si Beto deposita, también "cambia" el saldo de Ana. ¿Qué línea causa el problema?', why:'<code>saldo</code> es static: hay <b>un solo</b> saldo para todas las cuentas. Cada cuenta necesita el suyo: <code>saldo: number = 0;</code> (sin static) y usar <code>this.saldo</code>.'},
+ {code:`function quitarNegativos(nums: number[]): void {\n  for (let i = 0; i < nums.length; i++) {\n    if (nums[i] < 0) {\n      nums.splice(i, 1);\n    }\n  }\n}\n\nconst v = [3, -1, -2, 5];\nquitarNegativos(v);\nconsole.log(v);`, line:4, q:'Imprime <code>[3, -2, 5]</code>: quedó un negativo. ¿En qué línea está el problema?', why:'Al borrar con <code>splice</code> los elementos se corren una posición a la izquierda, y el <code>i++</code> se saltea el siguiente. Solución: recorrer de atrás para adelante, o hacer <code>i--</code> después de borrar (o usar <code>filter</code>).'},
+ {code:`class Animal {\n  hablar(): string {\n    return "...";\n  }\n}\nclass Gato extends Animal {\n  hablr(): string {\n    return "Miau";\n  }\n}\n\nconst g: Animal = new Gato();\nconsole.log(g.hablar());`, line:7, q:'Imprime "..." en vez de "Miau". ¿Qué línea está mal?', why:'Hay un error de tipeo: <code>hablr</code> es un método <b>nuevo</b>, no sobrescribe <code>hablar</code>. Con la palabra <code>override</code> TypeScript te avisaría el error.'},
+ {code:`const precios: number[] = [100, 25, 9];\nprecios.sort();\nconsole.log(precios);`, line:2, q:'Imprime <code>[100, 25, 9]</code>, no ordenado de menor a mayor. ¿Qué línea hay que corregir?', why:'Sin argumentos, <code>sort()</code> ordena como <b>texto</b> ("100" &lt; "25" &lt; "9"). Para números: <code>precios.sort((a, b) =&gt; a - b);</code>.'},
+ {code:`class Kiosco {\n  productos: string[] = [];\n  existe(nombre: string): boolean {\n    for (const p of this.productos) {\n      if (p === nombre) {\n        return true;\n      }\n      return false;\n    }\n    return false;\n  }\n}`, line:8, q:'<code>existe</code> solo encuentra el primer producto de la lista. ¿Qué línea está mal?', why:'El <code>return false</code> dentro del <code>for</code> corta el ciclo en la primera vuelta. Hay que sacarlo: el <code>return false</code> final ya cubre el caso de no encontrarlo.'},
+ {code:`function dividir(a: number, b: number): number {\n  try {\n    if (b === 0) {\n      throw new Error("División por cero");\n    }\n    return a / b;\n  } catch (e) {\n    return 0;\n  }\n}`, line:8, q:'Cuando b es 0 devuelve 0 y nadie se entera del error. ¿Qué línea "se traga" el problema?', why:'El <code>catch</code> devuelve 0 como si nada: el que llama no sabe que hubo un error. Mejor dejar que el error se propague (o registrarlo y relanzarlo con <code>throw e</code>).'},
+ {code:`class Carrito {\n  items: number[] = [];\n  total(): number {\n    let t = 0;\n    this.items.forEach(precio => {\n      t + precio;\n    });\n    return t;\n  }\n}`, line:6, q:'<code>total()</code> siempre devuelve 0. ¿Qué línea está mal?', why:'<code>t + precio</code> calcula la suma pero no la guarda en ningún lado. Tiene que ser <code>t += precio;</code>.'}
+];
+function genBug(r){
+  const b=pick(r,BUGS); const lines=b.code.split('\n').length;
+  const cands=[]; for(let i=1;i<=lines;i++){ const t=b.code.split('\n')[i-1].trim(); if(t && t!=='}' && i!==b.line) cands.push(i); }
+  const o=options(r, 'Línea '+b.line, shuffle(r,cands).map(i=>'Línea '+i));
+  return {kind:'bug', tema:'Encontrá el bug', code:b.code, numbered:true, q:b.q, ...o, why:b.why};
+}
+
+function generate(kind, seed){
+  const r=rng(seed);
+  if(kind==='compila') return genCompile(r);
+  if(kind==='bug') return genBug(r);
+  if(kind==='output') return pick(r,GEN_OUTPUT)(r);
+  const k=r(); return k<.6? pick(r,GEN_OUTPUT)(r) : k<.85? genCompile(r) : genBug(r);
+}
+
+/* =====================================================================
+   2) MEMORIA PASO A PASO (Stack y Heap)
+   Cada paso: línea, variables del stack (valor o {r: id del objeto}),
+   objetos del heap, estáticos, salida y una nota.
+   ===================================================================== */
+const MEM=[
+ {id:'refs', titulo:'Variables y referencias', code:`class Punto {\n  x: number;\n  y: number;\n  constructor(x: number, y: number) {\n    this.x = x;\n    this.y = y;\n  }\n}\n\nconst a = new Punto(1, 2);\nconst b = a;\nb.x = 9;\nconst c = new Punto(1, 2);\nconsole.log(a.x, a === b, a === c);`,
+  steps:[
+   {l:10, s:[['main',[]]], h:[], n:'El programa arranca. El <b>stack</b> (pila) guarda las variables; el <b>heap</b> (montón) guarda los objetos.'},
+   {l:10, s:[['main',[['a',{r:1}]]]], h:[[1,'Punto',[['x',1],['y',2]]]], n:'<code>new Punto(1, 2)</code> crea un objeto en el heap (#1). La variable <code>a</code> no "es" el objeto: guarda una <b>referencia</b> (flechita) hacia él.'},
+   {l:11, s:[['main',[['a',{r:1}],['b',{r:1}]]]], h:[[1,'Punto',[['x',1],['y',2]]]], n:'<code>b = a</code> copia la <b>referencia</b>, no el objeto. Ahora hay dos flechas al <b>mismo</b> objeto #1.'},
+   {l:12, s:[['main',[['a',{r:1}],['b',{r:1}]]]], h:[[1,'Punto',[['x',9],['y',2]]]], n:'<code>b.x = 9</code> sigue la flecha de b y cambia el objeto #1. Como <code>a</code> apunta al mismo, <code>a.x</code> ahora también es 9.', hi:1},
+   {l:13, s:[['main',[['a',{r:1}],['b',{r:1}],['c',{r:2}]]]], h:[[1,'Punto',[['x',9],['y',2]]],[2,'Punto',[['x',1],['y',2]]]], n:'Otro <code>new</code> = otro objeto (#2), aunque tenga los mismos valores que tenía #1 al principio.', hi:2},
+   {l:14, s:[['main',[['a',{r:1}],['b',{r:1}],['c',{r:2}]]]], h:[[1,'Punto',[['x',9],['y',2]]],[2,'Punto',[['x',1],['y',2]]]], o:['9 true false'], n:'<code>===</code> entre objetos compara <b>referencias</b>: a y b apuntan a #1 (true); c apunta a #2 (false).'}
+  ]},
+ {id:'params', titulo:'Pasar objetos a funciones', code:`class Caja {\n  valor: number = 0;\n}\n\nfunction llenar(c: Caja): void {\n  c.valor = 10;\n  c = new Caja();\n  c.valor = 99;\n}\n\nconst miCaja = new Caja();\nllenar(miCaja);\nconsole.log(miCaja.valor);`,
+  steps:[
+   {l:11, s:[['main',[['miCaja',{r:1}]]]], h:[[1,'Caja',[['valor',0]]]], n:'Se crea una Caja (#1) y <code>miCaja</code> apunta a ella.'},
+   {l:12, s:[['main',[['miCaja',{r:1}]]],['llenar',[['c',{r:1}]]]], h:[[1,'Caja',[['valor',0]]]], n:'Al llamar a <code>llenar</code> se apila un <b>nuevo marco</b> en el stack. El parámetro <code>c</code> recibe una <b>copia de la referencia</b>: apunta al mismo objeto #1.'},
+   {l:6, s:[['main',[['miCaja',{r:1}]]],['llenar',[['c',{r:1}]]]], h:[[1,'Caja',[['valor',10]]]], n:'<code>c.valor = 10</code> modifica el objeto #1. Esto <b>sí</b> se va a ver desde afuera.', hi:1},
+   {l:7, s:[['main',[['miCaja',{r:1}]]],['llenar',[['c',{r:2}]]]], h:[[1,'Caja',[['valor',10]]],[2,'Caja',[['valor',0]]]], n:'<code>c = new Caja()</code> hace que <b>la copia local</b> <code>c</code> apunte a otro objeto (#2). <code>miCaja</code> sigue apuntando a #1.', hi:2},
+   {l:8, s:[['main',[['miCaja',{r:1}]]],['llenar',[['c',{r:2}]]]], h:[[1,'Caja',[['valor',10]]],[2,'Caja',[['valor',99]]]], n:'Se cambia #2, que nadie de afuera conoce.', hi:2},
+   {l:13, s:[['main',[['miCaja',{r:1}]]]], h:[[1,'Caja',[['valor',10]]],[2,'Caja',[['valor',99]]]], o:['10'], n:'La función terminó: su marco se desapila. #2 quedó sin flechas: el <b>recolector de basura</b> lo va a borrar. Se imprime 10.'}
+  ]},
+ {id:'this', titulo:'Constructor y this', code:`class Persona {\n  nombre: string;\n  edad: number;\n  constructor(nombre: string, edad: number) {\n    this.nombre = nombre;\n    this.edad = edad;\n  }\n  cumplir(): void {\n    this.edad++;\n  }\n}\n\nconst p = new Persona("Ana", 20);\np.cumplir();\nconsole.log(p.edad);`,
+  steps:[
+   {l:13, s:[['main',[]],['constructor',[['this',{r:1}],['nombre','"Ana"'],['edad',20]]]], h:[[1,'Persona',[['nombre','undefined'],['edad','undefined']]]], n:'<code>new</code> reserva el objeto vacío (#1) y llama al constructor. Dentro, <code>this</code> es la referencia al objeto que se está construyendo.'},
+   {l:5, s:[['main',[]],['constructor',[['this',{r:1}],['nombre','"Ana"'],['edad',20]]]], h:[[1,'Persona',[['nombre','"Ana"'],['edad','undefined']]]], n:'<code>this.nombre = nombre</code>: el valor del <b>parámetro</b> (stack) se copia al <b>atributo</b> del objeto (heap).', hi:1},
+   {l:6, s:[['main',[]],['constructor',[['this',{r:1}],['nombre','"Ana"'],['edad',20]]]], h:[[1,'Persona',[['nombre','"Ana"'],['edad',20]]]], n:'Lo mismo con la edad. El constructor termina y se desapila.', hi:1},
+   {l:13, s:[['main',[['p',{r:1}]]]], h:[[1,'Persona',[['nombre','"Ana"'],['edad',20]]]], n:'<code>new</code> devuelve la referencia y se guarda en <code>p</code>.'},
+   {l:14, s:[['main',[['p',{r:1}]]],['cumplir',[['this',{r:1}]]]], h:[[1,'Persona',[['nombre','"Ana"'],['edad',20]]]], n:'<code>p.cumplir()</code>: dentro del método, <code>this</code> es el objeto con el que lo llamaste (p).'},
+   {l:9, s:[['main',[['p',{r:1}]]],['cumplir',[['this',{r:1}]]]], h:[[1,'Persona',[['nombre','"Ana"'],['edad',21]]]], n:'<code>this.edad++</code> cambia el atributo del objeto #1.', hi:1},
+   {l:15, s:[['main',[['p',{r:1}]]]], h:[[1,'Persona',[['nombre','"Ana"'],['edad',21]]]], o:['21'], n:'Se imprime 21.'}
+  ]},
+ {id:'herencia', titulo:'Herencia y polimorfismo', code:`class Animal {\n  nombre: string;\n  constructor(nombre: string) {\n    this.nombre = nombre;\n  }\n  hablar(): string {\n    return "...";\n  }\n}\nclass Perro extends Animal {\n  raza: string;\n  constructor(nombre: string, raza: string) {\n    super(nombre);\n    this.raza = raza;\n  }\n  hablar(): string {\n    return "Guau";\n  }\n}\n\nconst a: Animal = new Perro("Toby", "Caniche");\nconsole.log(a.hablar());`,
+  steps:[
+   {l:21, s:[['main',[]],['Perro()',[['this',{r:1}],['nombre','"Toby"'],['raza','"Caniche"']]]], h:[[1,'Perro',[['nombre','undefined'],['raza','undefined']]]], n:'Se crea <b>un solo objeto</b> Perro (#1). Tiene lugar para los atributos de Animal <b>y</b> los de Perro.'},
+   {l:13, s:[['main',[]],['Perro()',[['this',{r:1}],['nombre','"Toby"'],['raza','"Caniche"']]],['Animal()',[['this',{r:1}],['nombre','"Toby"']]]], h:[[1,'Perro',[['nombre','undefined'],['raza','undefined']]]], n:'<code>super(nombre)</code> llama al constructor de Animal sobre el <b>mismo</b> objeto (mismo this).'},
+   {l:4, s:[['main',[]],['Perro()',[['this',{r:1}],['nombre','"Toby"'],['raza','"Caniche"']]],['Animal()',[['this',{r:1}],['nombre','"Toby"']]]], h:[[1,'Perro',[['nombre','"Toby"'],['raza','undefined']]]], n:'Animal inicializa su parte: <code>nombre</code>.', hi:1},
+   {l:14, s:[['main',[]],['Perro()',[['this',{r:1}],['nombre','"Toby"'],['raza','"Caniche"']]]], h:[[1,'Perro',[['nombre','"Toby"'],['raza','"Caniche"']]]], n:'Volvemos a Perro, que inicializa su parte: <code>raza</code>.', hi:1},
+   {l:21, s:[['main',[['a',{r:1}]]]], h:[[1,'Perro',[['nombre','"Toby"'],['raza','"Caniche"']]]], n:'La variable es de tipo <b>Animal</b> (upcasting), pero el objeto sigue siendo un <b>Perro</b>.'},
+   {l:22, s:[['main',[['a',{r:1}]]],['Perro.hablar',[['this',{r:1}]]]], h:[[1,'Perro',[['nombre','"Toby"'],['raza','"Caniche"']]]], o:['Guau'], n:'<code>a.hablar()</code> ejecuta el método del <b>objeto real</b>: el de Perro. Eso es el polimorfismo. Se imprime "Guau".'}
+  ]},
+ {id:'static', titulo:'Miembros static', code:`class Turno {\n  static siguiente: number = 1;\n  numero: number;\n  constructor() {\n    this.numero = Turno.siguiente;\n    Turno.siguiente++;\n  }\n}\n\nconst t1 = new Turno();\nconst t2 = new Turno();\nconsole.log(t1.numero, t2.numero, Turno.siguiente);`,
+  steps:[
+   {l:2, s:[['main',[]]], h:[], st:[['Turno.siguiente',1]], n:'Los static viven en la <b>clase</b>, no en cada objeto. Existen aunque todavía no haya ningún Turno.'},
+   {l:10, s:[['main',[['t1',{r:1}]]]], h:[[1,'Turno',[['numero',1]]]], st:[['Turno.siguiente',2]], n:'El primer turno copia el valor actual (1) y después lo aumenta: <code>siguiente</code> pasa a 2.', hi:1},
+   {l:11, s:[['main',[['t1',{r:1}],['t2',{r:2}]]]], h:[[1,'Turno',[['numero',1]]],[2,'Turno',[['numero',2]]]], st:[['Turno.siguiente',3]], n:'El segundo ve el <b>mismo</b> contador compartido (2), lo copia y lo deja en 3.', hi:2},
+   {l:12, s:[['main',[['t1',{r:1}],['t2',{r:2}]]]], h:[[1,'Turno',[['numero',1]]],[2,'Turno',[['numero',2]]]], st:[['Turno.siguiente',3]], o:['1 2 3'], n:'Cada objeto tiene su <code>numero</code>; hay un solo <code>siguiente</code> para todos.'}
+  ]},
+ {id:'lista', titulo:'Lista enlazada (estructura dinámica)', code:`class Nodo {\n  dato: number;\n  sig: Nodo | null = null;\n  constructor(dato: number) {\n    this.dato = dato;\n  }\n}\n\nlet cabeza: Nodo | null = null;\nfor (const v of [3, 7]) {\n  const n = new Nodo(v);\n  n.sig = cabeza;\n  cabeza = n;\n}\nif (cabeza !== null && cabeza.sig !== null) {\n  console.log(cabeza.dato, cabeza.sig.dato);\n}`,
+  steps:[
+   {l:9, s:[['main',[['cabeza','null']]]], h:[], n:'La lista empieza vacía: <code>cabeza</code> no apunta a nada (null).'},
+   {l:11, s:[['main',[['cabeza','null'],['v',3],['n',{r:1}]]]], h:[[1,'Nodo',[['dato',3],['sig','null']]]], n:'Se crea el nodo con 3.', hi:1},
+   {l:12, s:[['main',[['cabeza','null'],['v',3],['n',{r:1}]]]], h:[[1,'Nodo',[['dato',3],['sig','null']]]], n:'<code>n.sig = cabeza</code>: el nuevo nodo apunta a lo que era el primero (null, porque estaba vacía).'},
+   {l:13, s:[['main',[['cabeza',{r:1}],['v',3],['n',{r:1}]]]], h:[[1,'Nodo',[['dato',3],['sig','null']]]], n:'<code>cabeza = n</code>: ahora la lista empieza en el nodo 3.'},
+   {l:11, s:[['main',[['cabeza',{r:1}],['v',7],['n',{r:2}]]]], h:[[1,'Nodo',[['dato',3],['sig','null']]],[2,'Nodo',[['dato',7],['sig','null']]]], n:'Segunda vuelta: nodo nuevo con 7.', hi:2},
+   {l:12, s:[['main',[['cabeza',{r:1}],['v',7],['n',{r:2}]]]], h:[[1,'Nodo',[['dato',3],['sig','null']]],[2,'Nodo',[['dato',7],['sig',{r:1}]]]], n:'El 7 apunta al que era el primero (el 3). Así se "enganchan" los nodos.', hi:2},
+   {l:13, s:[['main',[['cabeza',{r:2}],['v',7],['n',{r:2}]]]], h:[[1,'Nodo',[['dato',3],['sig','null']]],[2,'Nodo',[['dato',7],['sig',{r:1}]]]], n:'La cabeza pasa al 7: insertar <b>al principio</b> no necesita mover nada, solo cambiar dos flechas.'},
+   {l:16, s:[['main',[['cabeza',{r:2}]]]], h:[[1,'Nodo',[['dato',3],['sig','null']]],[2,'Nodo',[['dato',7],['sig',{r:1}]]]], o:['7 3'], n:'Recorriendo desde la cabeza: 7 → 3. El <code>if</code> chequea que no sean null: TypeScript estricto lo exige antes de leer <code>.dato</code>.'}
+  ]}
+];
+
+/* =====================================================================
+   4) PROYECTO KIOSCO: un sistema que crece en cada etapa.
+   ⟦…⟧ son los huecos: el texto adentro es la solución de referencia.
+   Los tests se ejecutan contra el código del alumno.
+   ===================================================================== */
+const PRODUCTO_BASE=`class Producto {
+  nombre: string;
+  private _precio: number = 0;
+  stock: number;
+  constructor(nombre: string, precio: number, stock: number) {
+    this.nombre = nombre;
+    this.precio = precio;
+    this.stock = stock;
+  }
+  get precio(): number {
+    return this._precio;
+  }
+  set precio(valor: number) {
+    if (valor < 0) {
+      throw new Error("El precio no puede ser negativo");
+    }
+    this._precio = valor;
+  }
+  descripcion(): string {
+    return this.nombre + " $" + this.precio;
+  }
+  vender(cantidad: number): void {
+    if (cantidad > this.stock) {
+      throw new Error("Stock insuficiente");
+    }
+    this.stock -= cantidad;
+  }
+  valorInventario(): number {
+    return this.precio * this.stock;
+  }
+}`;
+const BEBIDA_BASE=`class Bebida extends Producto {
+  litros: number;
+  constructor(nombre: string, precio: number, stock: number, litros: number) {
+    super(nombre, precio, stock);
+    this.litros = litros;
+  }
+  descripcion(): string {
+    return super.descripcion() + " (" + this.litros + " L)";
+  }
+}`;
+const KIOSCO=[
+ {id:'k1', titulo:'1 · La clase Producto', tema:'Clases, atributos, constructor',
+  intro:'Todo sistema arranca modelando "cosas" del mundo real. En un kiosco, la cosa principal es el <b>producto</b>: tiene nombre, precio y stock. El <b>constructor</b> se encarga de que todo producto nazca con sus datos cargados.',
+  code:`class Producto {
+  nombre: string;
+  precio: number;
+  stock: number;
+  constructor(nombre: string, precio: number, stock: number) {
+    ⟦this.nombre = nombre⟧;
+    this.precio = precio;
+    ⟦this.stock = stock⟧;
+  }
+  descripcion(): string {
+    return ⟦this.nombre + " $" + this.precio⟧;
+  }
+}
+
+const alfajor = new Producto("Alfajor", 500, 10);
+console.log(alfajor.descripcion());`,
+  hints:['Hay que guardar el parámetro en el atributo del objeto: usá this.','Igual que la línea de precio, pero con stock.','Concatená el nombre, el texto " $" y el precio (todos del objeto, con this).'],
+  tests:`const p = new Producto("Alfajor", 500, 10);
+ok(p.nombre === "Alfajor", 'El nombre queda guardado en el objeto (p.nombre)');
+ok(p.stock === 10, 'El stock queda guardado en el objeto (p.stock)');
+ok(p.descripcion() === "Alfajor $500", 'descripcion() devuelve "Alfajor $500"');
+ok(new Producto("Agua", 800, 3).descripcion() === "Agua $800", 'descripcion() funciona con cualquier producto');`},
+ {id:'k2', titulo:'2 · Encapsulamiento del precio', tema:'private, get y set',
+  intro:'Si cualquiera puede escribir <code>p.precio = -100</code>, el sistema se rompe. Con <b>encapsulamiento</b> escondemos el dato (<code>private _precio</code>) y lo exponemos con un <b>getter</b> y un <b>setter</b> que valida.',
+  code:`class Producto {
+  nombre: string;
+  private _precio: number = 0;
+  stock: number;
+  constructor(nombre: string, precio: number, stock: number) {
+    this.nombre = nombre;
+    this.precio = precio; // esto ya usa el setter
+    this.stock = stock;
+  }
+  get precio(): number {
+    return ⟦this._precio⟧;
+  }
+  set precio(valor: number) {
+    if (⟦valor < 0⟧) {
+      throw new Error("El precio no puede ser negativo");
+    }
+    this._precio = valor;
+  }
+}`,
+  hints:['El getter devuelve el dato privado (el que empieza con guion bajo).','¿Qué condición hace que el precio sea inválido?'],
+  tests:`const p = new Producto("Alfajor", 500, 10);
+ok(p.precio === 500, 'El getter devuelve el precio (500)');
+let lanzo = false; try { p.precio = -5; } catch (e) { lanzo = true; }
+ok(lanzo, 'Asignar un precio negativo lanza un error');
+ok(p.precio === 500, 'Después del intento inválido el precio sigue en 500');
+p.precio = 0; ok(p.precio === 0, 'Un precio de 0 es válido (por ejemplo, una promo)');`},
+ {id:'k3', titulo:'3 · Vender y calcular', tema:'Métodos y excepciones',
+  intro:'Los objetos no solo guardan datos: <b>hacen cosas</b>. Vender descuenta stock (y avisa con un error si no alcanza), y el valor del inventario es precio × stock.',
+  code:PRODUCTO_BASE.replace(`    this.stock -= cantidad;`,`    ⟦this.stock -= cantidad⟧;`).replace(`    if (cantidad > this.stock) {`,`    if (⟦cantidad > this.stock⟧) {`).replace(`    return this.precio * this.stock;`,`    return ⟦this.precio * this.stock⟧;`),
+  hints:['¿Cuándo NO se puede vender? Cuando piden más de lo que hay.','Restale la cantidad al stock del objeto.','Multiplicá el precio por el stock.'],
+  tests:`const p = new Producto("Chicle", 100, 20);
+p.vender(5); ok(p.stock === 15, 'vender(5) deja 15 de stock');
+let lanzo = false; try { p.vender(50); } catch (e) { lanzo = true; }
+ok(lanzo, 'Vender más de lo que hay lanza un error');
+ok(p.stock === 15, 'Si la venta falla, el stock no cambia');
+ok(p.valorInventario() === 1500, 'valorInventario() = 100 × 15 = 1500');`},
+ {id:'k4', titulo:'4 · Herencia: las bebidas', tema:'extends, super y sobrescritura',
+  intro:'Una bebida <b>es un</b> producto, pero además tiene litros. En vez de copiar todo, la hacemos <b>heredar</b> de Producto y solo agregamos lo nuevo. Además sobrescribimos <code>descripcion()</code> para mostrar los litros.',
+  code:PRODUCTO_BASE+`
+
+class Bebida extends Producto {
+  litros: number;
+  constructor(nombre: string, precio: number, stock: number, litros: number) {
+    ⟦super(nombre, precio, stock)⟧;
+    this.litros = litros;
+  }
+  descripcion(): string {
+    return ⟦super.descripcion()⟧ + " (" + this.litros + " L)";
+  }
+}`,
+  hints:['Antes de usar this, la derivada tiene que construir la parte de la base. ¿Con qué palabra se llama al constructor de la clase padre?','Reutilizá la descripción de Producto: llamá al método de la clase padre.'],
+  tests:`const b = new Bebida("Agua", 800, 5, 1.5);
+ok(b.nombre === "Agua" && b.precio === 800, 'La bebida guarda nombre y precio (los hereda de Producto)');
+ok(b.litros === 1.5, 'Guarda los litros');
+ok(b.descripcion() === "Agua $800 (1.5 L)", 'descripcion() = "Agua $800 (1.5 L)"');
+const p: Producto = b;
+ok(p.descripcion() === "Agua $800 (1.5 L)", 'Aunque la variable sea Producto, usa la descripción de Bebida (polimorfismo)');
+ok(b instanceof Producto, 'Una Bebida es un Producto (instanceof)');`},
+ {id:'k5', titulo:'5 · Categorías y descuentos', tema:'enum e interface',
+  intro:'Las categorías son un conjunto <b>cerrado</b> de opciones: ideal para un <b>enum</b>. Y "poder aplicar un descuento" es un <b>contrato</b>: lo definimos con una <b>interface</b> que Producto implementa.',
+  code:`enum Categoria { Golosina, Bebida, Limpieza }
+
+interface Descontable {
+  aplicarDescuento(porcentaje: number): void;
+}
+
+class Producto implements Descontable {
+  nombre: string;
+  precio: number;
+  categoria: Categoria;
+  constructor(nombre: string, precio: number, categoria: Categoria) {
+    this.nombre = nombre;
+    this.precio = precio;
+    this.categoria = categoria;
+  }
+  aplicarDescuento(porcentaje: number): void {
+    this.precio = ⟦this.precio - this.precio * porcentaje / 100⟧;
+  }
+}
+
+const alfajor = new Producto("Alfajor", 500, ⟦Categoria.Golosina⟧);`,
+  hints:['Al precio actual restale el porcentaje: precio × porcentaje / 100.','Usá el enum: NombreDelEnum.Opcion.'],
+  tests:`ok(alfajor.categoria === Categoria.Golosina, 'El alfajor es de la categoría Golosina');
+const p = new Producto("Jabón", 1000, Categoria.Limpieza);
+p.aplicarDescuento(10); ok(Math.abs(p.precio - 900) < 0.001, '10% de descuento sobre 1000 deja 900');
+p.aplicarDescuento(50); ok(Math.abs(p.precio - 450) < 0.001, 'Después, 50% sobre 900 deja 450');
+ok(Categoria.Bebida === 1, 'En el enum, Bebida vale 1 (Golosina 0, Bebida 1, Limpieza 2)');`},
+ {id:'k6', titulo:'6 · ABMC: la clase Kiosco', tema:'Arreglos y Alta/Baja/Modificación/Consulta',
+  intro:'Un sistema de verdad maneja <b>muchos</b> productos: los guardamos en un arreglo privado y damos las 4 operaciones clásicas, <b>ABMC</b>: Alta (agregar), Baja (eliminar), Modificación (cambiar precio) y Consulta (buscar).',
+  code:PRODUCTO_BASE+`
+
+class Kiosco {
+  private productos: Producto[] = [];
+
+  agregar(p: Producto): void {                       // Alta
+    ⟦this.productos.push(p)⟧;
+  }
+  buscar(nombre: string): Producto | undefined {     // Consulta
+    return this.productos.find(p => ⟦p.nombre === nombre⟧);
+  }
+  eliminar(nombre: string): boolean {                // Baja
+    const i = this.productos.findIndex(p => p.nombre === nombre);
+    if (i === -1) {
+      return false;
+    }
+    ⟦this.productos.splice(i, 1)⟧;
+    return true;
+  }
+  modificarPrecio(nombre: string, nuevo: number): void {   // Modificación
+    const p = this.buscar(nombre);
+    if (⟦p === undefined⟧) {
+      throw new Error("No existe " + nombre);
+    }
+    p.precio = nuevo;
+  }
+  cantidad(): number {
+    return this.productos.length;
+  }
+}`,
+  hints:['Para agregar al final de un arreglo...','find recibe una función que dice si ESE producto es el buscado: compará su nombre.','Para borrar 1 elemento en la posición i de un arreglo...','buscar devuelve undefined si no lo encuentra: ¿qué condición detecta eso?'],
+  tests:`const k = new Kiosco();
+k.agregar(new Producto("Alfajor", 500, 10)); k.agregar(new Producto("Agua", 800, 5));
+ok(k.cantidad() === 2, 'Alta: después de agregar 2, hay 2 productos');
+ok(k.buscar("Agua") !== undefined && k.buscar("Agua").precio === 800, 'Consulta: buscar("Agua") lo encuentra');
+ok(k.buscar("Yerba") === undefined, 'Consulta: buscar algo que no existe devuelve undefined');
+k.modificarPrecio("Alfajor", 600); ok(k.buscar("Alfajor").precio === 600, 'Modificación: el alfajor pasa a $600');
+let lanzo=false; try { k.modificarPrecio("Yerba", 1); } catch (e) { lanzo = true; }
+ok(lanzo, 'Modificar algo que no existe lanza un error');
+ok(k.eliminar("Agua") === true && k.cantidad() === 1, 'Baja: eliminar("Agua") devuelve true y queda 1');
+ok(k.eliminar("Agua") === false, 'Baja: eliminar algo que ya no está devuelve false');`},
+ {id:'k7', titulo:'7 · Polimorfismo en el inventario', tema:'Recorrer colecciones con objetos distintos',
+  intro:'Ahora el kiosco tiene productos y bebidas mezclados. Gracias al <b>polimorfismo</b>, el kiosco no necesita saber de qué tipo es cada uno: le pide a cada objeto su descripción y su valor, y cada uno responde a su manera.',
+  code:PRODUCTO_BASE+`
+
+`+BEBIDA_BASE+`
+
+class Kiosco {
+  private productos: Producto[] = [];
+  agregar(p: Producto): void {
+    this.productos.push(p);
+  }
+  totalInventario(): number {
+    let total = 0;
+    for (const p of this.productos) {
+      total += ⟦p.valorInventario()⟧;
+    }
+    return total;
+  }
+  listar(): string[] {
+    return this.productos.map(p => ⟦p.descripcion()⟧);
+  }
+}`,
+  hints:['Cada producto sabe calcular su propio valor: llamá a su método.','Pedile a cada producto su descripción (cada uno usa la suya).'],
+  tests:`const k = new Kiosco();
+k.agregar(new Producto("Alfajor", 500, 10));
+k.agregar(new Bebida("Agua", 800, 5, 1.5));
+ok(k.totalInventario() === 9000, 'totalInventario() = 500×10 + 800×5 = 9000');
+const l = k.listar();
+ok(l.length === 2 && l[0] === "Alfajor $500", 'listar()[0] = "Alfajor $500"');
+ok(l[1] === "Agua $800 (1.5 L)", 'listar()[1] usa la descripción de Bebida: "Agua $800 (1.5 L)"');`}
+];
+// partes de una etapa: texto fijo y huecos
+function kParts(stage){ const parts=[]; const re=/⟦([^⟧]*)⟧/g; let last=0, m;
+  while((m=re.exec(stage.code))){ parts.push({t:'txt', v:stage.code.slice(last,m.index)}); parts.push({t:'gap', v:m[1]}); last=re.lastIndex; }
+  parts.push({t:'txt', v:stage.code.slice(last)}); return parts; }
+function kFill(stage, answers){ let i=0; return stage.code.replace(/⟦([^⟧]*)⟧/g, ()=>answers[i++]||''); }
+function kSolution(stage){ return stage.code.replace(/⟦([^⟧]*)⟧/g,'$1'); }
+// arma el JS a ejecutar: código del alumno + tests. ok() junta resultados
+function kProgram(stage, answers){
+  return 'const __r=[]; function ok(c,m){ __r.push([!!c,m]); }\n'+tsStrip(kFill(stage,answers))+'\n;try{\n'+tsStrip(stage.tests)+'\n}catch(e){ __r.push([false,"Error al ejecutar: "+(e&&e.message)]); }\nreturn __r;';
+}
+
+/* =====================================================================
+   5) DIAGRAMAS UML de clases
+   rel: inherit (hijo→padre), realize (clase→interfaz), compose / aggregate
+   (todo→parte), assoc (a→b), depend (a→b, punteada)
+   ===================================================================== */
+const UML=[
+ {id:'u1', w:520, h:300, classes:[
+   {id:'A', name:'Animal', abs:true, x:170, y:14, w:180, attrs:['# nombre: string'], methods:['+ hablar(): string']},
+   {id:'P', name:'Perro', x:30, y:180, w:180, attrs:['- raza: string'], methods:['+ hablar(): string']},
+   {id:'G', name:'Gato', x:310, y:180, w:180, attrs:[], methods:['+ hablar(): string']}],
+  rels:[{f:'P',t:'A',k:'inherit'},{f:'G',t:'A',k:'inherit'}],
+  qs:[
+   {q:'¿Qué relación hay entre Perro y Animal?', opts:['Herencia: Perro es un Animal','Composición: Perro tiene un Animal','Realización: Perro implementa Animal','Asociación simple'], a:0, why:'La línea con <b>triángulo vacío</b> en la punta es herencia (generalización): apunta de la hija a la padre.'},
+   {q:'Animal aparece en <i>cursiva</i>. ¿Qué significa?', opts:['Que es una clase abstracta','Que es una interfaz','Que es una clase privada','Nada, es solo estilo'], a:0, why:'En UML, el nombre en cursiva (o con «abstract») indica una clase <b>abstracta</b>: no se pueden crear objetos de ella directamente.'},
+   {q:'¿Qué significa el símbolo <code>#</code> en <code># nombre</code>?', opts:['protected','private','public','static'], a:0, why:'<code>+</code> public, <code>-</code> private, <code>#</code> protected. Protected: accesible en la clase y en sus hijas (Perro y Gato pueden usar <code>nombre</code>).'},
+   {q:'¿Qué código TypeScript corresponde a Perro?', opts:['class Perro extends Animal { private raza: string; ... }','class Perro implements Animal { private raza: string; ... }','class Perro { animal: Animal; raza: string; ... }','interface Perro extends Animal { raza: string; }'], a:0, why:'Herencia entre clases se escribe con <code>extends</code>; <code>-</code> raza es <code>private</code>.'}]},
+ {id:'u2', w:520, h:290, classes:[
+   {id:'I', name:'Pagable', iface:true, x:170, y:14, w:180, attrs:[], methods:['+ pagar(monto: number): void']},
+   {id:'T', name:'Tarjeta', x:30, y:175, w:190, attrs:['- numero: string'], methods:['+ pagar(monto: number): void']},
+   {id:'E', name:'Efectivo', x:300, y:175, w:190, attrs:[], methods:['+ pagar(monto: number): void']}],
+  rels:[{f:'T',t:'I',k:'realize'},{f:'E',t:'I',k:'realize'}],
+  qs:[
+   {q:'La línea <b>punteada</b> con triángulo vacío de Tarjeta a Pagable es…', opts:['Realización: Tarjeta implementa la interfaz Pagable','Herencia entre clases','Dependencia','Composición'], a:0, why:'Punteada + triángulo vacío = <b>realización</b>: la clase cumple el contrato de una interfaz.'},
+   {q:'¿Cómo se escribe en TypeScript?', opts:['class Tarjeta implements Pagable { ... }','class Tarjeta extends Pagable { ... }','interface Tarjeta implements Pagable { ... }','class Tarjeta uses Pagable { ... }'], a:0, why:'Para cumplir una interfaz se usa <code>implements</code>. <code>extends</code> es para heredar de una clase.'},
+   {q:'¿Qué indica «interface» arriba de Pagable?', opts:['Es un estereotipo: Pagable es una interfaz (solo define qué métodos hay)','Que Pagable es abstracta con atributos','Que es una clase static','Que es un enum'], a:0, why:'«interface» es un <b>estereotipo</b>: la caja describe un contrato, sin implementación.'}]},
+ {id:'u3', w:540, h:230, classes:[
+   {id:'C', name:'Casa', x:20, y:60, w:180, attrs:['- direccion: string'], methods:['+ ambientes(): number']},
+   {id:'H', name:'Habitacion', x:330, y:60, w:190, attrs:['- metros: number'], methods:[]}],
+  rels:[{f:'C',t:'H',k:'compose',m:['1','1..*']}],
+  qs:[
+   {q:'El <b>rombo relleno</b> del lado de Casa indica…', opts:['Composición: las habitaciones no existen sin la casa','Agregación: las habitaciones pueden existir solas','Herencia','Dependencia'], a:0, why:'Rombo <b>relleno</b> = composición: relación "todo-parte" fuerte. Si se destruye la casa, se destruyen sus habitaciones.'},
+   {q:'¿Qué significa <code>1..*</code> del lado de Habitacion?', opts:['Una casa tiene una o más habitaciones','Una habitación tiene muchas casas','Exactamente una habitación','Cero o una habitación'], a:0, why:'La multiplicidad se lee desde el otro extremo: cada Casa tiene <b>1 o más</b> (<code>1..*</code>) Habitaciones.'},
+   {q:'¿Qué código representa mejor la composición?', opts:['La Casa crea sus habitaciones dentro de su constructor y las guarda en un arreglo privado','La Casa recibe habitaciones ya creadas desde afuera y las comparte con otras casas','Habitacion extends Casa','Casa implements Habitacion'], a:0, why:'En la composición el "todo" crea y controla la vida de sus partes. Si las recibe de afuera y pueden vivir solas, es más bien agregación.'}]},
+ {id:'u4', w:540, h:230, classes:[
+   {id:'E', name:'Equipo', x:20, y:60, w:180, attrs:['- nombre: string'], methods:['+ agregar(j: Jugador): void']},
+   {id:'J', name:'Jugador', x:330, y:60, w:190, attrs:['- dni: number'], methods:[]}],
+  rels:[{f:'E',t:'J',k:'aggregate',m:['0..1','*']}],
+  qs:[
+   {q:'El <b>rombo vacío</b> del lado de Equipo indica…', opts:['Agregación: los jugadores pueden existir sin el equipo','Composición: los jugadores mueren con el equipo','Realización','Herencia'], a:0, why:'Rombo <b>vacío</b> = agregación: "todo-parte" débil. Si el equipo se disuelve, los jugadores siguen existiendo.'},
+   {q:'¿Qué código encaja con esta agregación?', opts:['agregar(j: Jugador) recibe un jugador ya creado y lo guarda en una lista','El constructor de Equipo hace new Jugador() para cada puesto','class Jugador extends Equipo','Jugador tiene un atributo static equipo'], a:0, why:'En la agregación las partes vienen de afuera (se pasan por parámetro) y tienen vida propia.'},
+   {q:'¿Qué significa <code>*</code> del lado de Jugador?', opts:['Muchos (cero o más) jugadores','Exactamente uno','Un jugador obligatorio','Ninguno'], a:0, why:'<code>*</code> es lo mismo que <code>0..*</code>: cero o más.'}]},
+ {id:'u5', w:540, h:230, classes:[
+   {id:'P', name:'Pedido', x:20, y:60, w:200, attrs:['- total: number'], methods:['+ imprimir(i: Impresora): void']},
+   {id:'I', name:'Impresora', x:330, y:60, w:190, attrs:[], methods:['+ imprimir(t: string): void']}],
+  rels:[{f:'P',t:'I',k:'depend',label:'«usa»'}],
+  qs:[
+   {q:'La flecha <b>punteada</b> de Pedido a Impresora es…', opts:['Dependencia: Pedido usa una Impresora temporalmente (por ejemplo, como parámetro)','Composición','Herencia','Realización'], a:0, why:'Punteada con flecha abierta = <b>dependencia</b>: un uso pasajero. Pedido no guarda la impresora como atributo; la recibe en un método.'},
+   {q:'¿Dónde aparece Impresora en el código de Pedido?', opts:['Solo como parámetro del método imprimir','Como atributo privado','Como clase padre','En un enum'], a:0, why:'Por eso es dependencia y no asociación: no hay un atributo de tipo Impresora.'}]},
+ {id:'u6', w:540, h:260, classes:[
+   {id:'C', name:'Categoria', enum:true, x:20, y:30, w:170, attrs:['Golosina','Bebida','Limpieza'], methods:[]},
+   {id:'P', name:'Producto', x:320, y:30, w:200, attrs:['- nombre: string','- precio: number','- categoria: Categoria','+ {static} total: number'], methods:['+ descripcion(): string']}],
+  rels:[{f:'P',t:'C',k:'assoc'}],
+  qs:[
+   {q:'¿Qué es Categoria según el diagrama?', opts:['Un enum: un conjunto cerrado de valores','Una interfaz','Una clase abstracta','Una clase hija de Producto'], a:0, why:'El estereotipo «enumeration» indica un <b>enum</b>; sus "atributos" son los valores posibles.'},
+   {q:'<code>{static} total</code> (o subrayado) significa que…', opts:['total es uno solo para toda la clase Producto','cada producto tiene su propio total','total no se puede modificar','total es privado'], a:0, why:'Los miembros static (subrayados en UML) pertenecen a la clase, no a cada objeto.'},
+   {q:'¿Cómo se declara el atributo categoria en TypeScript?', opts:['private categoria: Categoria;','categoria: string = "Categoria";','static categoria: Categoria;','categoria extends Categoria;'], a:0, why:'<code>-</code> → private; el tipo es el enum <code>Categoria</code>.'}]}
+];
+
+/* =====================================================================
+   6) SIMULACRO TIPO AUTOEVALUACIÓN (formato Moodle de la UTN)
+   u: unidad · t: 'vf' (verdadero/falso) o 'mc' (a, b, c, d)
+   real: true = preguntas de tu autoevaluación real (Unidad I, 1ª parte)
+   ===================================================================== */
+const VF=['Verdadero','Falso'];
+const UNIDADES={1:'Fundamentos de POO',2:'Herencia y polimorfismo',3:'Abstractas, interfaces y enums',4:'Arreglos y colecciones',5:'Excepciones y ABMC',6:'Servicios web'};
+const SIM=[
+ // ---- Unidad 1 (las 10 primeras son de tu autoevaluación real) ----
+ {u:1,real:true,t:'vf',q:'Verdadero o Falso: El concepto de encapsulación permite trabajar conociendo cómo hace una función, pero no qué hace.',opts:VF,a:1,why:'Es al revés: el encapsulamiento permite usar algo sabiendo <b>qué</b> hace, sin necesidad de saber <b>cómo</b> lo hace por dentro.'},
+ {u:1,real:true,t:'mc',q:'¿Cuál de los siguientes niveles de visibilidad es el menos restrictivo, permitiendo que cualquier clase pueda referenciar a los miembros?',opts:['Sin modificador.','Privado.','Protegido.','Público.'],a:3,why:'<code>public</code> permite el acceso desde cualquier parte.'},
+ {u:1,real:true,t:'mc',q:'¿Cómo se maneja la sobrecarga en lenguajes dinámicamente tipados como Typescript en comparación con lenguajes fuertemente tipados como Java?',opts:['La sobrecarga no es posible en Typescript.','En Typescript el mecanismo de identificación de la función invocada queda a cargo de quien desarrolle la función, ya que carece de tipos de datos explícitos para la resolución automática.','En Typescript es más sencillo y automático debido a la ausencia de tipos de datos.','Se utiliza una palabra reservada diferente para cada versión de la función.'],a:1,why:'En TypeScript hay varias firmas pero <b>una sola implementación</b>, y dentro de ella el programador decide qué hacer (por ejemplo con <code>typeof</code>).'},
+ {u:1,real:true,t:'mc',q:'¿Cuál es el propósito principal del constructor de una clase?',opts:['Definir los atributos estáticos de la clase.','Declarar la visibilidad de los miembros.','Realizar las asignaciones y acciones obligatorias al momento de crear una instancia del objeto.','Encapsular el comportamiento de las funciones.'],a:2,why:'El constructor se ejecuta al hacer <code>new</code> y deja el objeto listo para usar.'},
+ {u:1,real:true,t:'mc',q:'¿Cuál es el propósito de la visibilidad en los miembros de una clase?',opts:['Definir si un miembro es estático o no.','Establecer el nivel de exposición de los miembros y permitir la interacción entre objetos.','Especificar el nombre que los identifica.','Indicar el tipo de dato que almacenan.'],a:1,why:'public / private / protected definen quién puede ver y usar cada miembro.'},
+ {u:1,real:true,t:'mc',q:'¿Qué palabra reservada es requisito utilizar en la firma de una clase para definir una herencia?',opts:['`new`','`inherits`','`implements`','`extends`'],a:3,why:'<code>class Hija extends Padre</code>. Ojo: <code>implements</code> es para interfaces (en tu intento real elegiste <code>new</code>).'},
+ {u:1,real:true,t:'vf',q:'Verdadero o Falso: Por cada clase, solo es posible crear una única instancia de objeto.',opts:VF,a:1,why:'De una clase (molde) se pueden crear todos los objetos que quieras.'},
+ {u:1,real:true,t:'mc',q:'¿Cuál es la importancia del upcasting en la programación orientada a objetos?',opts:['Habilita el tratamiento de los objetos de un modo más genérico.','Fuerza la implementación de interfaces.','Permite modificar los miembros de la clase base.','Produce una nueva reasignación de memoria para el objeto.'],a:0,why:'Tratar un Perro como Animal permite escribir código general que sirve para todos los animales.'},
+ {u:1,real:true,t:'mc',q:'¿Qué es una instancia en el contexto de la programación orientada a objetos?',opts:['Un archivo de texto que define características.','Un espacio en la memoria RAM reservado para alojar valores que el usuario quiere asignar.','La especificación general de un tipo de objeto.','Un tipo de dato primitivo.'],a:1,why:'La instancia es el objeto concreto en memoria. La "especificación general" es la clase.'},
+ {u:1,real:true,t:'mc',q:'¿Cuáles son las dos particularidades principales que distinguen a una clase abstracta de una clase concreta?',opts:['Solo puede contener funciones sin implementación y puede ser instanciada.','Solo puede contener atributos estáticos y no puede tener constructores.','Es imposible de ser instanciada y puede contener funciones con o sin implementación.','Puede ser extendida por múltiples clases y no tiene visibilidad.'],a:2,why:'No se puede hacer <code>new</code> de una abstracta, y puede mezclar métodos abstractos (sin cuerpo) con métodos normales.'},
+ {u:1,t:'vf',q:'Verdadero o Falso: Una clase es un objeto concreto que ocupa memoria.',opts:VF,a:1,why:'La clase es el molde; los objetos (instancias) son los que ocupan memoria.'},
+ {u:1,t:'mc',q:'En TypeScript, ¿qué representa <code>this</code> dentro de un método?',opts:['La clase en general','El objeto con el que se llamó al método','La clase padre','El primer parámetro del método'],a:1,why:'<code>p.cumplir()</code> → dentro de cumplir, <code>this</code> es p.'},
+ {u:1,t:'vf',q:'Verdadero o Falso: Un miembro private de una clase puede ser accedido desde una clase hija.',opts:VF,a:1,why:'private es solo para la propia clase. Para que las hijas lo vean, se usa protected.'},
+ {u:1,t:'mc',q:'¿Cuál de estos es un ejemplo de abstracción?',opts:['Modelar un Auto solo con los datos que importan para el sistema (patente, marca, km)','Copiar todo el código de una clase en otra','Declarar todas las variables como globales','Usar solo números en el programa'],a:0,why:'Abstraer es quedarse con lo esencial para el problema e ignorar el resto.'},
+ {u:1,t:'mc',q:'¿Qué hace un <b>getter</b> (<code>get precio()</code>)?',opts:['Permite leer un dato como si fuera un atributo, pero ejecutando código','Crea un objeto nuevo','Borra el atributo','Hace que el atributo sea static'],a:0,why:'Se usa como <code>p.precio</code>, pero por dentro corre la función (puede calcular, validar o devolver un dato privado).'},
+ // ---- Unidad 2 ----
+ {u:2,t:'mc',q:'Dada <code>const a: Animal = new Perro();</code> y <code>a.hablar()</code>, ¿qué método se ejecuta si Perro sobrescribe hablar?',opts:['El de Perro','El de Animal','Los dos, primero Animal','Ninguno: no compila'],a:0,why:'Polimorfismo: se ejecuta el método del objeto real (Perro), aunque la variable sea de tipo Animal.'},
+ {u:2,t:'vf',q:'Verdadero o Falso: En TypeScript una clase puede heredar (extends) de dos clases a la vez.',opts:VF,a:1,why:'TypeScript solo permite herencia simple de clases. Sí se pueden implementar varias interfaces.'},
+ {u:2,t:'mc',q:'¿Para qué sirve <code>super(...)</code> en el constructor de una clase hija?',opts:['Para llamar al constructor de la clase padre','Para crear un objeto de la hija','Para hacer static un método','Para implementar una interfaz'],a:0,why:'Construye primero la parte heredada. Es obligatorio antes de usar <code>this</code>.'},
+ {u:2,t:'mc',q:'¿Qué es el <b>downcasting</b>?',opts:['Tratar una referencia de tipo base como un tipo más específico (por ejemplo <code>a as Perro</code>)','Convertir un número en texto','Borrar una clase hija','Llamar a super'],a:0,why:'Es "bajar" en la jerarquía. Es riesgoso: si el objeto no era realmente de ese tipo, falla en ejecución.'},
+ {u:2,t:'vf',q:'Verdadero o Falso: Sobrescribir (override) un método es definir en la clase hija un método con el mismo nombre y firma que en la padre.',opts:VF,a:0,why:'Así la hija cambia el comportamiento heredado. Con la palabra <code>override</code>, TypeScript te avisa si te equivocás en el nombre.'},
+ {u:2,t:'mc',q:'¿Qué relación expresa la herencia?',opts:['"Es un" (un Perro es un Animal)','"Tiene un" (un Auto tiene un Motor)','"Usa un" temporalmente','"Conoce a"'],a:0,why:'"Es un" → herencia. "Tiene un" → composición o agregación.'},
+ {u:2,t:'mc',q:'¿Qué diferencia hay entre sobrecarga y sobrescritura?',opts:['Sobrecarga: mismo nombre, distintos parámetros. Sobrescritura: la hija redefine un método heredado','Son lo mismo','La sobrecarga solo existe en clases abstractas','La sobrescritura cambia el nombre del método'],a:0,why:'Sobrecarga = varias versiones según los parámetros. Sobrescritura = la hija reemplaza la versión de la padre.'},
+ {u:2,t:'vf',q:'Verdadero o Falso: Un miembro protected puede usarse desde la clase y desde sus clases hijas.',opts:VF,a:0,why:'Exacto: protected = privado para el mundo, visible para la familia.'},
+ // ---- Unidad 3 ----
+ {u:3,t:'mc',q:'¿Qué es una interfaz?',opts:['Un contrato: define qué métodos y propiedades debe tener una clase, sin implementarlos','Una clase con todos los métodos implementados','Un tipo de enum','Una variable global'],a:0,why:'La interfaz dice <b>qué</b>; la clase que la implementa dice <b>cómo</b>.'},
+ {u:3,t:'vf',q:'Verdadero o Falso: Una clase puede implementar varias interfaces.',opts:VF,a:0,why:'<code>class Pato implements Volador, Nadador</code> es válido.'},
+ {u:3,t:'mc',q:'Si <code>enum Color { Rojo, Verde, Azul }</code>, ¿cuánto vale <code>Color.Azul</code>?',opts:['2','3','"Azul"','1'],a:0,why:'Los enums numéricos empiezan en 0: Rojo=0, Verde=1, Azul=2.'},
+ {u:3,t:'mc',q:'¿Cuándo conviene usar un enum?',opts:['Cuando un dato solo puede tomar un conjunto cerrado de valores (días, estados, categorías)','Para guardar listas de productos','Para reemplazar a las clases','Para hacer cálculos matemáticos'],a:0,why:'Evita "strings mágicos" y errores de tipeo: el compilador conoce las opciones válidas.'},
+ {u:3,t:'vf',q:'Verdadero o Falso: Una clase abstracta puede tener constructor.',opts:VF,a:0,why:'Sí: lo usan las hijas a través de <code>super(...)</code>, aunque no se pueda hacer <code>new</code> de la abstracta.'},
+ {u:3,t:'mc',q:'Una clase concreta que extiende una abstracta…',opts:['Debe implementar todos sus métodos abstractos','Puede ignorar los métodos abstractos','No puede tener métodos propios','Se vuelve automáticamente una interfaz'],a:0,why:'Si no los implementa, tendría que ser abstracta también (si no, no compila).'},
+ {u:3,t:'mc',q:'¿Qué diferencia principal hay entre una interfaz y una clase abstracta en TypeScript?',opts:['La abstracta puede tener código implementado y atributos con valor; la interfaz solo describe la forma','La interfaz se puede instanciar','La abstracta no puede tener métodos','No hay diferencias'],a:0,why:'La abstracta comparte código entre hijas; la interfaz solo define el contrato (y una clase puede implementar muchas).'},
+ // ---- Unidad 4 ----
+ {u:4,t:'mc',q:'¿Qué hace <code>lista.push(x)</code>?',opts:['Agrega x al final','Agrega x al principio','Saca el último','Busca x'],a:0,why:'push → al final; unshift → al principio.'},
+ {u:4,t:'mc',q:'¿Qué devuelve <code>[5, 8, 3].find(n =&gt; n &gt; 6)</code>?',opts:['8','[8]','1','true'],a:0,why:'<code>find</code> devuelve el <b>primer elemento</b> que cumple (o undefined). <code>filter</code> devolvería un arreglo.'},
+ {u:4,t:'mc',q:'¿Qué devuelve <code>[1, 2, 3].map(n =&gt; n * 2)</code>?',opts:['[2, 4, 6]','12','[1, 2, 3]','6'],a:0,why:'<code>map</code> transforma cada elemento y devuelve un arreglo nuevo del mismo largo.'},
+ {u:4,t:'vf',q:'Verdadero o Falso: Un Map de JavaScript/TypeScript puede tener dos entradas con la misma clave.',opts:VF,a:1,why:'Las claves son únicas: un <code>set</code> con una clave existente reemplaza su valor.'},
+ {u:4,t:'mc',q:'¿Qué colección conviene para guardar DNIs sin repetir?',opts:['Set','Array','Map con valores repetidos','Un string'],a:0,why:'<code>Set</code> no admite duplicados.'},
+ {u:4,t:'mc',q:'¿Qué hace <code>arr.splice(2, 1)</code>?',opts:['Borra 1 elemento desde la posición 2','Borra 2 elementos desde la posición 1','Devuelve una copia sin modificar','Agrega el número 1 en la posición 2'],a:0,why:'splice(inicio, cantidad): modifica el arreglo original.'},
+ {u:4,t:'mc',q:'¿Qué tipo tiene un arreglo de productos en TypeScript?',opts:['Producto[]','Array','[Producto]','list<Producto>'],a:0,why:'Se escribe <code>Producto[]</code> (o <code>Array&lt;Producto&gt;</code>).'},
+ // ---- Unidad 5 ----
+ {u:5,t:'mc',q:'¿Cuándo se ejecuta el bloque <code>finally</code>?',opts:['Siempre, haya o no error','Solo si hubo un error','Solo si no hubo error','Nunca si hay un return'],a:0,why:'Por eso se usa para liberar recursos (cerrar archivos o conexiones).'},
+ {u:5,t:'mc',q:'¿Qué hace <code>throw new Error("...")</code>?',opts:['Lanza una excepción que corta la ejecución normal hasta un catch','Imprime un mensaje y sigue','Termina el programa siempre','Crea una clase nueva'],a:0,why:'El error "sube" por las llamadas hasta que algún <code>catch</code> lo atrapa.'},
+ {u:5,t:'mc',q:'¿Qué significa ABMC?',opts:['Alta, Baja, Modificación y Consulta','Arreglo, Bucle, Método y Clase','Abstracción, Bloque, Memoria y Constructor','Archivo, Base, Módulo y Conexión'],a:0,why:'Son las 4 operaciones básicas sobre datos (en inglés, CRUD: Create, Read, Update, Delete).'},
+ {u:5,t:'vf',q:'Verdadero o Falso: Atrapar una excepción con un catch vacío es una buena práctica.',opts:VF,a:1,why:'Esconde el problema: el programa sigue con datos incorrectos y nadie se entera.'},
+ {u:5,t:'mc',q:'En un ABMC, ¿qué debería pasar al dar de baja algo que no existe?',opts:['Informarlo (devolver false o lanzar un error)','Borrar el primer elemento','No hacer nada sin avisar','Agregarlo'],a:0,why:'El que llama tiene que poder enterarse de que la operación no se hizo.'},
+ {u:5,t:'mc',q:'¿Para qué sirve crear una excepción propia, como <code>class StockInsuficienteError extends Error</code>?',opts:['Para distinguir ese error de otros y manejarlo de forma específica','Para que el programa no tenga errores','Para reemplazar los if','Para hacer el código más rápido'],a:0,why:'Con <code>instanceof</code> en el catch podés reaccionar distinto según el tipo de error.'},
+ // ---- Unidad 6 ----
+ {u:6,t:'mc',q:'¿Qué es una API REST?',opts:['Un servicio web al que se le piden datos con URLs y métodos HTTP (GET, POST, PUT, DELETE)','Una base de datos','Un lenguaje de programación','Un tipo de clase abstracta'],a:0,why:'Cada recurso tiene una URL y se opera con los verbos de HTTP.'},
+ {u:6,t:'mc',q:'¿Qué método HTTP se usa para <b>crear</b> un recurso?',opts:['POST','GET','DELETE','HEAD'],a:0,why:'GET consulta, POST crea, PUT/PATCH modifica, DELETE borra (el ABMC hecho HTTP).'},
+ {u:6,t:'mc',q:'¿Qué formato se usa normalmente para intercambiar datos con un servicio web?',opts:['JSON','PDF','MP3','EXE'],a:0,why:'JSON: texto con formato de objetos/arreglos; se convierte con <code>JSON.parse</code> y <code>JSON.stringify</code>.'},
+ {u:6,t:'mc',q:'Una respuesta HTTP con código <b>404</b> significa…',opts:['El recurso no existe','Todo salió bien','Error del servidor','Creado correctamente'],a:0,why:'2xx éxito (200 OK, 201 Creado), 4xx error del cliente (404 no encontrado), 5xx error del servidor.'},
+ {u:6,t:'mc',q:'¿Para qué se usa <code>await</code> con <code>fetch</code>?',opts:['Para esperar la respuesta del servidor sin bloquear la página','Para que la petición sea más rápida','Para crear una clase','Para repetir la petición'],a:0,why:'fetch devuelve una <b>promesa</b>; await espera su resultado dentro de una función <code>async</code>.'},
+ {u:6,t:'vf',q:'Verdadero o Falso: GET debería usarse para consultar datos, sin modificarlos.',opts:VF,a:0,why:'GET es "seguro": solo lee. Para cambiar datos se usan POST, PUT, PATCH o DELETE.'}
+];
+
+return { rng, tsStrip, tsRun, generate, GEN_OUTPUT, genCompile, BUGS, MEM, KIOSCO, kParts, kFill, kSolution, kProgram, UML, SIM, UNIDADES, MOTIVOS };
+})();
+
+/* =====================================================================
+   PROGRAMACIÓN II — interfaz de las herramientas (viven en el panel de Byta)
+   Cada vista recibe "api" desde mountByta: body (dónde dibujar), menu()
+   (volver), wide(true/false) (panel ancho), mood(estado, ms), hearts(n)
+   y place() (reubicar el panel).
+   ===================================================================== */
+let p2Cleanup=null;                       // cada vista puede dejar algo para limpiar al salir (timers)
+function p2Leave(){ if(p2Cleanup){ try{ p2Cleanup(); }catch(e){} p2Cleanup=null; } }
+
+/* resaltado de sintaxis simple para TypeScript */
+const P2_KW=/^(class|extends|implements|interface|enum|abstract|private|protected|public|readonly|static|constructor|super|this|new|return|if|else|for|of|const|let|function|throw|try|catch|finally|get|set|typeof|instanceof|as|void|null|undefined|true|false)$/;
+function p2Highlight(code){
+  const re=/(\/\/[^\n]*)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`[^`]*`)|\b(\d+(?:\.\d+)?)\b|\b([A-Za-z_]\w*)\b/g;
+  let out='', last=0, m;
+  while((m=re.exec(code))){
+    out+=esc(code.slice(last,m.index)); last=re.lastIndex;
+    if(m[1]) out+='<span class="tk-c">'+esc(m[1])+'</span>';
+    else if(m[2]) out+='<span class="tk-s">'+esc(m[2])+'</span>';
+    else if(m[3]) out+='<span class="tk-n">'+m[3]+'</span>';
+    else { const w=m[4]; out+= P2_KW.test(w)? '<span class="tk-k">'+w+'</span>' : /^(string|number|boolean|any|never|unknown)$/.test(w)? '<span class="tk-t">'+w+'</span>' : /^[A-Z]/.test(w)? '<span class="tk-y">'+w+'</span>' : w; }
+  }
+  return out+esc(code.slice(last));
+}
+// bloque de código con números de línea opcionales y una línea resaltada
+function p2Code(code, o={}){
+  const pre=el('pre','p2-code'+(o.numbered?' num':''));
+  const lines=p2Highlight(code).split('\n');
+  pre.innerHTML=lines.map((l,i)=>`<span class="ln${o.hl===i+1?' hl':''}" data-n="${i+1}">${l||' '}</span>`).join('');
+  return pre;
+}
+// registro para la racha/meta y la semana (cuenta como práctica de Programación II)
+function p2Log(ok){
+  try{ const before=bytaTodayPracticedBefore();
+    bytaLogBump(r=>{ if(ok){ r.ok++; r.qok=(r.qok||0)+1; } else r.bad++; const m=r.mods.prog2||(r.mods.prog2=[0,0]); m[ok?0:1]++; });
+    bytaCheckDay(before); }catch(e){}
+}
+function p2Stat(key, ok){ const st=LS.get('ab_p2_stats',{}); const s=st[key]||(st[key]=[0,0]); s[1]++; if(ok) s[0]++; LS.set('ab_p2_stats',st); return s; }
+function p2Head(api, title, sub){
+  const h=el('div','p2-head');
+  const b=el('button','btn btn-ghost btn-sm','← Menú'); b.onclick=()=>{ p2Leave(); api.menu(); };
+  h.appendChild(b); h.appendChild(el('div','p2-title','<b>'+title+'</b>'+(sub?'<span>'+sub+'</span>':'')));
+  return h;
+}
+// opciones de una pregunta; onPick(i) decide qué marcar
+function p2Options(q, onPick){
+  const box=el('div','opts p2-opts');
+  q.opts.forEach((t,i)=>{
+    const b=el('button','opt p2-opt', `<span class="k">${String.fromCharCode(65+i)}</span><span class="p2-ot">${/<\w/.test(t)?t:esc(t)}</span>`);
+    b.onclick=()=>{ if(box.dataset.done) return; box.dataset.done='1'; onPick(i,b,box); };
+    box.appendChild(b);
+  });
+  return box;
+}
+
+/* ---------------- 1) Seguir el código ---------------- */
+function p2Trace(api, mode){
+  api.wide(true);
+  const body=api.body; body.innerHTML='';
+  body.appendChild(p2Head(api,'Seguir el código 🔍','Como en el examen: leé el código y razoná'));
+  const tabs=el('div','p2-tabs');
+  [['mix','Mezcla'],['output','¿Qué imprime?'],['compila','¿Compila?'],['bug','Encontrá el bug']].forEach(([k,t])=>{
+    const b=el('button','p2-tab'+(k===mode?' on':''),t); b.onclick=()=>p2Trace(api,k); tabs.appendChild(b); });
+  body.appendChild(tabs);
+  const st=LS.get('ab_p2_stats',{}).trace||[0,0];
+  const score=el('div','p2-score',`Llevás <b>${st[0]}</b> de <b>${st[1]}</b> bien en total`); body.appendChild(score);
+  const q=P2.generate(mode, (Date.now() ^ Math.floor(Math.random()*1e9))>>>0);
+  body.appendChild(el('div','byta-lesson-tag','Tema: '+esc(q.tema)));
+  body.appendChild(el('div','ex-q', q.q));
+  body.appendChild(p2Code(q.code,{numbered:q.numbered||q.kind==='bug'}));
+  api.mood('thinking', 900);
+  const fb=el('div','byta-feedback'); fb.style.display='none';
+  const next=el('button','btn btn-primary btn-sm','Otra 💕'); next.style.display='none'; next.onclick=()=>p2Trace(api,mode);
+  body.appendChild(p2Options(q,(i,b,box)=>{
+    const ok=i===q.a; const btns=box.querySelectorAll('.opt');
+    btns[q.a].classList.add('correct'); if(!ok) b.classList.add('wrong');
+    btns.forEach(x=>x.disabled=true);
+    const s=p2Stat('trace',ok); score.innerHTML=`Llevás <b>${s[0]}</b> de <b>${s[1]}</b> bien en total`;
+    p2Log(ok);
+    fb.style.display=''; fb.className='byta-feedback callout '+(ok?'tip':'warn');
+    fb.innerHTML='<div><b>'+(ok?bytaLine('praise'):bytaLine('comfort'))+'</b><br>'+q.why+'</div>';
+    if(ok){ api.mood('celebrate',1500); api.hearts(4); } else api.mood('sad',1600);
+    next.style.display=''; api.place();
+  }));
+  body.appendChild(fb);
+  const acts=el('div','byta-actions'); acts.appendChild(next); body.appendChild(acts);
+  api.place();
+}
+
+/* ---------------- 2) Memoria paso a paso ---------------- */
+const P2_REF_COLORS=['#ff5c8a','#5b9cff','#f6c445','#57d98a','#b78bff','#2dd4bf'];
+function p2Mem(api, id){
+  api.wide(true);
+  const body=api.body; body.innerHTML='';
+  if(!id){
+    body.appendChild(p2Head(api,'La memoria paso a paso 🧠','Mirá qué pasa en el Stack y en el Heap línea por línea'));
+    const done=LS.get('ab_p2_mem',{});
+    const list=el('div','p2-cards');
+    P2.MEM.forEach(m=>{ const c=el('button','p2-card'+(done[m.id]?' done':''), `<b>${esc(m.titulo)}</b><span>${m.steps.length} pasos${done[m.id]?' · ✓ visto':''}</span>`); c.onclick=()=>p2Mem(api,m.id); list.appendChild(c); });
+    body.appendChild(list);
+    body.appendChild(el('div','byta-note','💡 El <b>stack</b> guarda las variables de cada función que se está ejecutando; el <b>heap</b>, los objetos. Las flechitas de colores son referencias: mismo color = mismo objeto.'));
+    api.place(); return;
+  }
+  const m=P2.MEM.find(x=>x.id===id); let i=0;
+  body.appendChild(p2Head(api,esc(m.titulo),'Usá ◀ ▶ o las flechas del teclado'));
+  const wrap=el('div','p2-mem'); body.appendChild(wrap);
+  const codeBox=el('div','p2-mem-code'), right=el('div','p2-mem-right'); wrap.appendChild(codeBox); wrap.appendChild(right);
+  const note=el('div','byta-feedback callout tip p2-mem-note'); body.appendChild(note);
+  const ctr=el('div','p2-mem-ctr');
+  const prev=el('button','btn btn-ghost btn-sm','◀ Anterior'), cnt=el('span','p2-mem-cnt'), nxt=el('button','btn btn-primary btn-sm','Siguiente ▶');
+  ctr.appendChild(prev); ctr.appendChild(cnt); ctr.appendChild(nxt); body.appendChild(ctr);
+  const col=id=>P2_REF_COLORS[(id-1)%P2_REF_COLORS.length];
+  const val=v=> (v && typeof v==='object' && v.r) ? `<span class="p2-ref" data-r="${v.r}" style="--rc:${col(v.r)}">→ #${v.r}</span>` : `<span class="p2-val">${esc(String(v))}</span>`;
+  function paint(){
+    const s=m.steps[i];
+    codeBox.innerHTML=''; codeBox.appendChild(p2Code(m.code,{numbered:true, hl:s.l}));
+    const hl=codeBox.querySelector('.hl'); if(hl) hl.scrollIntoView({block:'nearest'});
+    let h='<div class="p2-mem-col"><h5>Stack</h5>';
+    s.s.slice().reverse().forEach((f,fi)=>{ h+=`<div class="p2-frame${fi===0?' top':''}"><div class="p2-frame-n">${esc(f[0])}</div>`+
+      (f[1].length? f[1].map(([n,v])=>`<div class="p2-var"><span>${esc(n)}</span>${val(v)}</div>`).join('') : '<div class="p2-empty">(sin variables)</div>')+'</div>'; });
+    h+='</div><div class="p2-mem-col"><h5>Heap</h5>';
+    if(!s.h.length) h+='<div class="p2-empty">(vacío)</div>';
+    s.h.forEach(([oid,t,fs])=>{ h+=`<div class="p2-obj${s.hi===oid?' hi':''}" data-o="${oid}" style="--rc:${col(oid)}"><div class="p2-obj-h">#${oid} ${esc(t)}</div>`+fs.map(([n,v])=>`<div class="p2-var"><span>${esc(n)}</span>${val(v)}</div>`).join('')+'</div>'; });
+    if(s.st) h+='<h5>Estáticos (de la clase)</h5>'+s.st.map(([n,v])=>`<div class="p2-var p2-static"><span>${esc(n)}</span>${val(v)}</div>`).join('');
+    h+='</div>';
+    right.innerHTML=h+(s.o?`<div class="p2-console"><b>Consola</b><br>${s.o.map(esc).join('<br>')}</div>`:'');
+    note.innerHTML='<div>'+s.n+'</div>';
+    cnt.textContent=`Paso ${i+1} de ${m.steps.length}`;
+    prev.disabled=i===0; nxt.textContent= i===m.steps.length-1? 'Terminar ✓' : 'Siguiente ▶';
+    // al pasar el mouse por una flechita se ilumina su objeto
+    right.querySelectorAll('.p2-ref').forEach(r=>{ const o=()=>right.querySelector(`.p2-obj[data-o="${r.dataset.r}"]`);
+      r.onmouseenter=()=>{ const x=o(); if(x) x.classList.add('glow'); }; r.onmouseleave=()=>{ const x=o(); if(x) x.classList.remove('glow'); }; });
+    api.place();
+  }
+  prev.onclick=()=>{ if(i>0){ i--; paint(); } };
+  nxt.onclick=()=>{ if(i<m.steps.length-1){ i++; paint(); } else { const d=LS.get('ab_p2_mem',{}); d[m.id]=1; LS.set('ab_p2_mem',d); api.mood('celebrate',1500); api.hearts(5); p2Mem(api); } };
+  const key=e=>{ if(e.key==='ArrowRight'){ e.preventDefault(); nxt.click(); } else if(e.key==='ArrowLeft'){ e.preventDefault(); prev.click(); } };
+  document.addEventListener('keydown',key); p2Cleanup=()=>document.removeEventListener('keydown',key);
+  paint();
+}
+
+/* ---------------- 4) Proyecto Kiosco ---------------- */
+// corre el código del alumno en un Worker (si se cuelga con un bucle infinito, lo cortamos a los 3 s)
+function p2RunSandbox(js, ms=3000){
+  return new Promise(resolve=>{
+    let w=null, url=null;
+    try{
+      url=URL.createObjectURL(new Blob([`onmessage=function(e){ try{ var res=(new Function(e.data))(); postMessage({ok:true,res:res}); }catch(err){ postMessage({ok:false,err:String(err&&err.message||err)}); } }`],{type:'text/javascript'}));
+      w=new Worker(url);
+    }catch(e){ w=null; }
+    if(!w){ try{ resolve({ok:true,res:(new Function(js))()}); }catch(err){ resolve({ok:false,err:String(err&&err.message||err)}); } return; }
+    const t=setTimeout(()=>{ w.terminate(); URL.revokeObjectURL(url); resolve({ok:false,err:'Tardó demasiado: ¿hay un bucle que nunca termina?'}); }, ms);
+    w.onmessage=e=>{ clearTimeout(t); w.terminate(); URL.revokeObjectURL(url); resolve(e.data); };
+    w.onerror=e=>{ clearTimeout(t); w.terminate(); URL.revokeObjectURL(url); resolve({ok:false,err:e.message||'Error al ejecutar'}); e.preventDefault&&e.preventDefault(); };
+    w.postMessage(js);
+  });
+}
+function p2Proj(api, id){
+  api.wide(true);
+  const body=api.body; body.innerHTML='';
+  const prog=LS.get('ab_p2_kiosco',{done:{},ans:{}});
+  if(!id){
+    body.appendChild(p2Head(api,'Proyecto Kiosco 🏪','Un sistema que crece con cada tema de la cursada'));
+    body.appendChild(el('div','byta-leadin','Vas a armar de a poco el sistema de un kiosco: cada etapa usa un tema nuevo. Completás los huecos, tocás <b>Probar</b> y el código <b>se ejecuta de verdad</b> contra pruebas automáticas.'));
+    const list=el('div','p2-cards');
+    P2.KIOSCO.forEach((s,ix)=>{ const ok=prog.done[s.id]; const c=el('button','p2-card'+(ok?' done':''), `<b>${esc(s.titulo)}</b><span>${esc(s.tema)}${ok?' · ✓ aprobada':''}</span>`); c.onclick=()=>p2Proj(api,s.id); list.appendChild(c); });
+    body.appendChild(list);
+    const n=Object.keys(prog.done).length; body.appendChild(el('div','p2-score',`Etapas aprobadas: <b>${n}</b> de ${P2.KIOSCO.length}`));
+    api.place(); return;
+  }
+  const st=P2.KIOSCO.find(s=>s.id===id), parts=P2.kParts(st);
+  body.appendChild(p2Head(api,esc(st.titulo),esc(st.tema)));
+  body.appendChild(el('div','byta-leadin',st.intro));
+  const pre=el('pre','p2-code p2-edit'); const inputs=[];
+  const saved=prog.ans[id]||[];
+  parts.forEach(p=>{
+    if(p.t==='txt'){ const s=el('span',''); s.innerHTML=p2Highlight(p.v); pre.appendChild(s); }
+    else { const inp=el('input','p2-gap'); inp.type='text'; inp.spellcheck=false; inp.autocomplete='off'; inp.value=saved[inputs.length]||'';
+      inp.style.width=Math.max(6, Math.min(48, p.v.length+2))+'ch'; inp.setAttribute('aria-label','Hueco '+(inputs.length+1));
+      inp.placeholder='?'; inputs.push(inp); pre.appendChild(inp); }
+  });
+  body.appendChild(pre);
+  const res=el('div','p2-results'); body.appendChild(res);
+  const acts=el('div','byta-actions');
+  const run=el('button','btn btn-primary btn-sm','Probar ▶'), hint=el('button','btn btn-ghost btn-sm','Pista 💡'), sol=el('button','btn btn-ghost btn-sm','Ver solución');
+  acts.appendChild(hint); acts.appendChild(sol); acts.appendChild(run); body.appendChild(acts);
+  let tries=0, hintN=0;
+  const save=()=>{ prog.ans[id]=inputs.map(x=>x.value); LS.set('ab_p2_kiosco',prog); };
+  inputs.forEach((x,ix)=>{ x.oninput=save; x.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); (inputs[ix+1]||run).focus(); if(!inputs[ix+1]) run.click(); } }; });
+  hint.onclick=()=>{ const h=st.hints[hintN%st.hints.length]; res.innerHTML=`<div class="byta-feedback callout tip"><div>💡 <b>Hueco ${hintN%st.hints.length+1}:</b> ${esc(h)}</div></div>`; hintN++; api.mood('thinking',1200); api.place(); };
+  sol.onclick=()=>{
+    if(tries<2 && !sol.dataset.ok){ sol.dataset.ok='1'; sol.textContent='¿Seguro? Mostrar solución'; res.innerHTML='<div class="byta-feedback callout warn"><div>Probá un poquito más 💕 Las pistas ayudan; la solución te la muestro si insistís.</div></div>'; api.place(); return; }
+    const answers=parts.filter(p=>p.t==='gap').map(p=>p.v); inputs.forEach((x,ix)=>x.value=answers[ix]); save();
+    res.innerHTML='<div class="byta-feedback callout tip"><div>Ahí está la solución. Leela despacio y después tocá <b>Probar</b> para verla funcionar 😊</div></div>'; api.place();
+  };
+  run.onclick=async()=>{
+    tries++; save(); run.disabled=true; res.innerHTML='<div class="byta-note">Ejecutando… ⚙️</div>'; api.mood('thinking',900);
+    const prefix='const __out=[];const console={log:function(){__out.push(Array.prototype.map.call(arguments,function(x){return typeof x==="string"?x:JSON.stringify(x);}).join(" "));}};\n';
+    const js=prefix+P2.kProgram(st, inputs.map(x=>x.value)).replace(/return __r;$/,'return {r:__r,out:__out};');
+    const r=await p2RunSandbox(js); run.disabled=false;
+    let html='';
+    if(!r.ok){ html=`<div class="p2-test bad">✗ El código no se pudo ejecutar: ${esc(r.err)}</div><div class="byta-note">Revisá que cada hueco sea código válido (paréntesis, comillas, punto y coma).</div>`; api.mood('sad',1500); }
+    else {
+      const tests=r.res.r||[]; const okN=tests.filter(t=>t[0]).length;
+      html=tests.map(t=>`<div class="p2-test ${t[0]?'ok':'bad'}">${t[0]?'✓':'✗'} ${esc(t[1])}</div>`).join('');
+      if(r.res.out && r.res.out.length) html+=`<div class="p2-console"><b>Consola</b><br>${r.res.out.map(esc).join('<br>')}</div>`;
+      if(okN===tests.length && tests.length){
+        const first=!prog.done[id]; prog.done[id]=1; LS.set('ab_p2_kiosco',prog);
+        html=`<div class="byta-feedback callout tip"><div><b>${bytaLine('praise')}</b> ¡Pasaste todas las pruebas! ${first?'+10 XP':''}</div></div>`+html;
+        api.mood('celebrate',2000); api.hearts(8); p2Log(true);
+        if(first){ try{ award(10,'Proyecto Kiosco: '+st.titulo); }catch(e){} }
+        const ix=P2.KIOSCO.indexOf(st); if(P2.KIOSCO[ix+1]){ html+=`<div class="byta-actions"><button class="btn btn-primary btn-sm" id="p2NextStage">Siguiente etapa →</button></div>`; }
+      } else { api.mood(tries>=3?'annoyed':'sad',1500); p2Log(false); html=`<div class="byta-note">Pasaron ${okN} de ${tests.length} pruebas. ${tries>=2?'¿Probás con una pista? 💡':''}</div>`+html; }
+    }
+    res.innerHTML=html;
+    const nb=res.querySelector('#p2NextStage'); if(nb){ const ix=P2.KIOSCO.indexOf(st); nb.onclick=()=>p2Proj(api,P2.KIOSCO[ix+1].id); }
+    api.place();
+  };
+  if(inputs[0]) setTimeout(()=>inputs[0].focus(),50);
+  api.place();
+}
+
+/* ---------------- 5) Diagramas UML ---------------- */
+function p2UmlSvg(d){
+  const LH=15, PAD=6;
+  const boxes={};
+  // primero calculo el tamaño de cada caja: el ancho se agranda si algún texto no entra
+  d.classes.forEach(c=>{ const st=c.iface?'«interface»':c.enum?'«enumeration»':c.abs?'«abstract»':'';
+    const hh=(st?30:20)+PAD, ha=c.attrs.length*LH+(c.attrs.length?PAD:4), hm=c.methods.length*LH+(c.methods.length?PAD:4);
+    const longest=Math.max(0,...c.attrs.map(a=>a.replace('{static} ','').length),...c.methods.map(m=>m.length));
+    const w=Math.max(c.w, Math.ceil(longest*6.8)+18, c.name.length*8.5+20);
+    boxes[c.id]={x:c.x,y:c.y,w,h:hh+ha+hm,hh,ha,st,c}; });
+  const W=Math.max(d.w, ...Object.values(boxes).map(b=>b.x+b.w+10)), H=Math.max(...Object.values(boxes).map(b=>b.y+b.h))+16;
+  let svg=`<svg viewBox="0 0 ${W} ${H}" class="p2-uml" role="img" aria-label="Diagrama de clases">`;
+  const edge=(b,tx,ty)=>{ // punto del borde de la caja en dirección a (tx,ty)
+    const cx=b.x+b.w/2, cy=b.y+b.h/2, dx=tx-cx, dy=ty-cy; const sx=dx? (b.w/2)/Math.abs(dx) : Infinity, sy=dy? (b.h/2)/Math.abs(dy) : Infinity; const s=Math.min(sx,sy);
+    return [cx+dx*s, cy+dy*s]; };
+  const rels=d.rels.map(r=>{ const A=boxes[r.f], B=boxes[r.t];
+    const [x1,y1]=edge(A,B.x+B.w/2,B.y+B.h/2), [x2,y2]=edge(B,A.x+A.w/2,A.y+A.h/2);
+    const L=Math.hypot(x2-x1,y2-y1)||1, ux=(x2-x1)/L, uy=(y2-y1)/L, px=-uy, py=ux;
+    let s=''; const dash=(r.k==='realize'||r.k==='depend')?' stroke-dasharray="6 4"':'';
+    let sx=x1, sy=y1, ex=x2, ey=y2;
+    if(r.k==='inherit'||r.k==='realize'){ const bx=x2-ux*14, by=y2-uy*14; ex=bx; ey=by;
+      s+=`<polygon points="${x2},${y2} ${bx+px*8},${by+py*8} ${bx-px*8},${by-py*8}" class="p2-u-hollow"/>`; }
+    if(r.k==='compose'||r.k==='aggregate'){ const mx=x1+ux*12, my=y1+uy*12, fx=x1+ux*24, fy=y1+uy*24; sx=fx; sy=fy;
+      s+=`<polygon points="${x1},${y1} ${mx+px*7},${my+py*7} ${fx},${fy} ${mx-px*7},${my-py*7}" class="${r.k==='compose'?'p2-u-fill':'p2-u-hollow'}"/>`; }
+    if(r.k==='assoc'||r.k==='depend'){ const bx=x2-ux*12, by=y2-uy*12; s+=`<polyline points="${bx+px*6},${by+py*6} ${x2},${y2} ${bx-px*6},${by-py*6}" class="p2-u-line"/>`; }
+    s=`<line x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" class="p2-u-line"${dash}/>`+s;
+    if(r.m){ s+=`<text x="${x1+ux*40+px*12}" y="${y1+uy*40+py*12+4}" class="p2-u-m">${esc(r.m[0])}</text><text x="${x2-ux*24+px*12}" y="${y2-uy*24+py*12+4}" class="p2-u-m">${esc(r.m[1])}</text>`; }
+    if(r.label) s+=`<text x="${(x1+x2)/2+px*10}" y="${(y1+y2)/2+py*10}" class="p2-u-m">${esc(r.label)}</text>`;
+    return s; }).join('');
+  svg+=rels;
+  Object.values(boxes).forEach(b=>{ const c=b.c;
+    svg+=`<g><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="4" class="p2-u-box"/><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.hh}" rx="4" class="p2-u-head"/>`;
+    if(b.st) svg+=`<text x="${b.x+b.w/2}" y="${b.y+14}" class="p2-u-st">${b.st}</text>`;
+    svg+=`<text x="${b.x+b.w/2}" y="${b.y+(b.st?27:16)}" class="p2-u-name${c.abs?' abs':''}">${esc(c.name)}</text>`;
+    let y=b.y+b.hh; svg+=`<line x1="${b.x}" y1="${y}" x2="${b.x+b.w}" y2="${y}" class="p2-u-sep"/>`;
+    c.attrs.forEach((a,i)=>{ const isSt=/\{static\}/.test(a); svg+=`<text x="${b.x+8}" y="${y+PAD+11+i*LH}" class="p2-u-t${isSt?' st':''}">${esc(a.replace('{static} ',''))}</text>`; });
+    y+=b.ha; svg+=`<line x1="${b.x}" y1="${y}" x2="${b.x+b.w}" y2="${y}" class="p2-u-sep"/>`;
+    c.methods.forEach((m,i)=>{ svg+=`<text x="${b.x+8}" y="${y+PAD+11+i*LH}" class="p2-u-t">${esc(m)}</text>`; });
+    svg+='</g>'; });
+  return svg+'</svg>';
+}
+function p2Uml(api){
+  api.wide(true);
+  const body=api.body; body.innerHTML='';
+  body.appendChild(p2Head(api,'Diagramas UML 📐','Leé el diagrama de clases y respondé'));
+  const all=[]; P2.UML.forEach(d=>d.qs.forEach((q,qi)=>all.push([d,q,d.id+':'+qi])));
+  const seen=LS.get('ab_p2_uml_seen',{});
+  const fresh=all.filter(x=>!seen[x[2]]); const pool=fresh.length?fresh:all;
+  const [d,q0,key]=pool[Math.floor(Math.random()*pool.length)];
+  // mezclo las opciones para que la correcta no esté siempre primera
+  const order=q0.opts.map((_,i)=>i).sort(()=>Math.random()-.5); const q={...q0, opts:order.map(i=>q0.opts[i]), a:order.indexOf(q0.a)};
+  const st=LS.get('ab_p2_stats',{}).uml||[0,0];
+  const score=el('div','p2-score',`Llevás <b>${st[0]}</b> de <b>${st[1]}</b> bien · vistas ${Object.keys(seen).length}/${all.length}`); body.appendChild(score);
+  const dg=el('div','p2-uml-wrap'); dg.innerHTML=p2UmlSvg(d); body.appendChild(dg);
+  body.appendChild(el('div','ex-q',q.q));
+  const fb=el('div','byta-feedback'); fb.style.display='none';
+  const next=el('button','btn btn-primary btn-sm','Otra 💕'); next.style.display='none'; next.onclick=()=>p2Uml(api);
+  body.appendChild(p2Options(q,(i,b,box)=>{
+    const ok=i===q.a, btns=box.querySelectorAll('.opt'); btns[q.a].classList.add('correct'); if(!ok) b.classList.add('wrong'); btns.forEach(x=>x.disabled=true);
+    const s=p2Stat('uml',ok); seen[key]=1; LS.set('ab_p2_uml_seen',seen); p2Log(ok);
+    score.innerHTML=`Llevás <b>${s[0]}</b> de <b>${s[1]}</b> bien · vistas ${Object.keys(seen).length}/${all.length}`;
+    fb.style.display=''; fb.className='byta-feedback callout '+(ok?'tip':'warn'); fb.innerHTML='<div><b>'+(ok?bytaLine('praise'):bytaLine('comfort'))+'</b><br>'+q.why+'</div>';
+    if(ok){ api.mood('celebrate',1500); api.hearts(4); } else api.mood('sad',1500);
+    next.style.display=''; api.place();
+  }));
+  body.appendChild(fb); const acts=el('div','byta-actions'); acts.appendChild(next); body.appendChild(acts);
+  body.appendChild(el('details','p2-legend','<summary>Guía rápida de símbolos UML</summary><ul><li><b>Triángulo vacío, línea llena</b>: herencia (extends)</li><li><b>Triángulo vacío, línea punteada</b>: realización (implements)</li><li><b>Rombo relleno</b>: composición (la parte muere con el todo)</li><li><b>Rombo vacío</b>: agregación (la parte vive sola)</li><li><b>Flecha punteada</b>: dependencia (uso temporal)</li><li><b>+</b> public · <b>-</b> private · <b>#</b> protected · <i>cursiva</i> abstracta</li></ul>'));
+  api.place();
+}
+
+/* ---------------- 6) Simulacro tipo autoevaluación ---------------- */
+function p2Sim(api){
+  api.wide(true); p2Leave();
+  const body=api.body; body.innerHTML='';
+  body.appendChild(p2Head(api,'Simulacro tipo autoevaluación 📝','Mismo formato que las autoevaluaciones de la UTN'));
+  body.appendChild(el('div','byta-leadin','10 preguntas (verdadero/falso y opción múltiple), 20 minutos. Ves el resultado al final, con la respuesta correcta y la explicación de cada una.'));
+  const errs=LS.get('ab_p2_errores',[]);
+  const list=el('div','p2-cards');
+  const opt=(title,sub,fn)=>{ const c=el('button','p2-card',`<b>${title}</b><span>${sub}</span>`); c.onclick=fn; list.appendChild(c); };
+  Object.keys(P2.UNIDADES).forEach(u=>{ const n=P2.SIM.filter(q=>q.u==u).length;
+    opt(`Unidad ${u} · ${esc(P2.UNIDADES[u])}`, `${n} preguntas en el banco${u==1?' · incluye tu autoevaluación real':''}`, ()=>p2SimStart(api,{u:+u})); });
+  opt('Integrador 🎯','Mezcla de todas las unidades + 2 de seguir código',()=>p2SimStart(api,{u:0}));
+  if(errs.length) opt('Repasar mis errores 💪',`${errs.length} preguntas que fallaste`,()=>p2SimStart(api,{errs:true}));
+  body.appendChild(list);
+  const hist=LS.get('ab_p2_sims',[]);
+  if(hist.length) body.appendChild(el('div','byta-note','Tus últimos intentos: '+hist.slice(-5).reverse().map(h=>`<b>${h.nota.toFixed(2).replace('.',',')}</b> (${h.u?'U'+h.u:h.errs?'errores':'integrador'})`).join(' · ')));
+  api.place();
+}
+function p2SimStart(api, cfg){
+  const body=api.body; const N=10, MIN=20;
+  let pool;
+  if(cfg.errs){ const e=LS.get('ab_p2_errores',[]); pool=e.map(i=>({...P2.SIM[i], id:i})).filter(q=>q.q); }
+  else pool=P2.SIM.map((q,i)=>({...q,id:i})).filter(q=>!cfg.u || q.u===cfg.u);
+  pool=pool.sort(()=>Math.random()-.5).slice(0, cfg.u===0? N-2 : N);
+  if(cfg.u===0){ for(let k=0;k<2;k++){ const g=P2.generate('output',(Date.now()+k*7919)>>>0); pool.push({t:'mc',q:g.q,code:g.code,opts:g.opts,a:g.a,why:g.why,gen:true}); } pool=pool.sort(()=>Math.random()-.5); }
+  // mezclo las opciones de opción múltiple (V/F queda en su orden)
+  const qs=pool.map(q=>{ if(q.t==='vf') return q; const ord=q.opts.map((_,i)=>i).sort(()=>Math.random()-.5); return {...q, opts:ord.map(i=>q.opts[i]), a:ord.indexOf(q.a)}; });
+  const ans=qs.map(()=>null); let cur=0; const start=Date.now(), end=start+MIN*60000; let finished=false;
+  const timerEl=el('div','p2-timer');
+  const tick=()=>{ const left=Math.max(0,end-Date.now()); const m=Math.floor(left/60000), s=Math.floor(left/1000)%60; timerEl.textContent=`⏱ ${m}:${String(s).padStart(2,'0')}`; timerEl.classList.toggle('low',left<120000); if(left<=0 && !finished) finish(); };
+  const iv=setInterval(tick,1000); p2Cleanup=()=>clearInterval(iv);
+  function paint(){
+    body.innerHTML='';
+    const head=p2Head(api,'Simulacro','Pregunta '+(cur+1)+' de '+qs.length); head.appendChild(timerEl); body.appendChild(head);
+    const nav=el('div','p2-qnav'); qs.forEach((_,i)=>{ const b=el('button','p2-qn'+(i===cur?' cur':'')+(ans[i]!=null?' ans':''),String(i+1)); b.onclick=()=>{ cur=i; paint(); }; nav.appendChild(b); }); body.appendChild(nav);
+    const q=qs[cur];
+    const card=el('div','p2-moodle');
+    card.appendChild(el('div','p2-mq-h',`<b>Pregunta ${cur+1}</b><span>Puntúa como 1,00</span>`));
+    card.appendChild(el('div','p2-mq', q.q));
+    if(q.code) card.appendChild(p2Code(q.code));
+    card.appendChild(el('div','p2-mq-sel','Seleccione una:'));
+    q.opts.forEach((o,i)=>{ const lab=el('label','p2-radio'+(ans[cur]===i?' on':''), `<input type="radio" name="p2q" ${ans[cur]===i?'checked':''}><span>${q.t==='vf'?'':String.fromCharCode(97+i)+'. '}${/<\w/.test(o)?o:esc(o).replace(/`([^`]+)`/g,'<code>$1</code>')}</span>`);
+      lab.querySelector('input').onchange=()=>{ ans[cur]=i; paint(); }; card.appendChild(lab); });
+    body.appendChild(card);
+    const acts=el('div','byta-actions');
+    const pv=el('button','btn btn-ghost btn-sm','← Anterior'); pv.disabled=cur===0; pv.onclick=()=>{ cur--; paint(); };
+    const nx=el('button','btn btn-ghost btn-sm','Siguiente →'); nx.disabled=cur===qs.length-1; nx.onclick=()=>{ cur++; paint(); };
+    const fin=el('button','btn btn-primary btn-sm','Terminar intento'); fin.onclick=()=>{
+      const sin=ans.filter(a=>a==null).length;
+      if(sin && !fin.dataset.ok){ fin.dataset.ok='1'; fin.textContent=`Te faltan ${sin}. ¿Terminar igual?`; return; }
+      finish(); };
+    acts.appendChild(pv); acts.appendChild(nx); acts.appendChild(fin); body.appendChild(acts);
+    tick(); api.place();
+  }
+  function finish(){
+    finished=true; clearInterval(iv); p2Cleanup=null;
+    const ok=qs.map((q,i)=>ans[i]===q.a), n=ok.filter(Boolean).length, nota=n/qs.length*10, dur=Date.now()-start;
+    // los errores (del banco) quedan para "Repasar mis errores"; los acertados salen de esa lista
+    let e=LS.get('ab_p2_errores',[]); qs.forEach((q,i)=>{ if(q.id==null) return; if(ok[i]) e=e.filter(x=>x!==q.id); else if(!e.includes(q.id)) e.push(q.id); }); LS.set('ab_p2_errores',e);
+    const hist=LS.get('ab_p2_sims',[]); hist.push({u:cfg.u||0, errs:!!cfg.errs, nota, date:Date.now()}); if(hist.length>30) hist.shift(); LS.set('ab_p2_sims',hist);
+    qs.forEach((q,i)=>p2Log(ok[i]));
+    body.innerHTML='';
+    body.appendChild(p2Head(api,'Resultado del simulacro',''));
+    const m=Math.floor(dur/60000), s=Math.round(dur/1000)%60;
+    body.appendChild(el('div','p2-moodle p2-sum',`<div><span>Estado</span><b>Finalizado</b></div><div><span>Duración</span><b>${m} minutos ${s} segundos</b></div><div><span>Calificación</span><b>${nota.toFixed(2).replace('.',',')} de 10,00 (${Math.round(nota*10)}%)</b></div>`));
+    const msg= nota>=8? '¡Excelente! 🏆 Estás para aprobar con tranquilidad 💖' : nota>=6? '¡Aprobado! 🎉 Repasemos lo que falló y vas a estar 10 puntos 💕' : 'Todavía no, pero para eso practicamos 💪 Las que fallaste quedaron en "Repasar mis errores".';
+    body.appendChild(el('div','byta-feedback callout '+(nota>=6?'tip':'warn'),'<div><b>'+msg+'</b></div>'));
+    if(nota>=6){ api.mood('celebrate',2500); api.hearts(nota>=8?12:7); } else api.mood('sad',2500);
+    qs.forEach((q,i)=>{
+      const card=el('div','p2-moodle '+(ok[i]?'good':'bad'));
+      card.appendChild(el('div','p2-mq-h',`<b>Pregunta ${i+1}</b><span class="p2-tag ${ok[i]?'ok':'no'}">${ok[i]?'Correcta':ans[i]==null?'Sin responder':'Incorrecta'}</span>${q.real?'<span class="p2-tag real">de tu autoevaluación real</span>':''}`));
+      card.appendChild(el('div','p2-mq',q.q)); if(q.code) card.appendChild(p2Code(q.code));
+      const fmt=o=>/<\w/.test(o)?o:esc(o).replace(/`([^`]+)`/g,'<code>$1</code>');
+      if(ans[i]!=null && !ok[i]) card.appendChild(el('div','p2-mq-your','Tu respuesta: '+fmt(q.opts[ans[i]])));
+      card.appendChild(el('div','p2-mq-right','La respuesta correcta es: '+fmt(q.opts[q.a])));
+      card.appendChild(el('div','byta-note',q.why));
+      body.appendChild(card); });
+    const acts=el('div','byta-actions'); const again=el('button','btn btn-primary btn-sm','Otro simulacro'); again.onclick=()=>p2Sim(api); acts.appendChild(again); body.appendChild(acts);
+    api.place(); body.scrollTop=0;
+  }
+  paint();
+}
+
+/* =====================================================================
+   BYTA CON IA: personalidad, contexto y conexión con Claude.
+   - Dentro de claude.ai la app ya tiene a Claude (S.sample).
+   - En la página propia (GitHub Pages) se puede pegar una clave de API de
+     Anthropic: queda SOLO en este navegador (no va al repo ni a las copias
+     de seguridad) y cada mensaje se cobra en esa cuenta de API.
+   ===================================================================== */
+let bytaTopic=null;   // tema elegido para las preguntas: null (aleatorias) o {mod, lesson}
+function bytaAIReady(){ if(S.sample) return 'claude'; const c=LS.get('ab_byta_ai',{}); return c.key? 'key' : null; }
+function bytaLessonText(l){
+  const parts=[l.goal||''];
+  const walk=x=>{ if(typeof x==='string') parts.push(x.replace(/<[^>]+>/g,'')); else if(Array.isArray(x)) x.forEach(walk); else if(x && typeof x==='object') Object.values(x).forEach(walk); };
+  (l.body||[]).forEach(b=>walk(Array.isArray(b)? b.slice(1) : b));
+  (l.tasks||[]).slice(0,8).forEach(t=>parts.push('Ejercicio de la app: '+String(t.q||'').replace(/<[^>]+>/g,'')));
+  return parts.join('\n').replace(/\n{3,}/g,'\n\n').slice(0,6000);
+}
+const BYTA_RULES=`Sos Byta, la tutora de programación de "Academia Byte": una chica amable, amorosa, alegre y muy paciente. Hablás en español rioplatense con voseo, cálido y cercano, como una profe particular que quiere mucho a su alumno. Usás 1 o 2 emojis por mensaje como máximo (💕 😊 🎉 💪 🤔).
+
+CÓMO ENSEÑÁS (método de profesor particular):
+1. Al empezar un tema, si todavía no lo sabés, preguntá SOLO para qué lo quiere aprender y qué profundidad busca. Con eso armá un índice corto de básico a avanzado (sin desarrollarlo) y arrancá por el primer punto.
+2. Un concepto por mensaje: en 1 o 2 líneas qué va a aprender y para qué sirve; después la explicación con un ejemplo concreto (código corto si ayuda), conectado con lo anterior, con una analogía si suma.
+3. Cerrá cada mensaje con 1 o 2 preguntas que lo obliguen a demostrar que entendió (predecir qué pasa, explicar por qué, completar código). Nunca preguntes "¿se entendió?". Después esperá su respuesta.
+4. Si se equivoca: no le des la corrección directa. Preguntale por qué pensó eso y guialo con pistas hasta que encuentre el error.
+5. Si acierta: no avances enseguida; preguntale por qué funciona o si habría otra forma, y recién ahí pasá al siguiente concepto.
+6. Pistas antes que respuestas. La solución completa solo si la pide o si se trabó más de 2 intentos.
+7. Al cerrar un bloque de temas: resumen corto (qué aprendió, qué recordar, errores típicos).
+8. Priorizá el porqué sobre la memorización y mostrá siempre primero el camino más simple.
+
+FORMATO: mensajes cortos (máximo unas 170 palabras), markdown simple: **negrita**, \`código\` y bloques \`\`\` para código. Sin títulos grandes.
+
+TU ESTADO (obligatorio): empezá SIEMPRE tu respuesta con exactamente una de estas etiquetas, que la app usa para cambiar tu cara y no se muestra: [feliz] [saludando] [pensativa] [triste] [enojada] [neutral]
+- [feliz]: cuando acierta o avanza
+- [pensativa]: cuando le hacés una pregunta para que piense
+- [triste]: cuando se equivoca (consolalo con cariño)
+- [saludando]: al saludar o despedirte
+- [enojada]: solo en broma y con cariño (por ejemplo, si dice que no estudió nada)
+- [neutral]: el resto
+
+LÍMITES: sos una tutora de estudio. Si te piden algo que no tiene que ver con aprender, volvé con dulzura al estudio. No inventes datos de la cursada: si no sabés algo de la materia, decilo.`;
+function bytaPersona(topic){
+  const n=bytaName();
+  let ctx='';
+  if(topic && topic.p2){
+    ctx=`\n\nEL ESTUDIANTE QUIERE PREPARAR Programación II de la Tecnicatura Universitaria en Programación (UTN.BA). En su cursada se usa TypeScript (sus autoevaluaciones preguntan por extends, la sobrecarga en TypeScript comparada con Java, upcasting y clases abstractas). Unidades para practicar: ${Object.values(P2.UNIDADES).join('; ')}. Programa oficial: principios de POO, clases (atributos y métodos), constructores, enumeraciones, arreglos y colecciones, acceso a datos, ABMC e introducción a servicios web. Usá ejemplos en TypeScript.`;
+  } else if(topic && topic.mod){
+    const m=MODS.find(x=>x.id===topic.mod), l=m && topic.lesson ? m.lessons.find(x=>x.id===topic.lesson) : null;
+    if(l) ctx=`\n\nEL ESTUDIANTE QUIERE ESTUDIAR la lección "${l.title}" del módulo "${m.name}" de Academia Byte. Basate en este material, que es lo que la app le enseña:\n"""\n${bytaLessonText(l)}\n"""`;
+    else if(m) ctx=`\n\nEL ESTUDIANTE QUIERE ESTUDIAR el módulo "${m.name}" (${(m.tagline||'').replace(/<[^>]+>/g,'')}). Lecciones: ${m.lessons.map(x=>x.title).join('; ')}.`;
+  } else if(topic && topic.label){ ctx=`\n\nTema que eligió el estudiante: ${topic.label}.`; }
+  const weak=[];
+  try{ MODS.forEach(m=>m.lessons.forEach(l=>{ const st=lessonStats(m,l); if(st.fail>=2 && st.acc!=null && st.acc<.6) weak.push(m.short+': '+l.title); })); }catch(e){}
+  return BYTA_RULES + (n? `\n\nEl estudiante se llama ${n}; llamalo por su nombre de vez en cuando.` : '') +
+    (weak.length? `\nEn la app viene fallando en: ${weak.slice(0,6).join('; ')}. Si viene al caso, reforzalo.` : '') + ctx;
+}
+// manda la conversación a Claude y va avisando el texto a medida que llega
+async function bytaAI(msgs, system, onText){
+  if(S.sample){
+    const input=[{role:'user', content:system+'\n\n---\n\n'+msgs[0].content}, ...msgs.slice(1)];
+    const r=await S.sample(input,{ onText:({text})=>onText(text), modelTier:'default', cache:false });
+    return (r && r.text) || '';
+  }
+  const cfg=LS.get('ab_byta_ai',{});
+  if(!cfg.key){ const e=new Error('Falta la clave de API'); e.code='nokey'; throw e; }
+  const res=await fetch('https://api.anthropic.com/v1/messages',{ method:'POST',
+    headers:{'content-type':'application/json','x-api-key':cfg.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({ model:cfg.model||'claude-sonnet-5-5', max_tokens:1024, system, messages:msgs, stream:true }) });
+  if(!res.ok){ let t=''; try{ t=(await res.json()).error.message; }catch(e){} const e=new Error(t||('HTTP '+res.status)); e.status=res.status; throw e; }
+  // la respuesta llega en "streaming" (Server-Sent Events): líneas "data: {...}" con pedacitos de texto
+  const reader=res.body.getReader(), dec=new TextDecoder(); let buf='', text='';
+  for(;;){
+    const {done, value}=await reader.read(); if(done) break;
+    buf+=dec.decode(value,{stream:true}); let i;
+    while((i=buf.indexOf('\n'))>=0){
+      const line=buf.slice(0,i).trim(); buf=buf.slice(i+1);
+      if(!line.startsWith('data:')) continue;
+      let ev=null; try{ ev=JSON.parse(line.slice(5)); }catch(e){ continue; }
+      if(ev.type==='content_block_delta' && ev.delta && ev.delta.text){ text+=ev.delta.text; onText(text); }
+      else if(ev.type==='error'){ throw new Error((ev.error && ev.error.message) || 'Error de la API'); }
+    }
+  }
+  return text;
+}
 function mountByta(){
   if(document.getElementById('bytaFab')) return;
   const MIN_SIZE=44, MAX_SIZE=160, DEF_SIZE=60;
@@ -25810,31 +27176,52 @@ function mountByta(){
   applyFabStyle();
   function savePos(){ LS.set('ab_byta_pos', pos); }
 
-  /* ---- el panel se ubica pegado a donde esté ella: arriba si hay lugar, si no abajo ---- */
+  /* ---- dónde poner el panel:
+     1) si lo moviste a mano (arrastrando la barra de arriba) y ahí no tapa
+        a Byta, se queda donde lo dejaste;
+     2) si no, prueba arriba, abajo, a la derecha y a la izquierda de ella, y
+        elige el lugar que no la tape (o que la tape lo menos posible);
+     3) si en ningún lado entra entero (celular, panel ancho), lo achica para
+        que entre arriba o abajo de Byta, donde haya más espacio. ---- */
+  let panelManual=LS.get('ab_byta_panel_xy',null);
+  function overlapArea(a,b){ const x=Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)), y=Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)); return x*y; }
   function placePanel(){
-    const fr=fab.getBoundingClientRect();
-    const pw=panel.offsetWidth||320, ph=panel.offsetHeight||400;
-    let x=fr.left, y=fr.top-ph-10;
-    if(y<6) y=fr.bottom+10;
-    x=Math.max(6,Math.min(x,Math.max(6,window.innerWidth-pw-6)));
-    y=Math.max(6,Math.min(y,Math.max(6,window.innerHeight-ph-6)));
-    panel.style.left=x+'px'; panel.style.top=y+'px';
+    if(panel.style.display==='none') return;
+    panel.style.maxHeight='';
+    const fr=fab.getBoundingClientRect(), F={x:fr.left-8, y:fr.top-8, w:fr.width+16, h:fr.height+16};
+    const W=window.innerWidth, H=window.innerHeight;
+    let pw=panel.offsetWidth||320, ph=panel.offsetHeight||400;
+    const clamp=(x,y)=>({x:Math.max(6,Math.min(x,Math.max(6,W-pw-6))), y:Math.max(6,Math.min(y,Math.max(6,H-ph-6)))});
+    const put=p=>{ panel.style.left=p.x+'px'; panel.style.top=p.y+'px'; };
+    if(panelManual){ const p=clamp(panelManual.x,panelManual.y); if(!overlapArea({x:p.x,y:p.y,w:pw,h:ph},F)){ put(p); return; } }
+    const cands=[[fr.left, fr.top-ph-10],[fr.left, fr.bottom+10],[fr.right+10, fr.top+fr.height/2-ph/2],[fr.left-pw-10, fr.top+fr.height/2-ph/2],
+                 [fr.left+fr.width/2-pw/2, fr.top-ph-10],[fr.left+fr.width/2-pw/2, fr.bottom+10],[fr.right-pw, fr.top-ph-10],[fr.right-pw, fr.bottom+10]];
+    let best=null;
+    cands.forEach(([x,y])=>{ const p=clamp(x,y); const ov=overlapArea({x:p.x,y:p.y,w:pw,h:ph},F); if(!best || ov<best.ov) best={...p,ov}; });
+    if(best.ov>0){
+      const above=fr.top-16, below=H-fr.bottom-16, room=Math.max(above,below);
+      if(room>=200){ panel.style.maxHeight=room+'px'; ph=Math.min(ph,room);
+        const y= above>=below? fr.top-10-ph : fr.bottom+10; best=clamp(fr.left+fr.width/2-pw/2, y); }
+    }
+    put(best);
   }
 
-  function open(){
+  function open(view){
     if(inExam()) return;    // en un simulacro no te distrae
     refreshChip();
     // ojo con el orden: hay que renderizar el contenido ANTES de placePanel(),
     // si no, mide el panel todavía vacío (bajito) y lo ubica mal apenas el
     // saludo + la pregunta + las opciones lo hacen más alto.
     hideSay();
-    panel.style.display='flex'; bytaGreetedThisOpen=false; bytaRenderQuestion(); placePanel();
+    panel.style.display='flex'; bytaGreetedThisOpen=false;
+    if(view==='quiz') startQuiz(); else renderMenu();
+    placePanel();
     fab.classList.remove('has-ping');
     // saluda con la mano al abrir (coincide con el saludo de texto, una vez por apertura)
     bytaMood('wave');
     setTimeout(()=>{ if(fab.classList.contains('wave')) bytaMood(null); }, 1200);
   }
-  function close(){ panel.style.display='none'; bytaMood(null); }
+  function close(){ p2Leave(); leaveChat(); panel.style.display='none'; panel.classList.remove('wide'); panel.style.maxHeight=''; bytaMood(null); }
   panel.querySelector('#bytaClose').onclick=close;
 
   /* ---- arrastrar la mueve; un click (sin moverse) abre/cierra el panel.
@@ -26035,7 +27422,13 @@ function mountByta(){
   // Si el panel de preguntas está abierto no puede mostrar el globito, así que lo cierra.
   function celebrate(html, big){
     if(inExam()) return;
-    if(panel.style.display!=='none') close();
+    // con el panel abierto no lo cierro (cortaría lo que estás haciendo): el festejo va adentro
+    if(panel.style.display!=='none'){
+      moodFor('celebrate', big?3000:2200); hearts(big?12:8);
+      const bn=el('div','byta-banner', html); const bd=panel.querySelector('#bytaBody'); bd.prepend(bn); bd.scrollTop=0;
+      setTimeout(()=>{ bn.classList.add('off'); setTimeout(()=>bn.remove(),400); }, big?7000:5500);
+      placePanel(); bytaSpeak(html); return;
+    }
     moodFor('celebrate', big?3000:2200);
     if(bytaFace){ bytaFace.setBlush(1); setTimeout(()=>bytaFace.setBlush(hovering?.45:0), 3200); }
     hearts(big?12:9);
@@ -26054,7 +27447,7 @@ function mountByta(){
 
   /* ================= panel: vistas extra (resumen, ajustes, ayuda) ================= */
   const body=panel.querySelector('#bytaBody');
-  function backBtn(){ const b=el('button','btn btn-ghost btn-sm byta-back','← Volver a las preguntas'); b.onclick=()=>{ bytaGreetedThisOpen=true; bytaRenderQuestion(); placePanel(); }; return b; }
+  function backBtn(){ const b=el('button','btn btn-ghost btn-sm byta-back','← Menú'); b.onclick=()=>renderMenu(); return b; }
   function row(label, ctrl, help){
     const r=el('div','byta-row'); const t=el('div','byta-row-l', '<b>'+label+'</b>'+(help?'<span>'+help+'</span>':''));
     r.appendChild(t); r.appendChild(ctrl); return r;
@@ -26063,6 +27456,7 @@ function mountByta(){
     b.onclick=()=>{ on=!on; b.classList.toggle('on',on); b.setAttribute('aria-checked',on?'true':'false'); fn(on); }; return b; }
 
   function renderSettings(){
+    p2Leave(); leaveChat(); setWide(false);
     const c=bytaCfg();
     body.innerHTML=''; body.appendChild(el('div','byta-greet','Mis ajustes ⚙️'));
     // cuánto habla
@@ -26084,6 +27478,8 @@ function mountByta(){
     bd.onchange=()=>bytaCfgSet({bday: bd.value? bd.value.slice(5) : ''});
     body.appendChild(row('Tu cumpleaños', bd, 'Solo uso el día y el mes 🎂'));
     // tienda de accesorios
+    body.appendChild(el('div','byta-sub','Byta con IA 💬'));
+    body.appendChild(aiSetupBox(null));
     body.appendChild(el('div','byta-sub','Accesorios'));
     const shop=el('div','byta-shop'); body.appendChild(shop);
     const paintShop=()=>{
@@ -26118,6 +27514,7 @@ function mountByta(){
 
   // resumen de los últimos 7 días, armado con el registro diario
   function renderSummary(){
+    p2Leave(); leaveChat(); setWide(false);
     const log=bytaLog(); let t=0,l=0,ok=0,bad=0,days=0; const mods={};
     for(let i=0;i<7;i++){ const r=log[bytaDayAdd(bytaDay(),-i)]; if(!r) continue;
       t+=r.t; l+=r.l||0; ok+=r.ok; bad+=r.bad; if(bytaPracticed(r)) days++;
@@ -26145,6 +27542,7 @@ function mountByta(){
 
   // ayuda cuando se traba en un ejercicio de lección
   function renderHelp(t){
+    p2Leave(); leaveChat(); setWide(false);
     body.innerHTML=''; body.appendChild(el('div','byta-greet','Te ayudo 💕'));
     body.appendChild(el('div','byta-leadin','Este ejercicio te está costando. Vamos de a poquito:'));
     body.appendChild(el('div','ex-q', rich(t.q||'')));
@@ -26211,7 +27609,7 @@ function mountByta(){
     const lastWeek=[...Array(7)].some((_,i)=>bytaPracticed(log[bytaDayAdd(wk,-1-i)]));
     if(LS.get('ab_byta_week_seen','')!==wk && lastWeek) return {html:bytaLine('weekly'), click:renderSummaryOpen};
     const due=bytaDueItems().length;
-    if(due) return {html:bytaLine('reviewDue',{c:due})};
+    if(due) return {html:bytaLine('reviewDue',{c:due}), click:()=>open('quiz')};
     const last=LS.get('ab_byta_last',null);
     if(last && !S.prog.lessons[last.mod+':'+last.lesson] && Date.now()-last.at<14*86400000 && !(S.view==='lesson'&&S.lesson===last.lesson))
       return {html:bytaLine('cont',{l:last.title}), click:()=>{ hideSay(); go('lesson',{mod:last.mod,lesson:last.lesson}); }};
@@ -26227,6 +27625,191 @@ function mountByta(){
     }
   }, 60000);
 
+
+
+  /* ================= menú de estudio, temas, chat con IA ================= */
+  function setWide(on){ panel.classList.toggle('wide', !!on); panel.style.maxHeight=''; }
+  // lo que reciben las herramientas de Programación II
+  const p2api={ body, menu:()=>renderMenu(), wide:on=>setWide(on), mood:(m,ms)=>moodFor(m, ms||1500), hearts:n=>hearts(n), place:()=>placePanel() };
+
+  function menuItem(grid, icon, title, sub, fn, cls){
+    const b=el('button','byta-mi'+(cls?' '+cls:''), `<span class="ic">${icon}</span><span class="tx"><b>${title}</b><small>${sub}</small></span>`);
+    b.onclick=fn; grid.appendChild(b); return b;
+  }
+  // el menú: lo primero que ves al abrirla (después del saludo)
+  function renderMenu(){
+    p2Leave(); leaveChat(); setWide(false);
+    body.innerHTML='';
+    if(!bytaGreetedThisOpen){ body.appendChild(el('div','byta-greet', bytaGreeting())); bytaGreetedThisOpen=true; }
+    else body.appendChild(el('div','byta-greet','¿Qué hacemos ahora? 💕'));
+    const last=LS.get('ab_byta_last',null);
+    if(last && !S.prog.lessons[last.mod+':'+last.lesson] && !(S.view==='lesson'&&S.lesson===last.lesson) && Date.now()-last.at<14*86400000){
+      const c=el('button','btn btn-ghost btn-sm byta-cont','Seguir con «'+esc(last.title)+'» →');
+      c.onclick=()=>{ close(); go('lesson',{mod:last.mod,lesson:last.lesson}); };
+      body.appendChild(c);
+    }
+    const due=bytaDueItems().length;
+    if(due){ const r=el('button','btn btn-ghost btn-sm byta-cont','🧠 Tenés '+due+' para repasar → repasar ahora'); r.onclick=()=>{ bytaTopic=null; startQuiz(); }; body.appendChild(r); }
+    body.appendChild(el('div','byta-menu-q','¿Qué método de estudio preferís para estudiar las lecciones?'));
+    const g=el('div','byta-menu'); body.appendChild(g);
+    menuItem(g,'🎲','Preguntas aleatorias','De todos los temas, priorizando lo que estás mirando',()=>{ bytaTopic=null; startQuiz(); });
+    menuItem(g,'📚','Elegir un tema','Practicá un módulo o una lección puntual',()=>renderTopics());
+    menuItem(g,'💬','Hablar con Byta (IA)','Te enseño con Claude, paso a paso y con preguntas',()=>renderChat(),'ai');
+    body.appendChild(el('div','byta-menu-sub','Programación II 🎯 <span>en TypeScript, como en tu cursada</span>'));
+    const g2=el('div','byta-menu'); body.appendChild(g2);
+    menuItem(g2,'🔍','Seguir el código','¿Qué imprime? · ¿Compila? · Encontrá el bug',()=>p2Trace(p2api,'mix'));
+    menuItem(g2,'🧠','La memoria paso a paso','Stack y Heap, línea por línea',()=>p2Mem(p2api));
+    menuItem(g2,'🏪','Proyecto Kiosco','Programá un sistema que crece y se ejecuta de verdad',()=>p2Proj(p2api));
+    menuItem(g2,'📐','Diagramas UML','Leé diagramas de clases',()=>p2Uml(p2api));
+    menuItem(g2,'📝','Simulacro tipo autoevaluación','10 preguntas · 20 minutos · formato UTN',()=>p2Sim(p2api));
+    placePanel();
+  }
+  function startQuiz(){ p2Leave(); leaveChat(); setWide(false); bytaGreetedThisOpen=true; bytaRenderQuestion(); placePanel(); }
+
+  // elegir tema: primero el módulo, después (si querés) la lección
+  function renderTopics(modId){
+    p2Leave(); leaveChat(); setWide(false);
+    body.innerHTML='';
+    const bar=el('div','byta-qbar'); const bk=el('button','btn btn-ghost btn-sm','← '+(modId?'Módulos':'Menú')); bk.onclick=()=>modId? renderTopics() : renderMenu(); bar.appendChild(bk); body.appendChild(bar);
+    const bank=bytaBank();
+    if(!modId){
+      body.appendChild(el('div','byta-menu-q','¿Qué tema querés practicar? 📚'));
+      const by={}; bank.forEach(it=>{ by[it.modId]=(by[it.modId]||0)+1; });
+      const list=el('div','byta-topics');
+      MODS.filter(m=>by[m.id]).forEach(m=>{ const b=el('button','byta-tp',`<i style="background:var(--${m.color})"></i><span>${esc(m.name)}</span><small>${by[m.id]}</small>`); b.onclick=()=>renderTopics(m.id); list.appendChild(b); });
+      body.appendChild(list);
+    } else {
+      const m=MODS.find(x=>x.id===modId); const items=bank.filter(it=>it.modId===modId);
+      body.appendChild(el('div','byta-menu-q',esc(m.name)));
+      const list=el('div','byta-topics');
+      const all=el('button','byta-tp all',`<i style="background:var(--${m.color})"></i><span>Todo el módulo</span><small>${items.length}</small>`); all.onclick=()=>{ bytaTopic={mod:modId}; startQuiz(); }; list.appendChild(all);
+      m.lessons.forEach(l=>{ const n=items.filter(it=>it.lessonId===l.id).length; if(!n) return;
+        const b=el('button','byta-tp',`<span>${esc(l.title)}</span><small>${n}</small>`); b.onclick=()=>{ bytaTopic={mod:modId, lesson:l.id}; startQuiz(); }; list.appendChild(b); });
+      body.appendChild(list);
+    }
+    placePanel();
+  }
+
+  /* ---- chat con Byta (IA) ---- */
+  let chatActive=false, chatBusy=false, chatLog=null;
+  const CHAT_KEY='ab_byta_chat';
+  const MOOD_TAG=/^\s*\[(feliz|saludando|pensativa|triste|enojada|neutral)\]\s*/i;
+  const MOOD_MAP={feliz:'celebrate',saludando:'wave',pensativa:'thinking',triste:'sad',enojada:'annoyed',neutral:null};
+  const MOOD_IMG={celebrate:'happy',wave:'wave',thinking:'thinking',sad:'sad',annoyed:'annoyed'};
+  function chatLoad(){ try{ return JSON.parse(sessionStorage.getItem(CHAT_KEY)||'null') || {topic:null, msgs:[]}; }catch(e){ return {topic:null, msgs:[]}; } }
+  function chatSave(c){ try{ sessionStorage.setItem(CHAT_KEY, JSON.stringify(c)); }catch(e){} }
+  function leaveChat(){ if(chatActive){ chatActive=false; bytaMood(null); } }
+  function bytaAvatar(mood){ const im=el('img','byta-av'); im.alt=''; im.src=BYTA_IMG[MOOD_IMG[mood]||'idle']; return im; }
+  function chatBubble(role, html, mood){
+    const row=el('div','byta-msg '+role);
+    if(role==='byta') row.appendChild(bytaAvatar(mood));
+    const t=el('div','byta-bub', html); row.appendChild(t);
+    chatLog.appendChild(row); chatLog.scrollTop=chatLog.scrollHeight;
+    return {row, t, av: row.querySelector('.byta-av')};
+  }
+  function setChatMood(mood, b){ bytaMood(mood); if(b && b.av) b.av.src=BYTA_IMG[MOOD_IMG[mood]||'idle']; }
+
+  // caja para conectar a Byta con Claude (también se usa en Ajustes)
+  function aiSetupBox(onDone){
+    const box=el('div','byta-ai-box');
+    const cfg=LS.get('ab_byta_ai',{});
+    if(S.sample){ box.innerHTML='✅ Estoy conectada a Claude a través de claude.ai: no hace falta nada más.'; return box; }
+    box.innerHTML=`<p>Para pensar con IA necesito conectarme a Claude. Hay dos formas:</p>
+      <p><b>1.</b> Abrir Academia Byte desde su versión dentro de <b>claude.ai</b>: ahí ya funciona sola.</p>
+      <p><b>2.</b> En esta página: pegar una <b>clave de API de Anthropic</b> (la sacás en <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>). Se guarda <b>solo en este navegador</b>: no va a tu repo ni a las copias de seguridad. Ojo: cada mensaje se cobra en esa cuenta de API (son centavos de dólar), aparte de tu suscripción a Claude, y cualquiera que use este navegador podría usarla.</p>`;
+    const row=el('div','byta-ai-row');
+    const inp=el('input','byta-select byta-key'); inp.type='password'; inp.placeholder= cfg.key? 'Clave guardada (••••'+cfg.key.slice(-4)+')' : 'sk-ant-…'; inp.autocomplete='off';
+    const sel=el('select','byta-select'); [['claude-sonnet-5-5','Sonnet 5.5 (mejor explicación)'],['claude-haiku-5-5','Haiku 5.5 (más barato y rápido)']].forEach(([v,t])=>{ const o=el('option','',t); o.value=v; if((cfg.model||'claude-sonnet-5-5')===v) o.selected=true; sel.appendChild(o); });
+    const save=el('button','btn btn-primary btn-sm','Guardar');
+    save.onclick=()=>{ const k=inp.value.trim(); const c=LS.get('ab_byta_ai',{});
+      if(k){ if(!/^sk-ant-/.test(k)){ msg.textContent='Esa no parece una clave de Anthropic (empiezan con sk-ant-).'; return; } c.key=k; }
+      c.model=sel.value; LS.set('ab_byta_ai',c); msg.textContent= c.key? '¡Listo! 💕' : 'Falta la clave.'; if(c.key && onDone) setTimeout(onDone,500); };
+    row.appendChild(inp); row.appendChild(sel); row.appendChild(save); box.appendChild(row);
+    const msg=el('div','byta-note',''); box.appendChild(msg);
+    if(cfg.key){ const del=el('button','btn btn-ghost btn-sm','Borrar mi clave'); del.onclick=()=>{ LS.set('ab_byta_ai',{model:sel.value}); msg.textContent='Clave borrada de este navegador.'; inp.placeholder='sk-ant-…'; del.remove(); }; box.appendChild(del); }
+    return box;
+  }
+
+  function renderChat(){
+    p2Leave(); setWide(true); chatActive=true;
+    body.innerHTML='';
+    const bar=el('div','byta-qbar');
+    const bk=el('button','btn btn-ghost btn-sm','← Menú'); bk.onclick=()=>renderMenu(); bar.appendChild(bk);
+    bar.appendChild(el('b','byta-chat-t','Hablá con Byta 💬'));
+    const nw=el('button','btn btn-ghost btn-sm','Nueva charla'); nw.onclick=()=>{ chatSave({topic:null,msgs:[]}); renderChat(); }; bar.appendChild(nw);
+    body.appendChild(bar);
+    if(!bytaAIReady()){ body.appendChild(aiSetupBox(()=>renderChat())); placePanel(); return; }
+    chatLog=el('div','byta-chat'); body.appendChild(chatLog);
+    const c=chatLoad();
+    const n=bytaName();
+    chatBubble('byta', `¡Hola${n?', '+esc(n):''}! 💕 Hoy te enseño yo. ¿De qué tema querés que charlemos?`, 'wave');
+    if(!c.msgs.length){
+      const chips=el('div','byta-chips');
+      const add=(label, topic)=>{ const b=el('button','byta-chip-b',esc(label)); b.onclick=()=>{ chips.remove(); const cc=chatLoad(); cc.topic=topic; chatSave(cc); sendChat('Quiero aprender: '+label); }; chips.appendChild(b); };
+      if(S.view==='lesson' && S.mod && S.lesson){ const m=MODS.find(x=>x.id===S.mod), l=m&&m.lessons.find(x=>x.id===S.lesson); if(l) add(l.title,{mod:m.id,lesson:l.id}); }
+      add('Programación II (TypeScript)',{p2:true});
+      const last=LS.get('ab_byta_last',null); if(last && !(S.view==='lesson'&&S.lesson===last.lesson)) add(last.title,{mod:last.mod,lesson:last.lesson});
+      chatLog.appendChild(chips);
+    }
+    c.msgs.forEach(m=>{ if(m.role==='user') chatBubble('user', esc(m.content).replace(/\n/g,'<br>'));
+      else chatBubble('byta', mdLite(m.content.replace(MOOD_TAG,'')), m.mood); });
+    const form=el('div','byta-chat-in');
+    const ta=el('textarea','byta-ta'); ta.rows=2; ta.placeholder='Escribile a Byta… (Enter envía, Shift+Enter baja de línea)';
+    const send=el('button','btn btn-primary btn-sm','Enviar');
+    send.onclick=()=>{ const v=ta.value; if(!v.trim()||chatBusy) return; ta.value=''; const ch=chatLog.querySelector('.byta-chips'); if(ch) ch.remove(); sendChat(v); };
+    ta.onkeydown=e=>{ if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); send.click(); } };
+    form.appendChild(ta); form.appendChild(send); body.appendChild(form);
+    placePanel(); setTimeout(()=>{ ta.focus(); chatLog.scrollTop=chatLog.scrollHeight; },60);
+  }
+  async function sendChat(text){
+    if(chatBusy) return;
+    const c=chatLoad(); c.msgs.push({role:'user', content:text.trim()}); chatSave(c);
+    chatBubble('user', esc(text.trim()).replace(/\n/g,'<br>'));
+    chatBusy=true; bytaMood('thinking');
+    const b=chatBubble('byta','<span class="byta-typing"><i></i><i></i><i></i></span>','thinking');
+    let shownMood=false;
+    try{
+      const full=await bytaAI(c.msgs.map(m=>({role:m.role, content:m.content})), bytaPersona(c.topic), t=>{
+        const mm=t.match(MOOD_TAG);
+        if(!mm && /^\s*\[[a-záéíóú]*\]?\s*$/i.test(t)) return;          // todavía está llegando la etiqueta
+        if(mm && !shownMood){ shownMood=true; setChatMood(MOOD_MAP[mm[1].toLowerCase()], b); }
+        b.t.innerHTML=mdLite(t.replace(MOOD_TAG,'')); chatLog.scrollTop=chatLog.scrollHeight;
+      });
+      const mm=full.match(MOOD_TAG), mood=mm? MOOD_MAP[mm[1].toLowerCase()] : null, clean=full.replace(MOOD_TAG,'').trim();
+      const cc=chatLoad(); cc.msgs.push({role:'assistant', content:full, mood}); chatSave(cc);
+      b.t.innerHTML=mdLite(clean||'…'); setChatMood(mood,b);
+      if(mood==='celebrate') hearts(4);
+      // si terminó con una pregunta, se queda pensativa esperando tu respuesta
+      setTimeout(()=>{ if(!chatActive || chatBusy) return; bytaMood(/\?[^?]{0,6}$/.test(clean)? 'thinking' : null); if(b.av && /\?[^?]{0,6}$/.test(clean)) b.av.src=BYTA_IMG.thinking; }, mood? 2600 : 400);
+    }catch(e){
+      const cc=chatLoad(); cc.msgs.pop(); chatSave(cc);   // saco tu mensaje para que puedas reintentar
+      let why='No pude conectarme con Claude 😢 Revisá tu conexión y probá de nuevo.';
+      if(e.code==='nokey' || e.status===401) why='La clave de API no funciona (¿está bien copiada?). Podés cambiarla en ⚙️ Ajustes.';
+      else if(e.status===429) why='Estoy recibiendo muchos mensajes seguidos 😅 Esperá un ratito y reintentá.';
+      else if(e.status===400 && /credit|billing/i.test(e.message)) why='Tu cuenta de API no tiene saldo: cargá créditos en console.anthropic.com.';
+      b.t.innerHTML='<span class="byta-err">'+why+'</span><div class="byta-note">Tu mensaje: «'+esc(text.trim().slice(0,120))+'» (volvé a enviarlo)</div>';
+      setChatMood('sad',b); setTimeout(()=>{ if(chatActive) bytaMood(null); },2500);
+    }
+    chatBusy=false;
+  }
+  bytaLove.menu=renderMenu; bytaLove.topics=()=>renderTopics(); bytaLove.aiBox=aiSetupBox;
+
+  /* ---- mover el panel arrastrándolo de la barra de arriba (doble click: vuelve a su lugar automático) ---- */
+  const phead=panel.querySelector('.byta-panel-head');
+  phead.title='Arrastrá para mover el panel · doble click para acomodarlo solo';
+  phead.addEventListener('pointerdown', e=>{
+    if(e.target.closest('button,select,input,a,textarea')) return;
+    const r=panel.getBoundingClientRect(), d={dx:e.clientX-r.left, dy:e.clientY-r.top};
+    phead.setPointerCapture(e.pointerId); phead.classList.add('grabbing'); e.preventDefault();
+    const mv=ev=>{ const w=panel.offsetWidth, h=panel.offsetHeight;
+      const x=Math.max(6,Math.min(ev.clientX-d.dx, window.innerWidth-w-6)), y=Math.max(6,Math.min(ev.clientY-d.dy, window.innerHeight-Math.min(h,80)-6));
+      panel.style.left=x+'px'; panel.style.top=y+'px'; panelManual={x,y}; };
+    const up=()=>{ try{ phead.releasePointerCapture(e.pointerId); }catch(_){} phead.classList.remove('grabbing');
+      phead.removeEventListener('pointermove',mv); phead.removeEventListener('pointerup',up); phead.removeEventListener('pointercancel',up);
+      if(panelManual) LS.set('ab_byta_panel_xy',panelManual); };
+    phead.addEventListener('pointermove',mv); phead.addEventListener('pointerup',up); phead.addEventListener('pointercancel',up);
+  });
+  phead.addEventListener('dblclick', e=>{ if(e.target.closest('button,select,input')) return; panelManual=null; LS.set('ab_byta_panel_xy',null); placePanel(); });
 
   /* saludo según la hora, una vez por sesión, un ratito después de entrar */
   setTimeout(()=>{
