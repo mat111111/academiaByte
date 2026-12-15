@@ -25924,7 +25924,8 @@ function bytaVoices(){
   if(!window.speechSynthesis) return [];
   return speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang)).map(v=>({v, s:bytaVoiceScore(v)})).sort((a,b)=>b.s-a.s).map(x=>x.v);
 }
-function bytaVoice(){ const c=bytaCfg(), vs=bytaVoices(); return (c.voiceName && vs.find(v=>v.name===c.voiceName)) || vs[0] || null; }
+function bytaAllVoices(){ if(!window.speechSynthesis) return []; try{ return speechSynthesis.getVoices()||[]; }catch(e){ return []; } }
+function bytaVoice(){ const c=bytaCfg(), vs=bytaVoices(); return (c.voiceName && bytaAllVoices().find(v=>v.name===c.voiceName)) || vs[0] || null; }
 // lo que se lee: sin HTML, sin emojis y sin código (el código queda en pantalla)
 function bytaSpeechText(t){
   return String(t)
@@ -27524,25 +27525,42 @@ function mountByta(){
     const bar=el('div','byta-qbar'); const bk=el('button','btn btn-ghost btn-sm','← Ajustes'); bk.onclick=()=>{ bytaStopTalking(); renderSettings(); }; bar.appendChild(bk);
     bar.appendChild(el('b','byta-chat-t','Elegí mi voz 🎙️')); body.appendChild(bar);
     if(!window.speechSynthesis){ body.appendChild(el('div','byta-feedback callout warn','<div>Este navegador no puede hablar 😢 Probá con Chrome, Edge o Safari.</div>')); placePanel(); return; }
-    const vs=bytaVoices();
-    if(!vs.length){
-      body.appendChild(el('div','byta-note','Cargando las voces de tu dispositivo…'));
-      speechSynthesis.onvoiceschanged=()=>{ speechSynthesis.onvoiceschanged=null; if(panel.style.display!=='none') renderVoices(); };
-      setTimeout(()=>{ if(!bytaVoices().length && body.querySelector('.byta-note')) body.innerHTML+='<div class="byta-feedback callout warn"><div>No encontré voces en español en este dispositivo. Mirá los consejos de abajo para instalar una.</div></div>'+VOICE_TIPS; placePanel(); },2500);
-      placePanel(); return;
+    // algunas compus (Windows con Chrome, por ejemplo) entregan la lista de voces tarde:
+    // la pido varias veces durante unos segundos antes de decir que no hay
+    let all=bytaAllVoices();
+    if(!all.length && !renderVoices._waited){
+      body.appendChild(el('div','byta-note','Buscando las voces de tu dispositivo… 🔎'));
+      placePanel();
+      let tries=0; const iv=setInterval(()=>{ tries++; if(bytaAllVoices().length || tries>16){ clearInterval(iv); renderVoices._waited=true; if(panel.style.display!=='none') renderVoices(); renderVoices._waited=false; } },250);
+      try{ speechSynthesis.onvoiceschanged=()=>{}; }catch(e){}
+      return;
     }
+    const es=bytaVoices(), others=all.filter(v=>!/^es/i.test(v.lang)).sort((a,b)=>(BYTA_VOICE_GOOD.test(b.name)-BYTA_VOICE_GOOD.test(a.name)));
+    body.appendChild(el('div','byta-note',`Tu navegador me muestra <b>${all.length}</b> voces, <b>${es.length}</b> en español.`));
+    if(!all.length){
+      body.appendChild(el('div','byta-feedback callout warn','<div><b>Acá no me dejan usar ninguna voz 😢</b> Pasa en algunas apps y navegadores (por ejemplo, la app de escritorio de Claude). Probá abrir Academia Byte en <b>Microsoft Edge</b> o <b>Chrome</b>: tu página de GitHub Pages o esta misma desde claude.ai en el navegador.</div>'));
+      body.appendChild(el('div','p2-legend',VOICE_TIPS)); placePanel(); return;
+    }
+    if(!es.length) body.appendChild(el('div','byta-feedback callout warn','<div>No tenés voces en <b>español</b> instaladas: te muestro las que hay (van a hablar con acento). Abajo te explico cómo agregar una en español en Windows 💕</div>'));
+    const vs= es.length? es : others;
     const c=bytaCfg(); let sel=(bytaVoice()||vs[0]).name; let pitch=c.pitch!=null?c.pitch:1.2, rate=c.rate!=null?c.rate:0.98; let si=0;
     body.appendChild(el('div','byta-leadin','Estas son las voces en español de tu dispositivo, de la más natural a la más básica. Tocá ▶ para escucharme y quedate con la que te guste 💕'));
     const list=el('div','byta-voices'); body.appendChild(list);
     const sample=()=>VOICE_SAMPLES[(si++)%VOICE_SAMPLES.length](esc(bytaName()));
-    vs.slice(0,14).forEach(v=>{
+    const addVoice=(v,list)=>{
       const good=BYTA_VOICE_GOOD.test(v.name), r=el('label','byta-voice'+(v.name===sel?' on':''));
       r.innerHTML=`<input type="radio" name="bytav" ${v.name===sel?'checked':''}><span class="vn"><b>${esc(v.name)}</b><small>${esc(v.lang)}${good?' · <i>natural</i>':''}${v.localService===false?' · necesita internet':''}</small></span>`;
       const play=el('button','btn btn-ghost btn-sm','▶'); play.title='Escuchar'; play.setAttribute('aria-label','Escuchar '+v.name);
       play.onclick=e=>{ e.preventDefault(); bytaSpeak(sample(),{force:true, voice:v, pitch, rate}); };
       r.querySelector('input').onchange=()=>{ sel=v.name; list.querySelectorAll('.byta-voice').forEach(x=>x.classList.remove('on')); r.classList.add('on'); bytaSpeak(sample(),{force:true, voice:v, pitch, rate}); };
       r.appendChild(play); list.appendChild(r);
-    });
+    };
+    vs.forEach(v=>addVoice(v,list));
+    if(es.length && others.length){
+      const more=el('button','btn btn-ghost btn-sm',`Ver también voces en otros idiomas (${others.length})`);
+      more.onclick=()=>{ more.remove(); list.appendChild(el('div','byta-note','Otros idiomas (leen el español con acento):')); others.forEach(v=>addVoice(v,list)); placePanel(); };
+      body.appendChild(more);
+    }
     // tono y velocidad: más agudo y un poquito más lento suena más tierno
     const sl=(label,min,max,step,val,fn)=>{ const w=el('div','byta-row'); w.appendChild(el('div','byta-row-l','<b>'+label+'</b>')); const i=el('input','byta-range'); i.type='range'; i.min=min; i.max=max; i.step=step; i.value=val; i.oninput=()=>fn(+i.value); i.onchange=()=>{ const v=vs.find(x=>x.name===sel); bytaSpeak(sample(),{force:true, voice:v, pitch, rate}); }; w.appendChild(i); return w; };
     body.appendChild(sl('Tono (más tierno →)',0.8,1.6,0.05,pitch,v=>pitch=v));
@@ -27554,7 +27572,7 @@ function mountByta(){
     body.appendChild(el('details','p2-legend','<summary>¿Suena robótica? Cómo conseguir voces más lindas</summary>'+VOICE_TIPS));
     placePanel();
   }
-  const VOICE_TIPS='<ul><li><b>Microsoft Edge</b> trae las voces más naturales y gratis: buscá <b>Elena (Argentina)</b> o <b>Dalia (México)</b> "Online (Natural)".</li><li><b>Mac</b>: Ajustes del Sistema → Accesibilidad → Contenido leído → Voz del sistema → Administrar voces… → Español: descargá <b>Paulina</b> o <b>Mónica</b> (Mejorada o Premium). Después recargá la página.</li><li><b>iPhone</b>: Ajustes → Accesibilidad → Contenido leído → Voces → Español: descargá una "Mejorada".</li><li><b>Chrome</b>: "Google español de Estados Unidos" suena bastante bien (necesita internet).</li><li><b>Android</b>: Ajustes → Accesibilidad → Texto a voz → Motor de Google → Instalar datos de voz → Español.</li></ul>';
+  const VOICE_TIPS='<ul><li><b>Windows</b>: Configuración → Hora e idioma → Voz → <b>Agregar voces</b> → elegí <b>Español (México)</b> o <b>Español (España)</b>. Cuando termine, cerrá y volvé a abrir el navegador.</li><li><b>Microsoft Edge</b> trae las voces más naturales y gratis: buscá <b>Elena (Argentina)</b> o <b>Dalia (México)</b> "Online (Natural)".</li><li><b>Mac</b>: Ajustes del Sistema → Accesibilidad → Contenido leído → Voz del sistema → Administrar voces… → Español: descargá <b>Paulina</b> o <b>Mónica</b> (Mejorada o Premium). Después recargá la página.</li><li><b>iPhone</b>: Ajustes → Accesibilidad → Contenido leído → Voces → Español: descargá una "Mejorada".</li><li><b>Chrome</b>: "Google español de Estados Unidos" suena bastante bien (necesita internet).</li><li><b>Android</b>: Ajustes → Accesibilidad → Texto a voz → Motor de Google → Instalar datos de voz → Español.</li></ul>';
 
   /* ================= panel: vistas extra (resumen, ajustes, ayuda) ================= */
   const body=panel.querySelector('#bytaBody');
