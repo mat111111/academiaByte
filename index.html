@@ -1,5 +1,47 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Academia Byte</title>
+<meta name="description" content="Aprendé a programar en español con lecciones, ejercicios que se corrigen solos, juegos y Byta, tu tutora.">
+<meta name="theme-color" content="#0e1020">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Academia Byte">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Academia Byte">
+<meta property="og:title" content="Academia Byte · Aprendé a programar">
+<meta property="og:description" content="Aprendé a programar en español con lecciones, ejercicios que se corrigen solos, juegos y Byta, tu tutora.">
+<meta property="og:image" content="icons/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+/* idioma de la página (lectores de pantalla, traductor y la voz de Byta).
+   Se pone desde acá porque la primera línea del archivo es el "esqueleto"
+   que claude.ai reconoce al publicarlo como artifact, y conviene no tocarlo. */
+document.documentElement.lang='es';
+</script>
+<!-- pantalla de carga: se ve apenas llega el HTML, mientras el navegador
+     procesa los ~3 MB de lecciones; el motor la saca cuando terminó de armar la app -->
+<div id="abBoot" role="status" aria-label="Cargando Academia Byte">
+  <style>
+  #abBoot{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#0e1020;color:#eef1fb;
+    font:600 15px/1.4 system-ui,-apple-system,sans-serif;transition:opacity .35s ease}
+  #abBoot.off{opacity:0;pointer-events:none}
+  #abBoot .bx{display:flex;flex-direction:column;align-items:center;gap:14px}
+  #abBoot .logo{font-size:26px;letter-spacing:.5px}#abBoot .logo b{color:#f6c445}
+  #abBoot .dots{display:flex;gap:7px}
+  #abBoot .dots i{width:9px;height:9px;border-radius:50%;background:#ff5c8a;animation:abBoot 1s ease-in-out infinite}
+  #abBoot .dots i:nth-child(2){animation-delay:.15s;background:#f6c445}#abBoot .dots i:nth-child(3){animation-delay:.3s;background:#7c5cff}
+  @keyframes abBoot{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(-7px);opacity:1}}
+  #abBoot small{color:#8c93b8;font-weight:500}
+  @media (prefers-reduced-motion:reduce){#abBoot .dots i{animation:none}}
+  </style>
+  <div class="bx"><div class="logo"><b>Academia</b> Byte</div><div class="dots"><i></i><i></i><i></i></div><small>Preparando tus lecciones…</small></div>
+</div>
+<script>
+// por si algo fallara al cargar, que la pantalla de carga no quede tapando todo
+setTimeout(function(){ var b=document.getElementById('abBoot'); if(b){ b.classList.add('off'); setTimeout(function(){ b.remove(); },400); } }, 12000);
+</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -803,6 +845,8 @@ body.fx-stars .topbar .wrap::after{content:"✦ ✧ ⋆ ✶ ✧";position:absolu
 .byta-stat span{font-size:.68rem;color:var(--fg-soft)}
 .byta-fab.calm .byta-bust,.byta-fab.calm .byta-wiggle{animation:none!important}
 .byta-fab.quiet{opacity:.4;filter:saturate(.5);cursor:default}
+.backup-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.backup-note{margin-top:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 
 .fpomo{position:fixed;z-index:151;width:270px;min-width:230px;max-width:min(94vw,420px);min-height:210px;max-height:88vh;
   background:var(--surface);border:1px solid var(--border2);border-radius:var(--r-lg);box-shadow:0 22px 60px -18px rgba(0,0,0,.6);
@@ -24350,6 +24394,43 @@ function lessonStats(m,l){ let solved=0,ok=0,fail=0,tried=0; l.tasks.forEach((_,
   const att=ok+fail; return {solved,total:l.tasks.length,ok,fail,tried,acc:att?ok/att:null,done:l.tasks.length?solved/l.tasks.length:0}; }
 function masteryLevel(st){ if(!st.tried&&!st.solved) return 0; const acc=st.acc==null?1:st.acc; const sc=0.5*st.done+0.5*acc; return sc<0.35?1:sc<0.6?2:sc<0.85?3:4; }
 const MASTERY=[['Sin empezar','var(--surface2)'],['Flojo','color-mix(in srgb,var(--bad) 72%,var(--surface))'],['En camino','color-mix(in srgb,var(--coin) 72%,var(--surface))'],['Bien','color-mix(in srgb,var(--ok) 45%,var(--surface))'],['Dominado','color-mix(in srgb,var(--ok) 88%,var(--surface))']];
+/* ---- copia de seguridad del progreso ----
+   Todo el progreso vive en este navegador (localStorage). Exportar baja un
+   .json con todas las claves de la app (c8_… y ab_…); importar lo vuelve a
+   escribir y recarga. Sirve para cambiar de compu o no perder nada si se
+   borran los datos del navegador. */
+const BACKUP_PREFIX=/^(c8_|ab_)/;
+function backupExport(){
+  const data={};
+  for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(BACKUP_PREFIX.test(k)) data[k]=localStorage.getItem(k); }
+  const blob=new Blob([JSON.stringify({app:'academia-byte',v:1,date:new Date().toISOString(),data},null,1)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='academia-byte-progreso-'+bytaDay()+'.json'; document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1000);
+  toast('Copia descargada 💾');
+}
+function backupCard(){
+  const c=el('div','heat'); c.innerHTML='<h3>💾 Copia de seguridad</h3><p class="sim-note">Tu progreso se guarda en este navegador. Bajá una copia para pasarlo a otra compu o por si se borran los datos.</p>';
+  const row=el('div','backup-row');
+  const ex=el('button','btn btn-primary btn-sm','Descargar copia'); ex.onclick=backupExport;
+  const file=el('input'); file.type='file'; file.accept='.json,application/json'; file.style.display='none';
+  const im=el('button','btn btn-ghost btn-sm','Restaurar desde archivo'); im.onclick=()=>file.click();
+  const note=el('div','sim-note backup-note');
+  file.onchange=async()=>{
+    const f=file.files[0]; if(!f) return;
+    let obj=null; try{ obj=JSON.parse(await f.text()); }catch(e){}
+    if(!obj || obj.app!=='academia-byte' || !obj.data){ note.innerHTML='⚠️ Ese archivo no es una copia de Academia Byte.'; file.value=''; return; }
+    const n=Object.keys(obj.data).filter(k=>BACKUP_PREFIX.test(k)).length;
+    note.innerHTML=`Copia del <b>${esc(new Date(obj.date).toLocaleDateString('es-AR'))}</b> (${n} datos). Esto <b>reemplaza</b> tu progreso actual. `;
+    const ok=el('button','btn btn-primary btn-sm','Sí, restaurar'); const no=el('button','btn btn-ghost btn-sm','Cancelar');
+    ok.onclick=()=>{ Object.keys(obj.data).forEach(k=>{ if(BACKUP_PREFIX.test(k)) localStorage.setItem(k, obj.data[k]); }); note.textContent='¡Listo! Recargando…'; setTimeout(()=>location.reload(),600); };
+    no.onclick=()=>{ note.textContent=''; file.value=''; };
+    note.appendChild(ok); note.appendChild(no);
+  };
+  row.appendChild(ex); row.appendChild(im); row.appendChild(file);
+  c.appendChild(row); c.appendChild(note);
+  return c;
+}
 function renderProgress(main){
   main=main||$('#main'); main.innerHTML=''; main.appendChild(topbar('Mi progreso','estudio'));
   const v=el('section','view'); v.style.setProperty('--c','var(--estudio)'); const w=el('div','wrap');
@@ -24372,6 +24453,7 @@ function renderProgress(main){
       c.innerHTML=`<div><span class="pill" style="background:color-mix(in srgb,var(--${m.color}) 20%,var(--surface2));color:var(--${m.color})">${esc(m.short||m.name)}</span></div><b>${esc(l.title)}</b><div class="sim-note" style="margin:0">Precisión ${Math.round(st.acc*100)}% · ${st.fail} error(es) · ${st.solved}/${st.total} resueltos</div>`;
       const b=el('button','btn btn-primary btn-sm','Repasar →'); b.onclick=()=>go('lesson',{mod:m.id,lesson:l.id}); c.appendChild(b); g.appendChild(c); }); wk.appendChild(g); }
   w.appendChild(wk);
+  w.appendChild(backupCard());
   if(ex.length){ const eh=el('div','heat'); eh.innerHTML='<h3>Historial de simulacros</h3>'+`<div class="sim-scroll"><table class="sim-tbl" style="margin:0"><tr><th>Fecha</th><th>Materia</th><th>Correctas</th><th>Nota</th></tr>${ex.slice().reverse().map(e=>{ const m=MODS.find(x=>x.id===e.mod); return `<tr><td>${new Date(e.date).toLocaleDateString('es-AR')}</td><td>${esc(m?m.name:e.mod)}</td><td>${e.ok}/${e.n}</td><td class="${e.nota>=6?'v':'f'}"><b>${e.nota}</b></td></tr>`; }).join('')}</table></div>`; w.appendChild(eh); }
   v.appendChild(w); main.appendChild(v);
 }
@@ -25470,7 +25552,9 @@ const BYTA_SAY={
   bday:['¡¡Feliz cumple{,n}!! 🎂🎉 Te deseo un año lleno de código que compile a la primera 💖'],
   xmas:['¡Feliz Navidad{,n}! 🎄💕 Gracias por aprender conmigo.'],
   nye:['¡Último día del año{,n}! 🎆 Gracias por todo lo que aprendimos juntos 💖'],
-  newyear:['¡Feliz año nuevo{,n}! 🎆💕 Este año vamos por más.']
+  newyear:['¡Feliz año nuevo{,n}! 🎆💕 Este año vamos por más.'],
+  install:['¿Me instalás como app{,n}? 💕 Así me abrís con un toque y funciono aunque no tengas internet. Tocame acá.'],
+  installed:['¡Ya estoy instalada{,n}! 🥰 Ahora me encontrás entre tus apps.']
 };
 function bytaLine(kind, vars={}){
   const arr=BYTA_SAY[kind]||[''], n=bytaName();
@@ -26022,6 +26106,11 @@ function mountByta(){
       shop.appendChild(note);
     };
     paintShop();
+    if(window.__abCanInstall && window.__abCanInstall()){
+      const ib=el('button','btn btn-primary btn-sm','Instalar Academia Byte como app 📲');
+      ib.onclick=()=>{ window.__abInstall(); };
+      body.appendChild(row('App', ib, 'Abrila con un toque y usala sin internet'));
+    }
     body.appendChild(el('div','byta-note','Atajo: tecla <b>B</b> para abrirme o cerrarme · <b>Esc</b> para cerrar.'));
     body.appendChild(backBtn());
     placePanel();
@@ -26175,6 +26264,33 @@ function mountByta(){
   }, 40000);
 }
 mountByta();
+
+/* ---- pantalla de carga: la app ya está armada ---- */
+(function(){ const b=document.getElementById('abBoot'); if(b){ b.classList.add('off'); setTimeout(()=>b.remove(),400); } })();
+
+/* ---- app instalable y sin internet (PWA) ----
+   Solo en el sitio publicado (Render, GitHub Pages, localhost), no dentro de
+   claude.ai, donde el archivo sw.js no existe. */
+if('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !/claude/.test(location.hostname)){
+  window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
+}
+// el navegador avisa cuando se puede instalar; guardamos el aviso para usarlo
+// cuando la persona quiera (botón en ajustes de Byta) y Byta lo ofrece una vez
+let abInstallEvt=null;
+window.addEventListener('beforeinstallprompt', e=>{
+  e.preventDefault(); abInstallEvt=e;
+  if(!LS.get('ab_install_offered',false) && bytaLove){
+    setTimeout(()=>{
+      if(!abInstallEvt) return;
+      LS.set('ab_install_offered',true);
+      bytaLove.say(bytaLine('install'), 9000, {kind:'auto', onClick:abInstall});
+    }, 45000);
+  }
+});
+window.addEventListener('appinstalled', ()=>{ abInstallEvt=null; if(bytaLove) bytaLove.celebrate(bytaLine('installed'), false); });
+function abInstall(){ if(!abInstallEvt) return false; abInstallEvt.prompt(); abInstallEvt.userChoice.finally(()=>{ abInstallEvt=null; }); return true; }
+window.__abCanInstall=()=>!!abInstallEvt;
+window.__abInstall=abInstall;
 })();
 </script>
 
