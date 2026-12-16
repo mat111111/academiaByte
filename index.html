@@ -20,6 +20,15 @@ textarea.ts-edit:focus{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--prog2)
 .byta-voice.own{border-color:color-mix(in srgb,#ff86a8 45%,var(--border))}
 .tp-tag{font-style:normal;font-size:.66rem;font-weight:800;border:1px solid var(--border2);border-radius:6px;padding:0 5px;margin-left:4px;color:var(--muted)}
 .byta-voice .byta-own{color:#3a0716}
+.byta-own.real{background:#7fd6ff;color:#06263a}
+.byta-real-box{border:1px dashed var(--border2);border-radius:var(--r-sm);padding:8px 10px;display:grid;gap:6px}
+.byta-real-box.pulse{animation:bytaPulse .9s ease 2}
+@keyframes bytaPulse{50%{border-color:var(--prog2);box-shadow:0 0 0 3px color-mix(in srgb,var(--prog2) 25%,transparent)}}
+.byta-real-box .ok{color:var(--ok)} .byta-real-box .bad{color:var(--bad)}
+.byta-real-bar{height:8px;border-radius:999px;background:var(--surface2);overflow:hidden}
+.byta-real-bar i{display:block;height:100%;background:linear-gradient(90deg,#7fd6ff,#ff86a8);transition:width .3s}
+.byta-credit{font-size:.7rem;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.byta-real-box.pulse{animation:none}}
 .byta-own{font-style:normal;font-size:.66rem;font-weight:800;background:#ff86a8;color:#3a0716;border-radius:999px;padding:1px 7px;margin-left:4px;vertical-align:1px}
 .code .run-row .btn-ghost{color:#c7cde8;border:1px solid rgba(255,255,255,.18);background:transparent}
 .code .run-row .btn-ghost:hover{background:rgba(255,255,255,.08);color:#fff}
@@ -26124,9 +26133,9 @@ function bytaSpeechText(t){
     .replace(/[\p{Extended_Pictographic}️‍]/gu,'').replace(/\s+/g,' ').trim();
 }
 function bytaTalking(on){ const f=document.getElementById('bytaFab'); if(f) f.classList.toggle('talking',!!on); }
-function bytaStopTalking(){ try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} bytaBabbleStop(); bytaTalking(false); }
-function bytaIsOwnVoice(n){ return typeof n==='string' && n.startsWith('__byta'); }
-function bytaVoiceLabel(){ const c=bytaCfg(); if(bytaIsOwnVoice(c.voiceName)){ const p=BYTA_BABBLE[c.voiceName.split(':')[1]]||BYTA_BABBLE.dulce; return p.name+' (voz propia)'; } const v=bytaVoice(); return v? v.name : ''; }
+function bytaStopTalking(){ try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} bytaBabbleStop(); try{ bytaReal.stop(); }catch(e){} bytaTalking(false); }
+function bytaIsOwnVoice(n){ return typeof n==='string' && (n.startsWith('__byta') || n.startsWith('__real')); }
+function bytaVoiceLabel(){ const c=bytaCfg(); if(bytaIsRealVoice(c.voiceName)){ const p=BYTA_REAL[c.voiceName.split(':')[1]]||BYTA_REAL.natural; return p.name; } if(bytaIsOwnVoice(c.voiceName)){ const p=BYTA_BABBLE[c.voiceName.split(':')[1]]||BYTA_BABBLE.dulce; return p.name+' (voz propia)'; } const v=bytaVoice(); return v? v.name : ''; }
 
 /* ---- la voz PROPIA de Byta ("Bytañol") ----
    No usa ninguna voz del sistema: la fabrico con la Web Audio API, como las
@@ -26276,6 +26285,67 @@ function bytaSfx(kind){
   }catch(e){}
 }
 window.__bytaSound={ schedule:bytaBabbleSchedule, sfx:bytaSfxPlay, presets:BYTA_BABBLE, syllables:bytaSyllables };
+
+/* ---- la voz REAL de Byta: Daniela (Piper), habla con palabras ----
+   Una red neuronal de voz que corre en tu navegador, en un hilo aparte
+   (voz/byta-voz-worker.js). La primera vez baja el modelo (114 MB) de
+   Hugging Face, comprueba su huella SHA-256 y lo guarda; después anda
+   sin internet. Voz "Daniela" (CC BY-SA 4.0, OpenSLR 61, entrenada por
+   larcanio) con Piper (MIT). Dentro de claude.ai no se puede: Claude
+   bloquea esa descarga, así que ahí ofrezco las otras voces. */
+const BYTA_REAL={
+  natural:{name:'Byta (voz real)',        desc:'Voz argentina con palabras de verdad', rate:1},
+  tierna: {name:'Byta tierna (voz real)', desc:'La misma voz, un poquito más aguda',   rate:1.12}
+};
+const BYTA_REAL_MB=114;
+const bytaReal={ state:'idle', w:null, err:'', listeners:new Set(), pct:0, phase:'', reqId:0, cb:{}, gen:0, sources:[], nextT:0, playing:0,
+  supported(){ return typeof Worker!=='undefined' && /^https?:$/.test(location.protocol) && !/claude|anthropic/i.test(location.hostname) && !!(window.crypto&&crypto.subtle); },
+  emit(){ this.listeners.forEach(f=>{ try{ f(this); }catch(e){} }); },
+  init(){
+    if(this.state==='ready'||this.state==='loading') return;
+    if(!this.supported()){ this.state='error'; this.err='Acá no puedo bajar la voz real. Abrí Academia Byte desde tu página de GitHub Pages.'; this.emit(); return; }
+    try{ this.w=new Worker(new URL('voz/byta-voz-worker.js', location.href).href); }catch(e){ this.state='error'; this.err='Este navegador no me deja cargar la voz real.'; this.emit(); return; }
+    this.state='loading'; this.pct=0; this.phase='download'; this.emit();
+    this.w.onmessage=e=>{ const m=e.data||{};
+      if(m.type==='progress'){ this.phase=m.phase; this.pct=m.total? Math.round(100*m.loaded/m.total) : 0; if(m.phase==='cache') LS.set('ab_byta_real_ok',1); this.emit(); }
+      else if(m.type==='ready'){ this.state='ready'; LS.set('ab_byta_real_ok',1); this.emit(); }
+      else if(m.type==='audio'){ const f=this.cb[m.id]; delete this.cb[m.id]; if(f) f(null,m); }
+      else if(m.type==='error'){ if(m.id!=null && this.cb[m.id]){ const f=this.cb[m.id]; delete this.cb[m.id]; f(m.message); } else { this.state='error'; this.err=m.message; try{ this.w.terminate(); }catch(_){} this.w=null; this.emit(); } }
+    };
+    this.w.onerror=e=>{ try{ e.preventDefault(); }catch(_){} this.state='error'; this.err='No pude cargar el motor de la voz.'; this.w=null; this.emit(); };
+    this.w.postMessage({type:'init'});
+  },
+  synth(text, lengthScale){ return new Promise((res,rej)=>{ const id=++this.reqId; this.cb[id]=(err,m)=> err? rej(new Error(err)) : res(m); this.w.postMessage({type:'speak', id, text, lengthScale}); }); },
+  stop(){ this.gen++; this.sources.forEach(src=>{ try{ src.stop(); }catch(e){} }); this.sources=[]; this.playing=0; bytaTalking(false); },
+  // parte en oraciones y va armando la siguiente mientras suena la anterior
+  async say(text, o={}){
+    this.stop(); const gen=this.gen;
+    const ctx=bytaAudio(); if(!ctx) return false;
+    if(this.state!=='ready'){ this.init(); await new Promise(r=>{ const f=()=>{ if(this.state!=='loading'){ this.listeners.delete(f); r(); } }; this.listeners.add(f); f(); }); }
+    if(this.state!=='ready' || gen!==this.gen) return this.state==='ready';
+    const P=BYTA_REAL[o.preset]||BYTA_REAL.natural;
+    const pm=(o.pitch!=null?o.pitch:1.2)/1.2, sp=Math.max(.5,(o.rate!=null?o.rate:.98)/.98);
+    const play=P.rate*pm, ls=play/sp;                 // más agudo sin que hable más rápido
+    const parts=[]; let buf='';
+    String(text).split(/(?<=[.!?¿¡:;])\s+/).forEach(seg=>{ if((buf+' '+seg).length>220 && buf){ parts.push(buf); buf=seg; } else buf=buf? buf+' '+seg : seg; });
+    if(buf) parts.push(buf);
+    const out=ctx.createGain(); out.gain.value=2.2; const comp=ctx.createDynamicsCompressor(); comp.threshold.value=-12; comp.ratio.value=3; out.connect(comp); comp.connect(ctx.destination);
+    this.nextT=0; bytaTalking(true);
+    for(const t of parts.slice(0,12)){
+      let m; try{ m=await this.synth(t, ls); }catch(e){ break; }
+      if(gen!==this.gen) return true;
+      const ab=ctx.createBuffer(1, m.pcm.length, m.sampleRate); ab.getChannelData(0).set(m.pcm);
+      const src=ctx.createBufferSource(); src.buffer=ab; src.playbackRate.value=play; src.connect(out);
+      const at=Math.max(ctx.currentTime+.03, this.nextT); src.start(at); this.nextT=at+ab.duration/play+.12;
+      this.sources.push(src); this.playing++;
+      src.onended=()=>{ this.playing--; this.sources=this.sources.filter(x=>x!==src); if(this.playing<=0 && gen===this.gen) bytaTalking(false); };
+    }
+    return true;
+  }
+};
+function bytaIsRealVoice(n){ return typeof n==='string' && n.startsWith('__real'); }
+// si ya la elegiste y la bajaste antes, la dejo preparada al rato de abrir la página
+setTimeout(()=>{ try{ const c=bytaCfg(); if(c.voice && bytaIsRealVoice(c.voiceName) && LS.get('ab_byta_real_ok',0) && bytaReal.supported()) bytaReal.init(); }catch(e){} }, 4000);
 /* opts.force: habla aunque la voz esté apagada (para probar voces); opts.voice/pitch/rate: probar sin guardar.
    opts.voice puede ser una voz del sistema o el nombre de una voz propia ("__byta:dulce").
    Los textos largos se parten en oraciones: Chrome corta las frases muy largas a los ~15 segundos. */
@@ -26285,7 +26355,14 @@ function bytaSpeak(html, opts={}){
     if(!c.voice && !opts.force) return;
     const text=bytaSpeechText(html); if(!text) return;
     const own= opts.voice!==undefined ? (bytaIsOwnVoice(opts.voice)? opts.voice : null) : (bytaIsOwnVoice(c.voiceName)? c.voiceName : null);
-    if(own){ bytaBabbleSay(text, {preset:own.split(':')[1]||'dulce', pitch:opts.pitch!=null?opts.pitch:c.pitch, rate:opts.rate!=null?opts.rate:c.rate}); return; }
+    const po={pitch:opts.pitch!=null?opts.pitch:c.pitch, rate:opts.rate!=null?opts.rate:c.rate};
+    if(own && bytaIsRealVoice(own)){
+      try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} bytaBabbleStop();
+      // si la voz real no se puede usar (por ejemplo dentro de claude.ai), hablo con la voz propia dulce
+      bytaReal.say(text, Object.assign({preset:own.split(':')[1]||'natural'}, po)).then(ok=>{ if(!ok) bytaBabbleSay(text, Object.assign({preset:'dulce'}, po)); });
+      return;
+    }
+    if(own){ try{ bytaReal.stop(); }catch(e){} bytaBabbleSay(text, Object.assign({preset:own.split(':')[1]||'dulce'}, po)); return; }
     if(!window.speechSynthesis) return;
     bytaBabbleStop();
     const v=opts.voice || bytaVoice();
@@ -27873,17 +27950,38 @@ function mountByta(){
     let sel=c.voiceName || '__byta:dulce';
     const sample=()=>VOICE_SAMPLES[(si++)%VOICE_SAMPLES.length](esc(bytaName()));
     const voiceOf=name=> bytaIsOwnVoice(name)? name : bytaAllVoices().find(x=>x.name===name);
-    const playSel=()=>{ const v=voiceOf(sel); if(v) bytaSpeak(sample(),{force:true, voice:v, pitch, rate}); };
+    const realBlocked=name=> bytaIsRealVoice(name) && bytaReal.state!=='ready' && bytaReal.supported() && !LS.get('ab_byta_real_ok',0) && bytaReal.state!=='loading';
+    const nudge=()=>{ const bx=body.querySelector('.byta-real-box'); if(bx){ bx.classList.remove('pulse'); void bx.offsetWidth; bx.classList.add('pulse'); bx.scrollIntoView({block:'nearest'}); } };
+    const playSel=()=>{ if(realBlocked(sel)) return nudge(); const v=voiceOf(sel); if(v) bytaSpeak(sample(),{force:true, voice:v, pitch, rate}); };
     const mark=r=>{ body.querySelectorAll('.byta-voice').forEach(x=>x.classList.remove('on')); r.classList.add('on'); };
     const card=(name,title,sub,cls)=>{
       const r=el('label','byta-voice'+(name===sel?' on':'')+(cls?' '+cls:''));
       r.innerHTML=`<input type="radio" name="bytav" ${name===sel?'checked':''}><span class="vn"><b>${title}</b><small>${sub}</small></span>`;
       const play=el('button','btn btn-ghost btn-sm','▶'); play.title='Escuchar'; play.setAttribute('aria-label','Escuchar '+title.replace(/<[^>]+>/g,''));
-      play.onclick=e=>{ e.preventDefault(); const v=voiceOf(name); if(v) bytaSpeak(sample(),{force:true, voice:v, pitch, rate}); };
+      play.onclick=e=>{ e.preventDefault(); if(realBlocked(name)) return nudge(); const v=voiceOf(name); if(v) bytaSpeak(sample(),{force:true, voice:v, pitch, rate}); };
       r.querySelector('input').onchange=()=>{ sel=name; mark(r); playSel(); };
       r.appendChild(play); return r;
     };
     body.appendChild(el('div','byta-leadin','Elegí cómo querés que te hable 💕 Tocá ▶ para escucharme.'));
+    // 0) voz real (Piper): habla con palabras; se baja una vez
+    body.appendChild(el('div','byta-menu-sub','Mi voz real <span>habla con palabras; es una red neuronal que corre en tu compu (se baja una vez)</span>'));
+    const real=el('div','byta-voices'); body.appendChild(real);
+    Object.keys(BYTA_REAL).forEach(k=>{ const p=BYTA_REAL[k]; real.appendChild(card('__real:'+k, esc(p.name)+' <i class="byta-own real">nueva</i>', esc(p.desc), 'own')); });
+    const rbox=el('div','byta-real-box'); real.appendChild(rbox);
+    const paintReal=()=>{
+      if(!rbox.isConnected){ bytaReal.listeners.delete(paintReal); return; }
+      const st=bytaReal.state, had=LS.get('ab_byta_real_ok',0);
+      if(!bytaReal.supported()) rbox.innerHTML='<div class="byta-note">Dentro de claude.ai no puedo bajar la voz real (Claude bloquea la descarga). Abrí Academia Byte desde tu página de GitHub Pages y la vas a tener 💕 Mientras tanto, si la elegís hablo con mi voz propia.</div>';
+      else if(st==='ready') rbox.innerHTML='<div class="byta-note ok">✓ Voz real lista y guardada en este navegador.</div>';
+      else if(st==='loading'){ const ph={download:'Bajando la voz',verify:'Comprobando que sea la original (SHA-256)',start:'Preparando la voz',cache:'Cargando la voz guardada'}[bytaReal.phase]||'Cargando';
+        rbox.innerHTML=`<div class="byta-note">${ph}… ${bytaReal.phase==='download'?bytaReal.pct+'%':''}</div><div class="byta-real-bar"><i style="width:${bytaReal.phase==='download'?bytaReal.pct:100}%"></i></div>`; }
+      else if(st==='error') rbox.innerHTML='<div class="byta-note bad">'+esc(bytaReal.err)+'</div>';
+      else { rbox.innerHTML=`<div class="byta-note">${had?'Ya la bajaste antes: se carga en un momento.':'La primera vez tengo que bajarla: son <b>'+BYTA_REAL_MB+' MB</b> (mejor con wifi). Después queda guardada y anda sin internet.'}</div>`;
+        const go=el('button','btn btn-primary btn-sm', had?'Cargar voz real':'Bajar voz real ('+BYTA_REAL_MB+' MB)'); go.onclick=()=>bytaReal.init(); rbox.appendChild(go); }
+      rbox.insertAdjacentHTML('beforeend','<div class="byta-credit">Voz «Daniela» (CC BY-SA 4.0, dataset OpenSLR 61, entrenada por larcanio) · motor Piper (MIT)</div>');
+      placePanel();
+    };
+    bytaReal.listeners.add(paintReal); paintReal();
     // 1) voces propias: sonido sintetizado, andan en todos lados
     body.appendChild(el('div','byta-menu-sub','Mi voz propia <span>hecha con sonido sintetizado: no usa la voz del sistema y suena igual en cualquier compu</span>'));
     const own=el('div','byta-voices'); body.appendChild(own);
@@ -27923,7 +28021,7 @@ function mountByta(){
     body.appendChild(sl('Velocidad',0.75,1.2,0.05,rate,v=>rate=v));
     const acts=el('div','byta-actions');
     const save=el('button','btn btn-primary btn-sm','Usar esta voz 💕');
-    save.onclick=()=>{ bytaCfgSet({voiceName:sel, pitch, rate, voice:true}); bytaSpeak('¡Listo! Desde ahora te hablo con esta voz en cada respuesta.',{force:true}); hearts(5); setTimeout(()=>renderSettings(),400); };
+    save.onclick=()=>{ if(bytaIsRealVoice(sel) && bytaReal.state==='idle' && bytaReal.supported()) bytaReal.init(); bytaCfgSet({voiceName:sel, pitch, rate, voice:true}); bytaSpeak('¡Listo! Desde ahora te hablo con esta voz en cada respuesta.',{force:true}); hearts(5); setTimeout(()=>renderSettings(),400); };
     acts.appendChild(save); body.appendChild(acts);
     body.appendChild(el('details','p2-legend','<summary>¿Suena robótica una voz del dispositivo? Cómo conseguir voces más lindas</summary>'+VOICE_TIPS));
     placePanel();

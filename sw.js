@@ -5,15 +5,16 @@
      se sirve al toque desde la copia guardada y se actualiza en segundo plano
      ("stale-while-revalidate").
    - Nunca guarda las llamadas a Supabase (ranking): esas tienen que ser en vivo. */
-const CACHE = 'academia-byte-v1';
+const CACHE = 'academia-byte-v2';
 const PRECACHE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  // borra cachés de versiones viejas del service worker
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
+  // borra cachés de versiones viejas del service worker (solo las suyas: la voz de Byta
+  // se guarda aparte, en "byta-voz-…", y no hay que volver a bajarla)
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('academia-byte-') && k !== CACHE).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
