@@ -26294,8 +26294,8 @@ window.__bytaSound={ schedule:bytaBabbleSchedule, sfx:bytaSfxPlay, presets:BYTA_
    larcanio) con Piper (MIT). Dentro de claude.ai no se puede: Claude
    bloquea esa descarga, así que ahí ofrezco las otras voces. */
 const BYTA_REAL={
-  natural:{name:'Byta (voz real)',        desc:'Voz argentina con palabras de verdad', rate:1},
-  tierna: {name:'Byta tierna (voz real)', desc:'La misma voz, un poquito más aguda',   rate:1.12}
+  natural:{name:'Daniela · voz real',        desc:'Voz argentina que habla con palabras de verdad', rate:1},
+  tierna: {name:'Daniela tierna · voz real', desc:'La misma voz, un poquito más aguda',             rate:1.12}
 };
 const BYTA_REAL_MB=114;
 const bytaReal={ state:'idle', w:null, err:'', listeners:new Set(), pct:0, phase:'', reqId:0, cb:{}, gen:0, sources:[], nextT:0, playing:0,
@@ -27964,7 +27964,7 @@ function mountByta(){
     };
     body.appendChild(el('div','byta-leadin','Elegí cómo querés que te hable 💕 Tocá ▶ para escucharme.'));
     // 0) voz real (Piper): habla con palabras; se baja una vez
-    body.appendChild(el('div','byta-menu-sub','Mi voz real <span>habla con palabras; es una red neuronal que corre en tu compu (se baja una vez)</span>'));
+    body.appendChild(el('div','byta-menu-sub','Mi voz real: Daniela 🇦🇷 <span>habla con palabras; es una red neuronal que corre en tu compu (se baja una vez)</span>'));
     const real=el('div','byta-voices'); body.appendChild(real);
     Object.keys(BYTA_REAL).forEach(k=>{ const p=BYTA_REAL[k]; real.appendChild(card('__real:'+k, esc(p.name)+' <i class="byta-own real">nueva</i>', esc(p.desc), 'own')); });
     const rbox=el('div','byta-real-box'); real.appendChild(rbox);
