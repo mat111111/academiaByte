@@ -123,6 +123,92 @@ pre.cx-on:focus-visible{outline:2px solid #7fd6ff;outline-offset:-2px}
 .p2-an b{display:block;color:var(--fg);font-size:.86rem} .p2-an small{color:var(--muted);font-size:.74rem}
 @media (max-width:860px){.anim-code{max-height:170px;font-size:.74rem}}
 @media (prefers-reduced-motion:reduce){.ae,.anim-code .al,.anim-bar i{transition:none}.fx-shake,.fx-flash,.fx-pop,.ae-r.chg{animation:none}}
+
+/* ===== modo estudio guiado ===== */
+.ru-map{margin:0 0 20px;padding:18px;border-radius:18px;border:1px solid color-mix(in srgb,var(--prog2) 45%,var(--border));background:linear-gradient(135deg,color-mix(in srgb,var(--prog2) 16%,var(--surface)),color-mix(in srgb,#ff86a8 10%,var(--surface)))}
+.ru-map-h{display:flex;gap:16px;align-items:flex-start;justify-content:space-between}
+.ru-map-h h2{margin:2px 0 6px;font-size:1.3rem}
+.ru-map-h p{margin:0;color:var(--fg-soft);font-size:.9rem;max-width:60ch}
+.ru-kicker{font-size:.74rem;font-weight:800;color:var(--prog2);letter-spacing:.02em}
+.ru-prog{flex:none;width:74px;height:74px;border-radius:50%;display:grid;place-content:center;text-align:center;background:var(--surface);border:3px solid var(--prog2)}
+.ru-prog b{font-size:1.5rem;line-height:1;color:var(--fg)} .ru-prog span{font-size:.7rem;color:var(--muted)}
+.ru-cta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.ru-big{font-size:1rem;padding:10px 18px}
+.ru-big small{font-weight:500;opacity:.8;margin-left:6px;font-size:.78rem}
+.ru-path{list-style:none;margin:0;padding:6px 0 0;display:grid;grid-template-columns:repeat(5,1fr);gap:14px 8px;position:relative}
+.ru-node button{width:100%;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;cursor:pointer;color:var(--fg-soft);padding:4px;border-radius:12px}
+.ru-node button:hover{background:color-mix(in srgb,var(--surface) 60%,transparent)}
+.ru-node button:focus-visible{outline:2px solid var(--prog2)}
+.ru-node .dot{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:1rem;background:var(--surface);border:2.5px solid var(--border2);color:var(--muted);transition:transform .2s}
+.ru-node button:hover .dot{transform:scale(1.08)}
+.ru-node .nm{font-size:.72rem;text-align:center;line-height:1.25;color:var(--fg);min-height:2.5em}
+.ru-node .st{font-size:.68rem;color:var(--muted)}
+.ru-node.done .dot{background:color-mix(in srgb,var(--ok) 25%,var(--surface));border-color:var(--ok);color:var(--fg)}
+.ru-node.next .dot{border-color:var(--prog2);color:var(--fg);box-shadow:0 0 0 0 color-mix(in srgb,var(--prog2) 60%,transparent);animation:ruPulse 1.8s infinite}
+.ru-node.started .dot{border-color:var(--prog2);border-style:dashed;color:var(--fg)}
+.ru-node.due .dot{border-color:#ffb86b;background:color-mix(in srgb,#ffb86b 22%,var(--surface))}
+@keyframes ruPulse{70%{box-shadow:0 0 0 10px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.ru .ru-back{margin-bottom:10px}
+.ru-h1{margin:2px 0 12px;font-size:1.6rem}
+.ru-steps{list-style:none;display:flex;gap:6px;padding:0;margin:0 0 14px;overflow-x:auto}
+.ru-steps li button{display:flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;border:1.5px solid var(--border2);background:var(--surface);color:var(--fg-soft);cursor:pointer;white-space:nowrap;font-size:.82rem}
+.ru-steps li.done button{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--surface))}
+.ru-steps li.cur button{border-color:var(--prog2);background:color-mix(in srgb,var(--prog2) 22%,var(--surface));color:var(--fg);font-weight:700}
+.ru-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px}
+.ru-card.enter{animation:ruIn .35s ease}
+@keyframes ruIn{from{opacity:0;transform:translateY(8px)}}
+.ru-h2{margin:0 0 6px;font-size:1.25rem}
+.ru-lead{color:var(--fg-soft);margin:0 0 12px}
+.ru-foot{display:flex;justify-content:flex-end;gap:8px;margin:14px 0 30px}
+.ru-next.pulse{animation:ruPulse 1.6s 3}
+.ru-q{margin-bottom:8px}
+.ru-from{font-size:.72rem;color:var(--muted);margin-bottom:4px}
+.ru-qt{font-weight:600;color:var(--fg);margin-bottom:8px}
+.ru-count{font-size:.76rem;color:var(--muted);margin-bottom:6px}
+.ru-fb{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--surface2);color:var(--fg-soft);font-size:.9rem;line-height:1.5}
+.ru-fb.ok{background:color-mix(in srgb,var(--ok) 16%,var(--surface2))} .ru-fb.bad{background:color-mix(in srgb,var(--bad) 12%,var(--surface2))}
+.ru-nx{margin-top:10px}
+.ru-result{padding:12px;border-radius:10px;background:var(--surface2)}
+.ru-target{display:flex;gap:10px;align-items:flex-start;margin:0 0 8px;font-size:.8rem;color:var(--muted)}
+.ru-target pre,.ru-got pre{margin:0;padding:6px 10px;border-radius:8px;background:#0b0d1c;color:#9be38a;font-family:var(--f-mono);font-size:.78rem;white-space:pre-wrap}
+.ru-got{display:flex;gap:10px;align-items:flex-start;margin-bottom:6px;font-size:.8rem;color:var(--muted)}
+.ru-got pre{color:#ffb4b4}
+.ru-code{margin:0 0 10px}
+.ru-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.ru-fade{padding:12px 0;border-top:1px dashed var(--border2)}
+.ru-fade.locked{opacity:.4;pointer-events:none;filter:grayscale(.5)}
+.p2-gap.good{border-color:var(--ok);border-style:solid} .p2-gap.bad{border-color:var(--bad);border-style:solid;background:#4a1f2a}
+.ru-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ru-col{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:12px;background:var(--surface2)}
+.ru-col>b{font-size:.86rem;color:var(--fg)} .ru-col>small{font-size:.72rem;color:var(--muted);margin-top:-4px}
+.ru-pool{display:flex;flex-direction:column;gap:6px}
+.ru-sol{margin:0;padding-left:1.6em;display:flex;flex-direction:column;gap:6px;min-height:120px}
+.ru-sl{display:flex;gap:4px;align-items:center}
+.ru-line{flex:1;text-align:left;padding:6px 9px;border-radius:8px;border:1.5px solid var(--border2);background:#0b0d1c;color:#e6eafc;cursor:pointer;white-space:pre;overflow-x:auto;font-size:.8rem}
+.ru-line code{background:none;color:inherit;font-family:var(--f-mono);padding:0}
+.ru-line:hover{border-color:var(--prog2)}
+.ru-line.in{border-color:color-mix(in srgb,var(--prog2) 60%,transparent)}
+.ru-mv{flex:none;width:28px;height:28px;border-radius:7px;border:1px solid var(--border2);background:var(--surface);color:var(--fg);cursor:pointer}
+.ru-mv:disabled{opacity:.3;cursor:default}
+.ru-empty{font-size:.78rem;color:var(--muted);list-style:none;margin-left:-1.6em}
+.ru-pool .ru-empty{margin-left:0}
+.ru-ta{width:100%;box-sizing:border-box;font-family:var(--f-mono);font-size:.84rem;line-height:1.55;padding:12px;border-radius:10px;border:1.5px solid var(--border2);background:#0b0d1c;color:#e6eafc;resize:vertical;tab-size:2}
+.ru-ta.prose{font-family:inherit;background:var(--surface2);color:var(--fg)}
+.ru-ta:focus{outline:2px solid var(--prog2)}
+.ru-test{font-size:.8rem;margin-top:4px} .ru-test.ok{color:var(--ok)} .ru-test.bad{color:var(--bad)}
+.ru-small{font-size:.84rem;color:var(--muted);margin:4px 0 8px}
+.ru-ideas{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.ru-idea{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border-radius:8px;background:var(--surface);font-size:.86rem}
+.ru-idea.ok{background:color-mix(in srgb,var(--ok) 16%,var(--surface))}
+.ru-byta{padding:10px 12px;border-radius:12px;background:color-mix(in srgb,#ff86a8 14%,var(--surface));margin-bottom:8px}
+.ru-ideas-card{margin:12px 0;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,#ffd166 12%,var(--surface2))}
+.ru-ideas-card ul{margin:6px 0 0;padding-left:1.2em} .ru-ideas-card li{margin:4px 0}
+.ru-end{text-align:center} .ru-end .ru-ideas-card{text-align:left} .ru-end .ru-row{justify-content:center}
+.ru-stars{font-size:2.2rem;letter-spacing:4px;animation:ruIn .5s ease}
+.ru-ahora{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:-6px 0 18px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--prog2) 12%,var(--surface));border:1px dashed color-mix(in srgb,var(--prog2) 50%,transparent);font-size:.88rem;color:var(--fg-soft)}
+.ru-ahora.pulse{animation:ruPulse 1.6s 3}
+@media (max-width:720px){.ru-path{grid-template-columns:repeat(5,minmax(56px,1fr));overflow-x:auto}.ru-node .nm{display:none}.ru-cols{grid-template-columns:1fr}.ru-map-h p{font-size:.84rem}.ru-prog{width:58px;height:58px}}
+@media (prefers-reduced-motion:reduce){.ru-node.next .dot,.ru-next.pulse,.ru-ahora.pulse,.ru-card.enter,.ru-stars{animation:none}}
 </style></head><body>
 <title>Academia Byte</title>
 <meta name="claude:search" content="Plataforma para aprender a programar en español: cursos con lecciones, ejercicios que se corrigen solos, juegos, XP y ranking. Incluye a Byta, una tutora animada que hace preguntas, repasa lo que fallaste y enseña con IA, y un entrenador de Programación II en TypeScript con simulacros. Parecida a una academia online o a Duolingo para programación.">
@@ -22217,6 +22303,8 @@ window.C8.P2TS={lessons:[{"id":"ts1","ts":true,"title":"De C# a TypeScript: tipo
   m.name='Programación II';
   m.tagline='Tu cursada en TypeScript (clases, herencia, interfaces, enums, genéricos, excepciones, ABMC y servicios web) y las lecciones originales en C#: siempre con las trampas de las autoevaluaciones.';
   m.glossaryTs=window.C8.P2TS.glossary;
+  // modo estudio guiado: huecos, líneas para ordenar e ideas clave de cada tema (verificados con tsc)
+  window.C8.P2RUTA={"ts1":{"ideas":["Los tipos se escriben después de dos puntos (edad: number). Solo los revisa el compilador: al ejecutar se borran.","Hay un solo tipo de número: 7 / 2 da 3.5. Para la división entera se usa Math.floor o Math.trunc.","Una unión (number | string) se estrecha con typeof antes de usar lo propio de cada tipo.","?? solo reemplaza null o undefined; || reemplaza cualquier valor falso (0, \"\", false)."],"explain":"Explicale a Byta qué es un tipo en TypeScript y qué pasa con los tipos cuando el programa se ejecuta.","fades":[{"q":"Hacé que la segunda línea imprima la <b>división entera<\/b> (3).","code":"const a = 7, b = 2;\nconsole.log(a / b);\nconsole.log(Math.⟦floor⟧(a / b));","out":"3.5\n3"},{"q":"Completá para que funcione con números y con textos.","code":"function describir(x: number | string): string {\n  if (⟦typeof x⟧ === \"number\") return \"número \" + x;\n  return \"texto de \" + x.⟦length⟧ + \" letras\";\n}\nconsole.log(describir(5));\nconsole.log(describir(\"hola\"));","out":"número 5\ntexto de 4 letras"}],"parsons":{"q":"Ordená las líneas para que imprima el <b>promedio<\/b> de las notas. Ojo: hay una línea que sobra.","lines":["const notas: number[] = [8, 6, 10];","let suma = 0;","for (const n of notas) {","  suma += n;","}","console.log(suma / notas.length);"],"distract":["let suma = \"\";"],"out":"8"}},"ts2":{"ideas":["La clase es el molde y new fabrica objetos; cada objeto tiene sus propios atributos.","Dentro de un método siempre se escribe this.atributo: this es el objeto que se está usando.","constructor(public x: T) declara y guarda el atributo en un paso; static es de la clase (uno solo para todos).","get y set se usan como atributos pero ejecutan código (sirven para validar); #campo es privado de verdad."],"explain":"Explicale a Byta la diferencia entre una clase y un objeto, y para qué sirve this.","fades":[{"q":"Completá para crear el perro y que ladre.","code":"class Perro {\n  constructor(public nombre: string) {}\n  ladrar(): string { return ⟦this⟧.nombre + \" dice guau\"; }\n}\nconst p = ⟦new⟧ Perro(\"Toby\");\nconsole.log(p.ladrar());","out":"Toby dice guau"},{"q":"Completá: cuenta cuántos termos se crearon y no deja pasar de 100 grados.","code":"class Termo {\n  static creados = 0;\n  private _temp = 0;\n  constructor() { ⟦Termo⟧.creados++; }\n  get temp(): number { return this._temp; }\n  ⟦set⟧ temp(v: number) { this._temp = v > 100 ? 100 : v; }\n}\nconst t = new Termo();\nnew Termo();\nt.temp = 250;\nconsole.log(t.temp, Termo.creados);","out":"100 2"}],"parsons":{"q":"Ordená la clase Contador y su uso para que imprima 2. Hay una línea trampa.","lines":["class Contador {","  n = 0;","  sumar(): void { this.n++; }","}","const c = new Contador();","c.sumar();","c.sumar();","console.log(c.n);"],"distract":["  sumar(): void { n++; }"],"out":"2"}},"ts3":{"ideas":["extends significa \"es un\": la hija recibe todo lo de la madre y puede reemplazar métodos (override).","En el constructor de la hija, super(...) va primero: antes de usar this se arma la parte de la madre.","Al llamar un método, se busca desde la clase del objeto real hacia arriba: eso es polimorfismo.","Una clase abstracta no se puede instanciar: obliga a las hijas a escribir sus métodos abstractos."],"explain":"Explicale a Byta qué es el polimorfismo, con un ejemplo tuyo que no sea de empleados.","fades":[{"q":"Hacé que Gato herede de Animal.","code":"class Animal {\n  constructor(public nombre: string) {}\n  hablar(): string { return \"...\"; }\n  presentarse(): string { return this.nombre + \": \" + this.hablar(); }\n}\nclass Gato ⟦extends⟧ Animal {\n  override hablar(): string { return \"miau\"; }\n}\nconsole.log(new Gato(\"Michi\").presentarse());","out":"Michi: miau"},{"q":"Completá el constructor de Alumno: primero tiene que armar la parte de Persona.","code":"class Persona {\n  constructor(public nombre: string) {}\n}\nclass Alumno extends Persona {\n  constructor(nombre: string, public legajo: number) {\n    ⟦super(nombre)⟧;\n  }\n  ficha(): string { return this.nombre + \" #\" + this.legajo; }\n}\nconsole.log(new Alumno(\"Ana\", 123).ficha());","out":"Ana #123"}],"parsons":{"q":"Ordená para que imprima el área (9). Una línea es trampa.","lines":["abstract class Figura {","  abstract area(): number;","}","class Cuadrado extends Figura {","  constructor(private lado: number) { super(); }","  area(): number { return this.lado * this.lado; }","}","const f: Figura = new Cuadrado(3);","console.log(f.area());"],"distract":["const f = new Figura();"],"out":"9"}},"ts4":{"ideas":["Una interfaz es un contrato: dice qué propiedades y métodos tiene que haber, sin escribir el código.","Tipado estructural: sirve cualquier objeto con la forma pedida, aunque no diga implements.","prop?: es opcional (puede faltar); readonly no se puede cambiar.","Las interfaces se borran al compilar: no existen al ejecutar (no hay instanceof de una interfaz)."],"explain":"Explicale a Byta qué es una interfaz y por qué un objeto suelto, sin implements, puede servir igual.","fades":[{"q":"Declará el contrato Sonoro.","code":"⟦=interface⟧ Sonoro {\n  sonar(): string;\n}\nclass Timbre implements Sonoro {\n  sonar(): string { return \"ring\"; }\n}\nconst s: Sonoro = new Timbre();\nconsole.log(s.sonar());","out":"ring"},{"q":"El descuento puede faltar: marcalo como opcional y usá 0 cuando falte.","code":"interface Producto { nombre: string; descuento⟦=?⟧: number; }\nfunction precioFinal(p: Producto, precio: number): number {\n  return precio * (1 - (p.descuento ⟦??⟧ 0));\n}\nconsole.log(precioFinal({ nombre: \"Mate\" }, 1000));\nconsole.log(precioFinal({ nombre: \"Termo\", descuento: 0.5 }, 1000));","out":"1000\n500"}],"parsons":{"q":"Ordená para que saluden los dos (un objeto suelto también cumple la interfaz). Hay una línea trampa.","lines":["interface Saludador {","  saludar(): string;","}","const robot = { saludar: () => \"bip bop\" };","const gente: Saludador[] = [robot, { saludar: () => \"hola\" }];","for (const g of gente) console.log(g.saludar());"],"distract":["const robot = { hablar: () => \"bip bop\" };"],"out":"bip bop\nhola"}},"ts5":{"ideas":["Un enum es un conjunto fijo de valores con nombre (estados, días, roles).","Los numéricos arrancan en 0 y cada uno vale el anterior + 1, salvo que le pongas valor.","Los enums numéricos tienen mapeo inverso: Enum[1] devuelve el nombre.","Con un switch y never en el default, el compilador te avisa si te olvidaste un caso."],"explain":"Explicale a Byta cuándo conviene usar un enum en vez de escribir números o textos sueltos.","fades":[{"q":"Completá para que imprima 2 y después \"Verde\".","code":"enum Color { Rojo, Verde, Azul }\nconsole.log(Color.⟦Azul⟧);\nconsole.log(Color[⟦1⟧]);","out":"2\nVerde"},{"q":"Completá el caso que falta del semáforo.","code":"enum Semaforo { Rojo = \"R\", Amarillo = \"A\", Verde = \"V\" }\nfunction accion(s: Semaforo): string {\n  switch (s) {\n    case Semaforo.Rojo: return \"frená\";\n    case ⟦Semaforo.Amarillo⟧: return \"precaución\";\n    default: return \"avanzá\";\n  }\n}\nconsole.log(accion(Semaforo.Amarillo), accion(Semaforo.Verde));","out":"precaución avanzá"}],"parsons":{"q":"Ordená para que imprima \"subiste a Medio\". Una línea es trampa.","lines":["enum Nivel { Bajo = 1, Medio, Alto }","const actual = Nivel.Medio;","if (actual > Nivel.Bajo) {","  console.log(\"subiste a \" + Nivel[actual]);","}"],"distract":["const actual = Nivel.Bajo;"],"out":"subiste a Medio"}},"ts6":{"ideas":["Un genérico es un tipo como parámetro: <T> se fija al usarlo, por ejemplo Pila<string>.","Con T el compilador recuerda el tipo; con any deja de controlar.","T extends X restringe: T puede ser cualquier tipo que tenga lo que pide X.","Sirve para escribir una sola vez código que funciona con muchos tipos (listas, pilas, repositorios)."],"explain":"Explicale a Byta por qué Pila<T> es mejor que hacer PilaDeNumeros, PilaDeTextos… o que usar any.","fades":[{"q":"Hacé que la función sea genérica.","code":"function ultimo⟦=<T>⟧(xs: T[]): T | undefined {\n  return xs[xs.length - 1];\n}\nconsole.log(ultimo([1, 2, 3]), ultimo([\"a\", \"b\"]));","out":"3 b"},{"q":"Completá la caja genérica.","code":"class Caja<T> {\n  constructor(private valor: T) {}\n  abrir(): ⟦=T⟧ { return this.valor; }\n}\nconst c = new Caja<string>(\"sorpresa\");\nconsole.log(c.⟦abrir()⟧.toUpperCase());","out":"SORPRESA"}],"parsons":{"q":"Ordená la cola genérica: el primero que entra es el primero que sale. Hay una línea trampa.","lines":["class Cola<T> {","  private items: T[] = [];","  entrar(x: T): void { this.items.push(x); }","  salir(): T | undefined { return this.items.shift(); }","}","const q = new Cola<string>();","q.entrar(\"Ana\");","q.entrar(\"Leo\");","console.log(q.salir());"],"distract":["  salir(): T | undefined { return this.items.pop(); }"],"out":"Ana"}},"ts7":{"ideas":["map transforma, filter selecciona y reduce junta: ninguno modifica el arreglo original.","sort y splice SÍ modifican el original, y sort sin comparador ordena como texto: usá (a, b) => a - b.","Map guarda clave → valor (get, set, has); Set guarda valores sin repetir.","[...xs] copia el arreglo, pero no los objetos de adentro (copia superficial)."],"explain":"Explicale a Byta la diferencia entre map, filter y reduce, con un ejemplo de tu vida (gastos, notas, lo que quieras).","fades":[{"q":"Quedate solo con los precios mayores a 1000.","code":"const precios = [500, 1500, 3000];\nconst caros = precios.⟦filter⟧(p => p > 1000);\nconsole.log(caros.join(\",\"));","out":"1500,3000"},{"q":"Sumá con reduce y ordená una copia de menor a mayor, sin tocar el original.","code":"const xs = [3, 1, 2];\nconst total = xs.⟦reduce⟧((acc, x) => ⟦acc + x⟧, 0);\nconst ordenados = [...xs].sort((a, b) => ⟦a - b⟧);\nconsole.log(total, ordenados.join(\"\"), xs.join(\"\"));","out":"6 123 312"}],"parsons":{"q":"Ordená para contar cuántos votos tiene \"a\" (2). Una línea es trampa.","lines":["const votos = [\"a\", \"b\", \"a\"];","const cuenta = new Map<string, number>();","for (const v of votos) {","  cuenta.set(v, (cuenta.get(v) ?? 0) + 1);","}","console.log(cuenta.get(\"a\"));"],"distract":["  cuenta.set(v, 1);"],"out":"2"}},"ts8":{"ideas":["throw corta la función y el error sube por las llamadas hasta el primer catch.","try envuelve lo que puede fallar, catch decide qué hacer y finally corre siempre.","Errores propios: class MiError extends Error; en el catch se distinguen con instanceof.","No escondas errores con un catch vacío: atrapá lo que sabés manejar y relanzá el resto."],"explain":"Explicale a Byta qué pasa, paso a paso, cuando una función lanza un error, y quién lo atrapa.","fades":[{"q":"Lanzá el error y atrapalo.","code":"function dividir(a: number, b: number): number {\n  if (b === 0) ⟦throw⟧ new Error(\"división por cero\");\n  return a / b;\n}\ntry {\n  console.log(dividir(10, 0));\n} ⟦catch⟧ (e) {\n  console.log(\"Error: \" + (e as Error).message);\n}","out":"Error: división por cero"},{"q":"Creá tu propio error, reconocelo en el catch y hacé que \"listo\" se imprima siempre.","code":"class SinStockError extends ⟦Error⟧ {}\nfunction vender(stock: number): number {\n  if (stock <= 0) throw new SinStockError(\"sin stock\");\n  return stock - 1;\n}\nfor (const s of [1, 0]) {\n  try { console.log(vender(s)); }\n  catch (e) { if (e ⟦instanceof⟧ SinStockError) console.log(\"avisar al proveedor\"); }\n  ⟦=finally⟧ { console.log(\"listo\"); }\n}","out":"0\nlisto\navisar al proveedor\nlisto"}],"parsons":{"q":"Ordená para que \"veinte\" se detecte como dato inválido. Una línea es trampa.","lines":["function leerEdad(txt: string): number {","  const n = Number(txt);","  if (isNaN(n)) throw new Error(\"no es un número\");","  return n;","}","try {","  console.log(leerEdad(\"veinte\"));","} catch (e) {","  console.log(\"dato inválido\");","}"],"distract":["  if (isNaN(n)) return 0;"],"out":"dato inválido"}},"ts9":{"ideas":["ABMC = Alta, Baja, Modificación y Consulta (en SQL: INSERT, DELETE, UPDATE, SELECT).","El repositorio guarda y busca; el servicio aplica las reglas del negocio.","Los ids no se reutilizan: un id dado de baja no vuelve a usarse.","JSON guarda datos (no métodos ni fechas): al leer hay que reconstruir los objetos."],"explain":"Explicale a Byta qué es un ABMC y para qué sirve separar el repositorio de las reglas.","fades":[{"q":"Completá el alta y la baja.","code":"const repo = new Map<number, string>();\nlet sig = 1;\nfunction alta(nombre: string): number {\n  repo.⟦set⟧(sig, nombre);\n  return sig++;\n}\nalta(\"Mate\");\nalta(\"Termo\");\nrepo.⟦delete⟧(1);\nconsole.log(repo.size, repo.get(2));","out":"1 Termo"},{"q":"Completá la modificación: buscá el producto y, si no existe, avisá con false.","code":"interface Prod { id: number; precio: number; }\nconst lista: Prod[] = [{ id: 1, precio: 100 }, { id: 2, precio: 200 }];\nfunction modificar(id: number, precio: number): boolean {\n  const p = lista.⟦find⟧(x => x.id === id);\n  if (!p) return ⟦false⟧;\n  p.precio = precio;\n  return true;\n}\nconsole.log(modificar(2, 250), modificar(9, 1), lista[1].precio);","out":"true false 250"}],"parsons":{"q":"Ordená para hacer una copia de verdad (con JSON) y que cambiarla no toque el original. Una línea es trampa.","lines":["const datos = [{ id: 1, nombre: \"Ana\" }];","const texto = JSON.stringify(datos);","const copia = JSON.parse(texto);","copia[0].nombre = \"Sol\";","console.log(datos[0].nombre, copia[0].nombre);"],"distract":["const copia = datos;"],"out":"Ana Sol"}},"ts10":{"ideas":["Una función async devuelve una Promise; await espera el resultado sin trabar la página.","El orden es: primero todo el código síncrono, después las promesas (then/await) y al final los timers.","fetch no lanza un error con 404 o 500: revisá res.ok o res.status.","Promise.all lanza varias tareas en paralelo y espera a que terminen todas."],"explain":"Explicale a Byta por qué setTimeout(…, 0) no se ejecuta enseguida y qué hace await.","fades":[{"q":"Esperá la respuesta y fijate si salió bien (la API simulada tiene el 2 pero no el 99).","code":"async function traer(id: number): Promise<string> {\n  const res = ⟦await⟧ fetch(\"https://api.kiosco.test/productos/\" + id);\n  if (!res.⟦ok⟧) return \"no existe\";\n  const p = await res.json();\n  return p.nombre;\n}\ntraer(2).then(console.log);\ntraer(99).then(console.log);","out":"Chicle\nno existe"},{"q":"Hacé que \"C\" se imprima recién después de esperar.","code":"async function main() {\n  console.log(\"A\");\n  ⟦await⟧ new Promise(r => setTimeout(r, 10));\n  console.log(\"C\");\n}\nmain();\nconsole.log(\"B\");","out":"A\nB\nC"}],"parsons":{"q":"Ordená para sumar dos precios que vienen de la API (900 + 700). Una línea es trampa.","lines":["async function precio(id: number): Promise<number> {","  const res = await fetch(\"https://api.kiosco.test/productos/\" + id);","  const p = await res.json();","  return p.precio;","}","async function main() {","  const total = (await precio(1)) + (await precio(3));","  console.log(\"Total: \" + total);","}","main();"],"distract":["  const total = precio(1) + precio(3);"],"out":"Total: 1600"}}};
   // cada tema trae su animación, justo después del primer ejemplo de código
   window.C8.P2TS.lessons.forEach(function(l){ if(l.body.some(function(b){ return b[0]==='anim'; })) return; var i=-1; l.body.forEach(function(b,k){ if(i<0 && b[0]==='code') i=k; }); l.body.splice(i<0? l.body.length : i+1, 0, ['anim', l.id]); });
   window.C8.P2TS.lessons.forEach(function(l){ if(!m.lessons.some(function(x){ return x.id===l.id; })) m.lessons.push(l); });
@@ -22599,6 +22687,7 @@ let VIS_READY=false; // false mientras todavía no llegó la lista de ocultos: n
 function routeNavId(view,p){            // qué ítem del menú corresponde a cada ruta
   if(view==='module'||view==='lesson') return 'mod:'+p.mod;   // #m-python, #l-python-x → mod:python
   if(view==='game') return 'games';                           // #g-arena → Juegos
+  if(view==='estudio') return 'mod:prog2';                    // #e-ts3 → Programación II
   return view;                                                // #taller → taller, #ranking → ranking…
 }
 function blockedForVisitors(id){
@@ -22626,7 +22715,7 @@ async function loadGlobalHidden(){
 
 function visibleSectionItems(sec){ if(isSecHidden(sec)) return []; return sectionNavItems(sec).filter(n=>!isItemHidden(n.id)); }
 function navTarget(id){ if(id==='home')return{view:'home'}; if(id.startsWith('mod:'))return{view:'module',mod:id.slice(4)}; return {view:id}; }
-function currentNavId(){ if(S.view==='home')return'home'; if(S.view==='module'||S.view==='lesson')return'mod:'+S.mod; if(S.view==='game')return'games'; return S.view; }
+function currentNavId(){ if(S.view==='home')return'home'; if(S.view==='module'||S.view==='lesson'||S.view==='estudio')return'mod:'+S.mod; if(S.view==='game')return'games'; return S.view; }
 
 function renderRail(){
   const rail=$('#rail'); rail.innerHTML='';
@@ -23151,6 +23240,7 @@ function go(view, p){
     else if(view==='module') location.hash='m-'+S.mod;
     else if(view==='lesson') location.hash='l-'+S.mod+'-'+S.lesson;
     else if(view==='game') location.hash='g-'+S.game;
+    else if(view==='estudio') location.hash='e-'+S.lesson;
     else location.hash=view;
   }catch(e){} }
   try{ localStorage.setItem('ab_nav', JSON.stringify({view:S.view,mod:S.mod,lesson:S.lesson,game:S.game})); }catch(e){}
@@ -23178,6 +23268,7 @@ function go(view, p){
   else if(view==='contact') renderContact(main);
   else if(view==='taller') renderTaller(main);
   else if(view==='guia2p') renderGuia2p(main);
+  else if(view==='estudio') renderEstudio(main);
   else if(view==='visibilidad') renderVisibilidad(main);
   applyLang();
 }
@@ -23355,6 +23446,7 @@ function renderModule(main){
     lessonsToShow=m.lessons.filter(l=> P2TAB==='ts'? l.ts : !l.ts);
     if(P2TAB==='ts'){
       glossary=m.glossaryTs||m.glossary;
+      const mapa=rutaMapEl(); if(mapa) w.appendChild(mapa);
       w.appendChild(el('div','callout tip','<span class="ci">'+ICON('bulb')+'</span><span>Estos temas siguen el programa de tu cursada, en TypeScript. En cada lección podés <b>editar y ejecutar</b> los ejemplos acá mismo, y cada respuesta está comprobada con el compilador real de TypeScript.</span>'));
       w.appendChild(el('h3','p2-pr-h','Practicá con Byta'));
       const pr=el('div','p2-practica');
@@ -23832,6 +23924,7 @@ function animEl(id){
       }
     };
     drawArrows(); render.at = setTimeout(drawArrows, reduce ? 0 : 460);
+    if(k === A.steps.length - 1) w.dispatchEvent(new CustomEvent('animdone'));
     w.querySelector('.ab-prev').disabled = k < 0; w.querySelector('.ab-first').disabled = k < 0; w.querySelector('.ab-next').disabled = k >= A.steps.length - 1;
   }
   const go = (n, animate) => { k = Math.max(-1, Math.min(A.steps.length - 1, n)); render(animate !== false); if(animate !== false && timer && typeof bytaCfg === 'function' && bytaCfg().voice && A.steps[k]) bytaSpeak(A.steps[k].s); };
@@ -24120,6 +24213,361 @@ console.log("D");
 ]};
 })();
 
+
+/* ================= MODO ESTUDIO GUIADO (ruta de Programación II) =================
+   Una sesión por tema, con el orden que más ayuda a aprender de verdad:
+     1 Repaso    preguntas de temas anteriores, mezcladas (que no se olviden)
+     2 Mirá      la animación una vez + las ideas clave
+     3 Completá  código con huecos, cada vez más huecos (de ver a hacer)
+     4 Ordená    líneas mezcladas, con una trampa (pensar el orden)
+     5 Escribí   el programa entero, con pruebas automáticas
+     6 Explicá   con tus palabras (si sabés explicarlo, lo entendiste)
+     7 Cierre    3 preguntas; según cómo te fue, el tema vuelve en 1, 3, 7 o 21 días
+   Los huecos de "Completá" y "Ordená" se corrigen EJECUTANDO tu código y mirando
+   qué imprime: vale cualquier solución que funcione, no solo la mía. */
+const RUTA_ETAPAS = [['repaso','🔁','Repaso'],['mira','🎬','Mirá'],['completa','🧩','Completá'],['ordena','🔀','Ordená'],['escribi','⌨️','Escribí'],['explica','💬','Explicá'],['cierre','🏁','Cierre']];
+const RUTA_DIAS = [0, 1, 3, 7, 21, 60];
+const rutaLoad = () => LS.get('ab_p2_ruta', {});
+const rutaSave = r => LS.set('ab_p2_ruta', r);
+function rutaTopics(){ const m = MODS.find(x => x.id === 'prog2'); return m ? m.lessons.filter(l => l.ts && (window.C8.P2RUTA || {})[l.id]) : []; }
+function rutaDue(){ const r = rutaLoad(), now = Date.now(); return rutaTopics().filter(l => r[l.id] && r[l.id].due && r[l.id].due <= now); }
+function rutaNext(){ const r = rutaLoad(); return rutaTopics().find(l => !(r[l.id] && r[l.id].done)) || null; }
+function rutaSchedule(id, score, total){
+  const r = rutaLoad(); const t = r[id] || (r[id] = {});
+  let box = t.box || 0;
+  if(score >= total) box = Math.min(5, box + 1); else if(score >= total - 1) box = Math.max(1, box); else box = 1;
+  t.box = box; t.due = Date.now() + RUTA_DIAS[box] * 86400000 - 3 * 3600000; t.last = Date.now();
+  rutaSave(r); return RUTA_DIAS[box];
+}
+const rutaMcqs = l => l.tasks.filter(t => t.t === 'mcq');
+const rutaShuffle = xs => { const a = [...xs]; for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const rutaNorm = s => String(s).replace(/\s+/g, ' ').trim();
+const rutaByta = (html, kind) => { try{ if(!bytaLove) return; if(kind === 'yay'){ bytaLove.hearts && bytaLove.hearts(4); } bytaLove.say && bytaLove.say(html, 3800, {kind:'user'}); }catch(e){} };
+
+/* una pregunta de opción múltiple (con código si tiene), con corrección y explicación al toque */
+function rutaMcq(t, lesson, onDone){
+  const w = el('div', 'ru-q');
+  if(lesson) w.appendChild(el('div', 'ru-from', 'De: ' + esc(lesson.title)));
+  w.appendChild(el('div', 'ru-qt', rich(t.q)));
+  if(t.code) w.appendChild(codeBlock(t.lang || 'ts', t.code, {title:'Código'}));
+  const ops = el('div', 'opts'); const order = rutaShuffle(t.opts.map((_, i) => i)); let answered = false;
+  order.forEach(i => { const b = el('button', 'opt', rich(t.opts[i])); b.type = 'button';
+    b.onclick = () => { if(answered) return; answered = true; const ok = i === t.a;
+      b.classList.add(ok ? 'correct' : 'wrong'); if(!ok) ops.children[order.indexOf(t.a)].classList.add('correct');
+      bytaSfx(ok ? 'ok' : 'bad');
+      w.appendChild(el('div', 'ru-fb ' + (ok ? 'ok' : 'bad'), (ok ? '<b>¡Bien!</b> ' : '<b>Casi.</b> ') + rich(t.why || '')));
+      onDone(ok); };
+    ops.appendChild(b); });
+  w.appendChild(ops); return w;
+}
+/* serie de preguntas una por una */
+function rutaQuiz(box, items, onEnd){
+  let i = 0, ok = 0;
+  const next = () => {
+    box.innerHTML = '';
+    if(i >= items.length){ onEnd(ok, items.length); return; }
+    const it = items[i];
+    box.appendChild(el('div', 'ru-count', 'Pregunta ' + (i + 1) + ' de ' + items.length));
+    box.appendChild(rutaMcq(it.t, it.l, good => { if(good) ok++; const b = el('button', 'btn btn-primary btn-sm ru-nx', i + 1 < items.length ? 'Siguiente pregunta →' : 'Ver resultado'); b.onclick = () => { i++; next(); }; box.appendChild(b); b.focus({preventScroll:true}); }));
+  };
+  next();
+}
+
+/* 🧩 código con huecos: se corrige ejecutando */
+function rutaFade(fd, onSolved){
+  const w = el('div', 'ru-fade');
+  w.appendChild(el('div', 'ru-qt', rich(fd.q)));
+  w.appendChild(el('div', 'ru-target', '<span>Tiene que imprimir</span><pre>' + esc(fd.out) + '</pre>'));
+  const pre = el('pre', 'p2-code p2-edit ru-code'); const inputs = []; const gaps = [];
+  fd.code.split(/(⟦.*?⟧)/).forEach(part => {
+    const m = part.match(/^⟦(.*)⟧$/);
+    if(!m){ const s = el('span', ''); s.innerHTML = p2Highlight(part); pre.appendChild(s); return; }
+    const g = m[1], exact = g[0] === '=', alts = (exact ? g.slice(1) : g).split('‖');
+    const inp = el('input', 'p2-gap'); inp.type = 'text'; inp.spellcheck = false; inp.autocomplete = 'off'; inp.placeholder = '?';
+    inp.style.width = Math.max(5, Math.min(30, alts[0].length + 3)) + 'ch'; inp.setAttribute('aria-label', 'Hueco ' + (inputs.length + 1));
+    inputs.push(inp); gaps.push({exact, alts}); pre.appendChild(inp);
+  });
+  w.appendChild(pre);
+  const row = el('div', 'ru-row'); const run = el('button', 'btn btn-primary btn-sm', '▶ Probar'); const help = el('button', 'btn btn-ghost btn-sm', '💡 Mostrar respuesta'); help.style.display = 'none';
+  row.appendChild(run); row.appendChild(help); w.appendChild(row);
+  const fb = el('div', 'ru-fb'); fb.style.display = 'none'; w.appendChild(fb);
+  inputs.forEach((x, i) => { x.onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); (inputs[i + 1] || run).focus(); if(!inputs[i + 1]) run.click(); } }; x.oninput = () => x.classList.remove('bad', 'good'); });
+  let tries = 0, solved = false;
+  run.onclick = async () => {
+    if(solved) return;
+    let i = 0, exactOk = true;
+    const code = fd.code.replace(/⟦(.*?)⟧/g, () => { const k = i++, g = gaps[k], v = inputs[k].value;
+      if(g.exact){ const good = g.alts.some(a => rutaNorm(a) === rutaNorm(v)); inputs[k].classList.toggle('bad', !good); if(!good) exactOk = false; return g.alts[0]; }
+      return v; });
+    if(inputs.some(x => !x.value.trim())){ fb.style.display = ''; fb.className = 'ru-fb bad'; fb.innerHTML = 'Te faltan huecos por completar.'; return; }
+    run.disabled = true; run.textContent = 'Ejecutando…';
+    const out = await tsPlay(code, 350); run.disabled = false; run.textContent = '▶ Probar';
+    const got = out.join('\n'); const ok = exactOk && rutaNorm(got) === rutaNorm(fd.out);
+    fb.style.display = '';
+    if(ok){ solved = true; fb.className = 'ru-fb ok'; fb.innerHTML = '<b>¡Funciona!</b> Imprime exactamente lo pedido. 🎉'; inputs.forEach(x => x.classList.add('good')); bytaSfx('ok'); onSolved(tries === 0); return; }
+    tries++; bytaSfx('bad');
+    fb.className = 'ru-fb bad';
+    fb.innerHTML = (!exactOk ? 'Hay un hueco marcado en rojo que no es correcto (ese lo reviso letra por letra, porque es algo que solo ve el compilador). ' : '') + '<div class="ru-got"><span>Tu código imprimió</span><pre>' + (got ? esc(got) : '(nada)') + '</pre></div>' + (tries >= 2 ? '¿Te ayudo? Podés ver la respuesta, pero después intentá entender por qué es así.' : 'Mirá qué falta para llegar a la salida pedida. Si te sirve, volvé a mirar las ideas clave.');
+    if(tries >= 2) help.style.display = '';
+  };
+  help.onclick = () => { inputs.forEach((x, k) => { x.value = gaps[k].alts[0]; }); help.style.display = 'none'; fb.className = 'ru-fb'; fb.innerHTML = 'Ahí están las respuestas. Leé el código completo, entendé por qué, y tocá <b>Probar</b>.'; tries = 9; };
+  return w;
+}
+
+/* 🔀 ordenar líneas (problema de Parsons): también se corrige ejecutando */
+function rutaParsons(P, onSolved){
+  const w = el('div', 'ru-parsons');
+  w.appendChild(el('div', 'ru-qt', rich(P.q)));
+  w.appendChild(el('div', 'ru-target', '<span>Tiene que imprimir</span><pre>' + esc(P.out) + '</pre>'));
+  const cards = rutaShuffle([...P.lines.map((t, i) => ({t, i, d: false})), ...P.distract.map((t, i) => ({t, i: 'd' + i, d: true}))]);
+  let pool = [...cards], sol = [];
+  const cols = el('div', 'ru-cols');
+  const poolEl = el('div', 'ru-pool'), solEl = el('ol', 'ru-sol');
+  const c1 = el('div', 'ru-col', '<b>Líneas disponibles</b><small>tocá una para usarla</small>'); c1.appendChild(poolEl);
+  const c2 = el('div', 'ru-col', '<b>Tu programa</b><small>tocá una línea para sacarla; ↑ ↓ para moverla</small>'); c2.appendChild(solEl);
+  cols.appendChild(c1); cols.appendChild(c2); w.appendChild(cols);
+  const paint = () => {
+    poolEl.innerHTML = ''; solEl.innerHTML = '';
+    pool.forEach(c => { const b = el('button', 'ru-line', '<code>' + esc(c.t.trim()) + '</code>'); b.type = 'button'; b.onclick = () => { pool = pool.filter(x => x !== c); sol.push(c); paint(); }; poolEl.appendChild(b); });
+    if(!pool.length) poolEl.appendChild(el('div', 'ru-empty', 'Usaste todas las líneas.'));
+    sol.forEach((c, i) => { const li = el('li', 'ru-sl'); const b = el('button', 'ru-line in', '<code>' + esc(c.t) + '</code>'); b.type = 'button'; b.title = 'Sacar esta línea';
+      b.onclick = () => { sol = sol.filter(x => x !== c); pool.push(c); paint(); };
+      const up = el('button', 'ru-mv', '↑'), dn = el('button', 'ru-mv', '↓'); up.setAttribute('aria-label', 'Subir'); dn.setAttribute('aria-label', 'Bajar'); up.disabled = i === 0; dn.disabled = i === sol.length - 1;
+      up.onclick = () => { [sol[i - 1], sol[i]] = [sol[i], sol[i - 1]]; paint(); solEl.children[i - 1].querySelector('.ru-mv').focus(); };
+      dn.onclick = () => { [sol[i + 1], sol[i]] = [sol[i], sol[i + 1]]; paint(); solEl.children[i + 1].querySelectorAll('.ru-mv')[1].focus(); };
+      li.appendChild(b); li.appendChild(up); li.appendChild(dn); solEl.appendChild(li); });
+    if(!sol.length) solEl.appendChild(el('li', 'ru-empty', 'Todavía no elegiste ninguna línea.'));
+  };
+  paint();
+  const row = el('div', 'ru-row'); const run = el('button', 'btn btn-primary btn-sm', '▶ Probar'); const help = el('button', 'btn btn-ghost btn-sm', '💡 Ayuda'); help.style.display = 'none';
+  row.appendChild(run); row.appendChild(help); w.appendChild(row);
+  const fb = el('div', 'ru-fb'); fb.style.display = 'none'; w.appendChild(fb);
+  let tries = 0, solved = false;
+  run.onclick = async () => {
+    if(solved) return;
+    fb.style.display = '';
+    if(pool.some(c => !c.d)){ fb.className = 'ru-fb bad'; fb.innerHTML = 'Todavía quedan líneas que hacen falta. (Solo una sobra: la trampa).'; return; }
+    run.disabled = true; run.textContent = 'Ejecutando…';
+    const out = await tsPlay(sol.map(c => c.t).join('\n'), 350); run.disabled = false; run.textContent = '▶ Probar';
+    const got = out.join('\n');
+    if(rutaNorm(got) === rutaNorm(P.out)){ solved = true; fb.className = 'ru-fb ok'; fb.innerHTML = '<b>¡Funciona!</b>' + (sol.some(c => c.d) ? '' : ' Y esquivaste la trampa 😎'); bytaSfx('ok'); onSolved(tries === 0); return; }
+    tries++; bytaSfx('bad'); fb.className = 'ru-fb bad';
+    fb.innerHTML = '<div class="ru-got"><span>Tu programa imprimió</span><pre>' + (got ? esc(got) : '(nada)') + '</pre></div>' + (sol.some(c => c.d) ? 'Pista: una de tus líneas es la <b>trampa</b>. ' : '') + 'Pensá qué tiene que existir antes de poder usarse (primero se declara, después se usa).';
+    if(tries >= 2) help.style.display = '';
+  };
+  help.onclick = () => { // ubica la primera línea que está fuera de lugar
+    const i = sol.findIndex((c, k) => c.d || c.i !== k);
+    fb.className = 'ru-fb'; fb.innerHTML = i < 0 ? 'Te falta alguna línea.' : 'La línea ' + (i + 1) + ' (' + '<code>' + esc(sol[i].t.trim()) + '</code>) ' + (sol[i].d ? 'es la <b>trampa</b>: sacala.' : 'no va en ese lugar.');
+  };
+  return w;
+}
+
+/* ⌨️ escribir el programa entero (usa el ejercicio "Programá en TypeScript" del tema) */
+function rutaWrite(t, onSolved){
+  const w = el('div', 'ru-write');
+  w.appendChild(el('div', 'ru-qt', rich(t.q)));
+  const ta = el('textarea', 'ru-ta'); ta.value = t.starter; ta.spellcheck = false; ta.rows = Math.max(8, t.starter.split('\n').length + 2); ta.setAttribute('aria-label', 'Tu código'); tabIndent(ta);
+  try{ const sv = LS.get('ab_ru_code_' + t.fn, null); if(sv) ta.value = sv; }catch(e){}
+  ta.oninput = () => LS.set('ab_ru_code_' + t.fn, ta.value);
+  w.appendChild(ta);
+  const row = el('div', 'ru-row'); const run = el('button', 'btn btn-primary btn-sm', '▶ Probar con ' + t.tests.length + ' casos'); const hint = el('button', 'btn btn-ghost btn-sm', '💡 Pista'); const sol = el('button', 'btn btn-ghost btn-sm', 'Ver solución'); hint.style.display = 'none'; sol.style.display = 'none';
+  row.appendChild(run); row.appendChild(hint); row.appendChild(sol); w.appendChild(row);
+  const fb = el('div', 'ru-fb'); fb.style.display = 'none'; w.appendChild(fb);
+  let tries = 0, solved = false;
+  run.onclick = async () => {
+    run.disabled = true; let code = ta.value; try{ code = P2.tsStrip(code); }catch(e){}
+    const r = await runJs(code, t.fn, t.tests); run.disabled = false; fb.style.display = '';
+    if(r.err){ tries++; fb.className = 'ru-fb bad'; fb.innerHTML = 'No se pudo ejecutar: <code>' + esc(r.err) + '</code>'; }
+    else {
+      const rows = r.res.map((x, i) => { const exp = JSON.stringify(t.tests[i].out), ok = x.ok && x.val === exp;
+        return {ok, html: `<div class="ru-test ${ok ? 'ok' : 'bad'}">${ok ? '✔' : '✘'} <code>${esc(t.fn)}(${esc(t.tests[i].args.map(a => JSON.stringify(a)).join(', '))})</code> → ${ok ? esc(x.val) : 'dio <code>' + esc(x.ok ? x.val : x.err) + '</code>, esperaba <code>' + esc(exp) + '</code>'}</div>`}; });
+      const n = rows.filter(x => x.ok).length;
+      if(n === rows.length && !solved){ solved = true; fb.className = 'ru-fb ok'; fb.innerHTML = '<b>¡Pasa todas las pruebas!</b> Lo escribiste vos. 💪' + rows.map(x => x.html).join(''); bytaSfx('ok'); onSolved(tries === 0); return; }
+      tries++; fb.className = 'ru-fb bad'; fb.innerHTML = `Pasa <b>${n} de ${rows.length}</b> pruebas.` + rows.map(x => x.html).join('');
+    }
+    bytaSfx('bad');
+    if(tries >= 1) hint.style.display = '';
+    if(tries >= 3) sol.style.display = '';
+  };
+  hint.onclick = () => { fb.style.display = ''; fb.className = 'ru-fb'; fb.innerHTML = '💡 ' + rich(t.hint || 'Leé con cuidado qué entra y qué tiene que salir en cada caso de prueba.'); };
+  sol.onclick = () => { if(!confirm('¿Ver la solución? Lo ideal es que después la borres y la vuelvas a escribir sin mirar.')) return; ta.value = t.solution; fb.style.display = ''; fb.className = 'ru-fb'; fb.innerHTML = rich(t.why || '') + '<br><b>Ahora probala</b> y fijate por qué funciona.'; };
+  return w;
+}
+
+/* 💬 explicarle a Byta (con IA, Byta te corrige; sin IA, te comparás con las ideas clave) */
+function rutaExplain(T, lesson, onDone){
+  const w = el('div', 'ru-explain');
+  w.appendChild(el('div', 'ru-qt', '🥺 ' + rich(T.explain)));
+  w.appendChild(el('div', 'ru-small', 'Escribilo como se lo explicarías a una amiga que no sabe programar. No hace falta que sea perfecto: el objetivo es que <b>vos</b> te des cuenta de qué tenés claro y qué no.'));
+  const ta = el('textarea', 'ru-ta prose'); ta.rows = 5; ta.placeholder = 'Byta, mirá: …'; ta.setAttribute('aria-label', 'Tu explicación'); w.appendChild(ta);
+  const row = el('div', 'ru-row'); const send = el('button', 'btn btn-primary btn-sm', 'Contárselo a Byta 💕'); row.appendChild(send); w.appendChild(row);
+  const fb = el('div', 'ru-fb'); fb.style.display = 'none'; w.appendChild(fb);
+  const selfCheck = () => {
+    fb.style.display = ''; fb.className = 'ru-fb';
+    fb.innerHTML = '<b>Comparalo con las ideas clave.</b> Marcá las que dijiste (aunque sea con otras palabras):';
+    const list = el('div', 'ru-ideas');
+    T.ideas.forEach(id => { const lb = el('label', 'ru-idea'); lb.innerHTML = '<input type="checkbox"> <span>' + rich(id) + '</span>'; list.appendChild(lb); });
+    fb.appendChild(list);
+    const ok = el('button', 'btn btn-primary btn-sm', 'Listo'); ok.onclick = () => { const n = list.querySelectorAll('input:checked').length; ok.remove();
+      fb.appendChild(el('div', 'ru-small', n === T.ideas.length ? '¡Las tenés todas! 🌟' : 'Las que no marcaste son las que conviene repasar: volvé a leerlas en voz alta.')); onDone(n); };
+    fb.appendChild(ok);
+  };
+  send.onclick = async () => {
+    const txt = ta.value.trim();
+    if(txt.split(/\s+/).length < 8){ fb.style.display = ''; fb.className = 'ru-fb bad'; fb.innerHTML = 'Contame un poquito más (al menos un par de oraciones) 🥺'; return; }
+    send.disabled = true;
+    if(!bytaAIReady()){ selfCheck(); return; }
+    fb.style.display = ''; fb.className = 'ru-fb'; fb.innerHTML = '<span class="byta-typing"><i></i><i></i><i></i></span> Byta está leyendo tu explicación…';
+    const sys = 'Sos Byta, una tutora amorosa de programación. Un estudiante de la Tecnicatura en Programación (UTN) te explica un tema de TypeScript con sus palabras. Evaluá su explicación comparándola con las ideas clave. Respondé SOLO con un JSON: {"cubiertas":[índices de las ideas que explicó bien, empezando en 0],"errores":"un error conceptual concreto si lo hay, o vacío","mensaje":"2 a 4 oraciones cálidas, en castellano rioplatense sin decir che: qué explicó bien, qué le faltó y una pregunta para que piense"}.';
+    const user = 'Tema: ' + lesson.title + '\nIdeas clave:\n' + T.ideas.map((x, i) => i + '. ' + x).join('\n') + '\n\nPregunta: ' + T.explain + '\n\nExplicación del estudiante:\n' + txt;
+    try{
+      const full = await bytaAI([{role:'user', content:user}], sys);
+      const j = JSON.parse((full.match(/\{[\s\S]*\}/) || ['{}'])[0]);
+      const cov = new Set((j.cubiertas || []).map(Number));
+      fb.innerHTML = '<div class="ru-byta">' + mdLite(String(j.mensaje || '¡Gracias por explicármelo!')) + '</div>' + (j.errores ? '<div class="ru-fb bad">Ojo: ' + esc(j.errores) + '</div>' : '') +
+        '<div class="ru-ideas">' + T.ideas.map((x, i) => `<div class="ru-idea ${cov.has(i) ? 'ok' : ''}">${cov.has(i) ? '✔' : '○'} <span>${rich(x)}</span></div>`).join('') + '</div>';
+      onDone(cov.size);
+    }catch(e){ selfCheck(); }
+  };
+  return w;
+}
+
+/* ---------- la vista de la sesión ---------- */
+function renderEstudio(main){
+  const m = MODS.find(x => x.id === 'prog2'); const R = window.C8.P2RUTA || {};
+  const w = el('div', 'wrap ru');
+  const back = el('button', 'btn btn-ghost btn-sm ru-back', '← Programación II'); back.onclick = () => { P2TAB = 'ts'; go('module', {mod:'prog2'}); }; w.appendChild(back);
+  // repaso del día (sesión especial: preguntas de los temas que tocan hoy)
+  if(S.lesson === 'repaso'){
+    const due = rutaDue();
+    w.appendChild(el('h1', 'ru-h1', '🔁 Repaso de hoy'));
+    const box = el('div', 'ru-card'); w.appendChild(box); main.appendChild(w);
+    if(!due.length){ box.innerHTML = '<p>Hoy no te toca repasar nada. ¡Todo al día! 🌟</p>'; return; }
+    box.appendChild(el('p', '', 'Te toca repasar ' + due.length + ' tema' + (due.length > 1 ? 's' : '') + '. Son preguntas mezcladas: así el cerebro practica <b>reconocer</b> qué tema es cada una.'));
+    const items = rutaShuffle(due.flatMap(l => rutaShuffle(rutaMcqs(l)).slice(0, 2).map(t => ({t, l}))));
+    const qb = el('div', ''); box.appendChild(qb);
+    const per = {}; let i = 0;   // aciertos por tema, para agendar cada uno según cómo le fue
+    const next = () => { qb.innerHTML = '';
+      if(i >= items.length){
+        const res = due.map(l => { const s = per[l.id] || {ok:0, n:0}; const d = rutaSchedule(l.id, s.ok, s.n); return `<li><b>${esc(l.title)}</b>: ${s.ok} de ${s.n} · vuelve en ${d} día${d > 1 ? 's' : ''}</li>`; }).join('');
+        qb.innerHTML = '<h3>¡Repaso hecho! 🎉</h3><ul>' + res + '</ul>'; confetti(); award(10, 'Repaso del día'); rutaByta('¡Repasaste! Esto es lo que hace que no se te olvide 💕', 'yay'); return; }
+      const it = items[i]; qb.appendChild(el('div', 'ru-count', 'Pregunta ' + (i + 1) + ' de ' + items.length));
+      qb.appendChild(rutaMcq(it.t, it.l, ok => { const s = per[it.l.id] || (per[it.l.id] = {ok:0, n:0}); s.n++; if(ok) s.ok++;
+        const b = el('button', 'btn btn-primary btn-sm ru-nx', i + 1 < items.length ? 'Siguiente →' : 'Ver resultado'); b.onclick = () => { i++; next(); }; qb.appendChild(b); })); };
+    next(); return;
+  }
+  const l = m && m.lessons.find(x => x.id === S.lesson), T = l && R[l.id];
+  if(!T){ w.appendChild(el('p', '', 'No encontré ese tema.')); main.appendChild(w); return; }
+  const idx = rutaTopics().indexOf(l);
+  const r = rutaLoad(); const st = (r[l.id] = r[l.id] || {}); st.st = st.st || {}; rutaSave(r);
+  const studied = rutaTopics().filter(x => x !== l && (r[x.id] && (r[x.id].done || r[x.id].due)));
+  const prevs = studied.length ? studied : rutaTopics().slice(0, idx);
+  const etapas = RUTA_ETAPAS.filter(e => e[0] !== 'repaso' || prevs.length);
+  const jsTask = l.tasks.find(t => t.t === 'js' && t.ts);
+  let cur = Math.max(0, etapas.findIndex(e => !st.st[e[0]]));
+  if(S.etapa){ const k = etapas.findIndex(e => e[0] === S.etapa); if(k >= 0) cur = k; S.etapa = null; }
+  w.appendChild(el('div', 'ru-kicker', 'Sesión de estudio · Tema ' + (idx + 1) + ' de ' + rutaTopics().length));
+  w.appendChild(el('h1', 'ru-h1', esc(l.title)));
+  const steps = el('ol', 'ru-steps'); w.appendChild(steps);
+  const card = el('div', 'ru-card'); w.appendChild(card);
+  const foot = el('div', 'ru-foot'); w.appendChild(foot);
+  main.appendChild(w);
+  const mark = (k, extra) => { const rr = rutaLoad(); const s = rr[l.id] || (rr[l.id] = {st:{}}); s.st = s.st || {}; s.st[k] = Object.assign(s.st[k] && typeof s.st[k] === 'object' ? s.st[k] : {}, extra || {}, {ok:1}); rutaSave(rr); paintSteps(); };
+  const paintSteps = () => { const rr = rutaLoad(); const s = (rr[l.id] || {}).st || {};
+    steps.innerHTML = etapas.map((e, i) => `<li class="${i === cur ? 'cur' : ''} ${s[e[0]] ? 'done' : ''}"><button type="button" data-i="${i}" aria-current="${i === cur ? 'step' : 'false'}"><span class="ic">${s[e[0]] ? '✔' : e[1]}</span><span class="tx">${e[2]}</span></button></li>`).join('');
+    steps.querySelectorAll('button').forEach(b => b.onclick = () => { cur = +b.dataset.i; show(); }); };
+  const nextBtn = (label, enabled) => {
+    foot.innerHTML = '';
+    const skip = el('button', 'btn btn-ghost btn-sm', cur < etapas.length - 1 ? 'Saltear esta parte' : ''); if(cur < etapas.length - 1) foot.appendChild(skip);
+    skip.onclick = () => { cur++; show(); };
+    const b = el('button', 'btn btn-primary ru-next', label || 'Siguiente →'); b.disabled = !enabled; b.onclick = () => { cur++; show(); }; foot.appendChild(b); return b;
+  };
+  const done = (k, extra, msg) => { mark(k, extra); const b = foot.querySelector('.ru-next'); if(b){ b.disabled = false; b.classList.add('pulse'); } award(5, 'Etapa: ' + RUTA_ETAPAS.find(e => e[0] === k)[2]); if(msg) rutaByta(msg, 'yay'); };
+  function show(){
+    paintSteps(); card.innerHTML = ''; card.classList.remove('enter'); void card.offsetWidth; card.classList.add('enter');
+    const [k, ic, name] = etapas[cur]; const s = (rutaLoad()[l.id] || {}).st || {};
+    card.appendChild(el('h2', 'ru-h2', ic + ' ' + name));
+    nextBtn(cur === etapas.length - 1 ? '' : 'Siguiente →', !!s[k]);
+    if(k === 'repaso'){
+      card.appendChild(el('p', 'ru-lead', 'Antes de lo nuevo, 3 preguntas de temas que ya viste. Repasar <b>mezclado</b> y <b>sin mirar</b> es lo que hace que no se te olvide.'));
+      const pool = rutaShuffle(prevs).flatMap(x => rutaShuffle(rutaMcqs(x)).slice(0, 1).map(t => ({t, l: x})));
+      const items = rutaShuffle(pool).slice(0, 3); const qb = el('div', ''); card.appendChild(qb);
+      rutaQuiz(qb, items, (ok, n) => { qb.innerHTML = `<div class="ru-result">Acertaste <b>${ok} de ${n}</b>. ${ok === n ? '¡Memoria de acero! 💪' : 'Las que fallaste son las que más te sirvieron: el error también enseña.'}</div>`; done('repaso', {ok: ok, n}); });
+    }
+    else if(k === 'mira'){
+      card.appendChild(el('p', 'ru-lead', 'Mirala <b>una vez</b>, tranquilo. Pausala cuando quieras. Después vas a hacer vos lo mismo.'));
+      const a = animEl(l.id); card.appendChild(a);
+      a.addEventListener('animdone', () => { if(!(rutaLoad()[l.id] || {}).st?.mira) done('mira', null, '¡Ya la viste! Ahora te toca a vos 💕'); });
+      const id = el('div', 'ru-ideas-card'); id.innerHTML = '<b>💡 Ideas clave</b><ul>' + T.ideas.map(x => '<li>' + rich(x) + '</li>').join('') + '</ul>'; card.appendChild(id);
+      const ya = el('button', 'btn btn-ghost btn-sm', 'Ya la vi ✔'); ya.onclick = () => done('mira'); card.appendChild(ya);
+    }
+    else if(k === 'completa'){
+      card.appendChild(el('p', 'ru-lead', 'Completá los huecos y tocá <b>Probar</b>: tu código se ejecuta de verdad. Vale cualquier respuesta que imprima lo pedido.'));
+      let solvedN = 0, firstTry = 0;
+      T.fades.forEach((fd, i) => { const f = rutaFade(fd, ft => { solvedN++; if(ft) firstTry++; if(i + 1 < T.fades.length){ const nx = card.querySelectorAll('.ru-fade')[i + 1]; nx.classList.remove('locked'); const inp = nx.querySelector('input'); if(inp) inp.focus(); } if(solvedN === T.fades.length) done('completa', {first: firstTry}, firstTry === T.fades.length ? '¡De primera! 🌟' : '¡Lo lograste! 💕'); });
+        if(i > 0) f.classList.add('locked'); card.appendChild(f); });
+    }
+    else if(k === 'ordena'){
+      card.appendChild(el('p', 'ru-lead', 'Armá el programa eligiendo las líneas en orden. Una línea es una <b>trampa</b>: no la uses.'));
+      card.appendChild(rutaParsons(T.parsons, ft => done('ordena', {first: ft ? 1 : 0}, ft ? '¡Sin errores! 😎' : '¡Bien! El orden importa 💕')));
+    }
+    else if(k === 'escribi'){
+      if(!jsTask){ card.appendChild(el('p', '', 'Este tema no tiene ejercicio de escritura.')); done('escribi'); return; }
+      card.appendChild(el('p', 'ru-lead', 'Ahora, de cero. Antes de escribir, pensá: <b>qué entra</b>, <b>qué tiene que salir</b> y <b>qué casos raros</b> hay (lista vacía, cero…). Las pruebas te dicen qué falla.'));
+      card.appendChild(rutaWrite(jsTask, ft => done('escribi', {first: ft ? 1 : 0}, ft ? '¡Lo escribiste solo y de primera! 🏆' : '¡Pasaste todas las pruebas! 💪')));
+    }
+    else if(k === 'explica'){
+      card.appendChild(el('p', 'ru-lead', 'La prueba de fuego: si lo podés explicar con tus palabras, lo entendiste.'));
+      card.appendChild(rutaExplain(T, l, n => done('explica', {ideas: n}, n >= T.ideas.length - 1 ? '¡Qué bien lo explicaste! 🥰' : '¡Gracias por explicármelo! 💕')));
+    }
+    else if(k === 'cierre'){
+      card.appendChild(el('p', 'ru-lead', '3 preguntas del tema, sin ayuda. Según cómo te vaya, lo agendo para repasarlo dentro de unos días.'));
+      const qb = el('div', ''); card.appendChild(qb);
+      const items = rutaShuffle(rutaMcqs(l)).slice(0, 3).map(t => ({t}));
+      rutaQuiz(qb, items, (ok, n) => {
+        const dias = rutaSchedule(l.id, ok, n);
+        const rr = rutaLoad(); const s = rr[l.id]; const stt = s.st || {};
+        const stars = 1 + (ok >= n - 1 ? 1 : 0) + (ok === n && stt.escribi ? 1 : 0);
+        s.done = 1; s.stars = Math.max(s.stars || 0, stars); rutaSave(rr); mark('cierre', {ok, n});
+        if(ok === n) awardCoins(5, 'Tema dominado'); award(10 + ok * 5, 'Cierre del tema');
+        confetti(); if(bytaLove && bytaLove.celebrate) bytaLove.celebrate(ok === n ? '¡Dominaste ' + esc(l.title) + '! 🌟' : '¡Terminaste el tema! 💕', ok === n);
+        const nx = rutaNext();
+        qb.innerHTML = `<div class="ru-end"><div class="ru-stars" aria-label="${stars} de 3 estrellas">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+          <p>Acertaste <b>${ok} de ${n}</b>. Te lo vuelvo a preguntar en <b>${dias} día${dias > 1 ? 's' : ''}</b>: repasar justo cuando estás por olvidarte es lo que lo deja fijo.</p>
+          <div class="ru-ideas-card"><b>Lo que te llevás</b><ul>${T.ideas.map(x => '<li>' + rich(x) + '</li>').join('')}</ul></div>
+          <div class="ru-row"></div></div>`;
+        const row = qb.querySelector('.ru-end .ru-row');
+        if(nx && nx !== l){ const b = el('button', 'btn btn-primary', '▶ Siguiente tema: ' + esc(nx.title)); b.onclick = () => go('estudio', {mod:'prog2', lesson:nx.id}); row.appendChild(b); }
+        const b2 = el('button', 'btn btn-ghost', 'Volver a la ruta'); b2.onclick = () => { P2TAB = 'ts'; go('module', {mod:'prog2'}); }; row.appendChild(b2);
+        foot.innerHTML = '';
+      });
+    }
+  }
+  show();
+}
+
+/* ---------- el mapa de la ruta (arriba de la solapa TypeScript) ---------- */
+function rutaMapEl(){
+  const R = window.C8.P2RUTA || {}; const tops = rutaTopics(); if(!tops.length) return null;
+  const r = rutaLoad(), now = Date.now(), due = rutaDue(), nx = rutaNext();
+  const w = el('section', 'ru-map');
+  const doneN = tops.filter(l => r[l.id] && r[l.id].done).length;
+  w.innerHTML = `<div class="ru-map-h"><div><div class="ru-kicker">Tu ruta de estudio</div><h2>Aprendé Programación II paso a paso</h2>
+    <p>Cada tema es una sesión de unos 20 minutos: mirás, completás, ordenás, escribís y explicás. Después te lo repregunto justo antes de que se te olvide.</p></div>
+    <div class="ru-prog" aria-label="${doneN} de ${tops.length} temas"><b>${doneN}</b><span>de ${tops.length}</span></div></div><div class="ru-cta"></div><ol class="ru-path"></ol>`;
+  const cta = w.querySelector('.ru-cta');
+  if(due.length){ const b = el('button', 'btn btn-primary ru-big', `🔁 Repaso de hoy · ${due.length} tema${due.length > 1 ? 's' : ''} <small>unos 3 minutos</small>`); b.onclick = () => go('estudio', {mod:'prog2', lesson:'repaso'}); cta.appendChild(b); }
+  if(nx){ const started = r[nx.id] && r[nx.id].st && Object.keys(r[nx.id].st).length; const b = el('button', 'btn ' + (due.length ? 'btn-ghost' : 'btn-primary') + ' ru-big', `▶ ${started ? 'Seguir' : (doneN ? 'Siguiente' : 'Empezar')}: Tema ${tops.indexOf(nx) + 1} · ${esc(nx.title)}`); b.onclick = () => go('estudio', {mod:'prog2', lesson:nx.id}); cta.appendChild(b); }
+  else if(!due.length) cta.appendChild(el('div', 'ru-small', '¡Completaste toda la ruta! 🎓 Ahora toca repasar cuando te avise.'));
+  const path = w.querySelector('.ru-path');
+  tops.forEach((l, i) => { const s = r[l.id] || {}; const isDue = s.due && s.due <= now; const state = isDue ? 'due' : s.done ? 'done' : l === nx ? 'next' : (s.st && Object.keys(s.st).length ? 'started' : 'todo');
+    const li = el('li', 'ru-node ' + state);
+    const label = {due:'toca repasar', done:'dominado', next:'te toca', started:'empezado', todo:'pendiente'}[state];
+    li.innerHTML = `<button type="button" aria-label="Tema ${i + 1}: ${esc(l.title)} (${label})"><span class="dot">${isDue ? '🔁' : s.done ? '✔' : i + 1}</span><span class="nm">${esc(l.title.split(':')[0])}</span><span class="st">${s.stars ? '⭐'.repeat(s.stars) : label}</span></button>`;
+    li.querySelector('button').onclick = () => go('estudio', {mod:'prog2', lesson:l.id}); path.appendChild(li); });
+  return w;
+}
+
 function renderBlocks(root, blocks, m){
   blocks.forEach(b=>{
     const [type,...a]=b;
@@ -24135,7 +24583,10 @@ function renderBlocks(root, blocks, m){
     else if(type==='playground'){ root.appendChild(sqlPlayground(a[0])); }
     else if(type==='tool'){ root.appendChild(toolEl(a[0])); }
     else if(type==='sim'){ root.appendChild(simEl(a[0])); }
-    else if(type==='anim'){ root.appendChild(animEl(a[0])); }
+    else if(type==='anim'){ const ae=animEl(a[0]); root.appendChild(ae);
+      if((window.C8.P2RUTA||{})[a[0]]){ const row=el('div','ru-ahora'); const b=el('button','btn btn-primary btn-sm','✍️ Ahora vos: practicalo'); b.onclick=()=>{ S.etapa='completa'; go('estudio',{mod:'prog2',lesson:a[0]}); };
+        row.appendChild(el('span','','Mirar no alcanza: completá, ordená y escribí este mismo tema en la sesión de estudio.')); row.appendChild(b); root.appendChild(row);
+        ae.addEventListener('animdone',()=>row.classList.add('pulse')); } }
   });
 }
 function simEl(id){
@@ -26744,6 +27195,7 @@ function parseHash(){ const h=(location.hash||'').replace(/^#/,''); if(!h||h==='
   if(h.startsWith('l-')){ const [,mod,les]=h.split('-'); return {view:'lesson',mod,lesson:les}; }
   if(h.startsWith('m-')) return {view:'module',mod:h.slice(2)};
   if(h.startsWith('g-')) return {view:'game',game:h.slice(2)};
+  if(h.startsWith('e-')) return {view:'estudio',mod:'prog2',lesson:h.slice(2)};
   if(['games','focus','shop','ranking','assistant','contact','exam','progreso','builder','notas','utiles','taller','guia2p','visibilidad'].includes(h)) return {view:h};
   return {view:'home'}; }
 window.addEventListener('hashchange',()=>{ const p=parseHash(); if(p.view!==S.view||p.mod!==S.mod||p.lesson!==S.lesson||p.game!==S.game) go(p.view,p); });
