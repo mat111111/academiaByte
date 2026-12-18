@@ -56,6 +56,73 @@ pre.cx-on:focus-visible{outline:2px solid #7fd6ff;outline-offset:-2px}
 .cx-tg.on{opacity:1;border-color:#7fd6ff}
 .code-top .cx-tg + .code-copy{margin-left:6px}
 @media (max-width:720px){.cx-tip{font-size:.84rem}}
+
+/* ===== animaciones paso a paso ===== */
+.anim{margin:18px 0;border:1px solid var(--border);border-radius:var(--r);background:var(--surface);overflow:hidden}
+.anim:focus-visible{outline:2px solid #7fd6ff;outline-offset:2px}
+.anim-top{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border)}
+.anim-badge{font-size:.72rem;font-weight:800;background:color-mix(in srgb,#ff86a8 22%,transparent);color:var(--fg);border-radius:999px;padding:2px 9px}
+.anim-top b{font-size:.95rem;color:var(--fg)}
+.anim-body{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+.anim-code{margin:0;padding:10px 0;background:#0b0d1c;color:#e6eafc;font-family:var(--f-mono);font-size:.8rem;line-height:1.6;overflow:auto;max-height:225px}
+.anim-code .al{display:block;padding:0 12px 0 0;white-space:pre;border-left:3px solid transparent;transition:background .25s}
+.anim-code .al i{display:inline-block;width:2.4em;text-align:right;margin-right:10px;color:#5b6290;font-style:normal;user-select:none}
+.anim-code .al.cur{background:rgba(127,214,255,.16);border-left-color:#7fd6ff}
+.anim-stage-wrap.scrolls::after{content:'↔ deslizá';position:sticky;left:calc(100% - 80px);top:6px;display:inline-block;font-size:11px;color:var(--muted);background:var(--surface);padding:1px 6px;border-radius:6px}
+.anim-stage-wrap{position:relative;overflow:hidden;background:radial-gradient(circle at 30% 20%,color-mix(in srgb,var(--prog2) 10%,var(--bg)),var(--bg))}
+.anim-stage{position:absolute;left:0;top:0;width:640px;height:360px;transform-origin:0 0}
+.anim-svg{position:absolute;inset:0;width:640px;height:360px;pointer-events:none;overflow:visible}
+.anim-svg marker path{fill:var(--muted)}
+.aa line{stroke:var(--muted);stroke-width:1.6;stroke-dasharray:5 4}
+.aa text{fill:var(--muted);font-size:11px;font-family:var(--f-mono)}
+.ae{position:absolute;transition:left .45s cubic-bezier(.3,.7,.3,1),top .45s cubic-bezier(.3,.7,.3,1),opacity .35s,transform .35s,box-shadow .3s,background .3s;font-size:13px}
+.ae.born{opacity:0;transform:scale(.6)}
+.ae.out{opacity:0;transform:scale(.7)}
+.ae-box{background:var(--surface);border:1.5px solid var(--border2);border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.18);overflow:hidden}
+.ae-h{padding:5px 9px;font-weight:800;color:var(--fg);background:var(--surface2);display:flex;flex-direction:column}
+.ae-h small{font-weight:500;font-size:10.5px;color:var(--muted)}
+.ae-f{padding:4px 0}
+.ae-r{display:flex;justify-content:space-between;gap:8px;padding:2px 9px;font-family:var(--f-mono);font-size:11.5px;color:var(--fg-soft)}
+.ae-r b{color:var(--fg)}
+.ae-r.chg{animation:aeChg 1.1s ease}
+@keyframes aeChg{0%{background:color-mix(in srgb,#ffd166 60%,transparent)}100%{background:transparent}}
+.ae-r.hit{background:color-mix(in srgb,var(--ok) 22%,transparent)} .ae-r.miss{background:color-mix(in srgb,var(--bad) 18%,transparent);text-decoration:line-through;opacity:.75} .ae-r.new{} .ae-r.st{color:#ffd166}
+.ae-box.cls{border-color:color-mix(in srgb,var(--prog2) 70%,transparent)} .ae-box.cls .ae-h{background:color-mix(in srgb,var(--prog2) 22%,var(--surface2))}
+.ae-box.obj{border-color:#7fd6ff} .ae-box.obj .ae-h{background:color-mix(in srgb,#7fd6ff 18%,var(--surface2))}
+.ae-box.iface{border-style:dashed;border-color:#c9a7ff} .ae-box.iface .ae-h{background:color-mix(in srgb,#c9a7ff 16%,var(--surface2))}
+.ae-box.frame{border-color:#ffb86b} .ae-box.frame .ae-h{background:color-mix(in srgb,#ffb86b 18%,var(--surface2))}
+.ae-box.var .ae-h{background:color-mix(in srgb,#ffd166 18%,var(--surface2))}
+.ae-box.bad,.ae-chip.bad{border-color:var(--bad);box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 30%,transparent)}
+.ae-box.look{box-shadow:0 0 0 3px color-mix(in srgb,#ffd166 55%,transparent)}
+.ae-box.hit{box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 60%,transparent)}
+.ae-box.miss{opacity:.55}
+.ae-chip{padding:5px 11px;border-radius:999px;background:var(--surface2);border:1.5px solid var(--border2);font-family:var(--f-mono);font-weight:700;color:var(--fg);white-space:nowrap;box-shadow:0 4px 10px rgba(0,0,0,.15)}
+.ae-chip.num{border-color:#7fd6ff} .ae-chip.str{border-color:#9be38a} .ae-chip.ok{background:color-mix(in srgb,var(--ok) 20%,var(--surface2))} .ae-chip.dim{opacity:.35}
+.ae-chip.ref{border-color:#ffd166;background:color-mix(in srgb,#ffd166 20%,var(--surface2))} .ae-chip.err{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 22%,var(--surface2))} .ae-chip.tok{border-color:#c9a7ff}
+.ae-note{font-size:11.5px;color:var(--muted);text-align:center;line-height:1.35}
+.ae-note code{font-size:10.5px}
+.fx-shake{animation:aeShake .5s ease} .fx-flash{animation:aeFlash .9s ease} .fx-pop{animation:aePop .5s ease}
+@keyframes aeShake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+@keyframes aeFlash{0%{box-shadow:0 0 0 0 #ffd166}40%{box-shadow:0 0 0 6px color-mix(in srgb,#ffd166 50%,transparent)}100%{box-shadow:none}}
+@keyframes aePop{50%{transform:scale(1.12)}}
+.anim-con{position:absolute;left:68.75%;top:66.6%;width:29.7%;height:30.5%;background:#0b0d1c;border:1px solid var(--border2);border-radius:8px;padding:4px 8px;font-family:var(--f-mono);font-size:12px;color:#e6eafc;display:flex;flex-direction:column;z-index:2}
+.anim-con span{font-size:10px;color:#8c93b8;font-family:var(--f-body,inherit)}
+.anim-con div{overflow:auto;flex:1}
+.anim-con div div.new{animation:aeChg 1.2s ease}
+.anim-say{padding:10px 14px;min-height:3.2em;border-top:1px solid var(--border);color:var(--fg-soft);font-size:.92rem;line-height:1.5}
+.anim-ctl{display:flex;align-items:center;gap:6px;padding:0 14px 10px;flex-wrap:wrap}
+.anim-ctl button:not(.btn){background:var(--surface2);border:1px solid var(--border2);color:var(--fg);border-radius:8px;padding:4px 10px;cursor:pointer;font-size:.85rem}
+.anim-ctl button:disabled{opacity:.4;cursor:default}
+.anim-n{font-size:.78rem;color:var(--muted);margin-left:4px}
+.ab-speed{margin-left:auto}
+.anim-bar{height:3px;background:var(--surface2)} .anim-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7fd6ff,#ff86a8);transition:width .4s}
+.p2-anims{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin:8px 0 6px}
+.p2-an{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--surface);color:var(--fg-soft);cursor:pointer;text-align:left}
+.p2-an:hover{border-color:#ff86a8}
+.p2-an .n{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,#ff86a8 25%,transparent);font-weight:800;color:var(--fg);font-size:.8rem}
+.p2-an b{display:block;color:var(--fg);font-size:.86rem} .p2-an small{color:var(--muted);font-size:.74rem}
+@media (max-width:860px){.anim-code{max-height:170px;font-size:.74rem}}
+@media (prefers-reduced-motion:reduce){.ae,.anim-code .al,.anim-bar i{transition:none}.fx-shake,.fx-flash,.fx-pop,.ae-r.chg{animation:none}}
 </style></head><body>
 <title>Academia Byte</title>
 <meta name="claude:search" content="Plataforma para aprender a programar en español: cursos con lecciones, ejercicios que se corrigen solos, juegos, XP y ranking. Incluye a Byta, una tutora animada que hace preguntas, repasa lo que fallaste y enseña con IA, y un entrenador de Programación II en TypeScript con simulacros. Parecida a una academia online o a Duolingo para programación.">
@@ -22150,6 +22217,8 @@ window.C8.P2TS={lessons:[{"id":"ts1","ts":true,"title":"De C# a TypeScript: tipo
   m.name='Programación II';
   m.tagline='Tu cursada en TypeScript (clases, herencia, interfaces, enums, genéricos, excepciones, ABMC y servicios web) y las lecciones originales en C#: siempre con las trampas de las autoevaluaciones.';
   m.glossaryTs=window.C8.P2TS.glossary;
+  // cada tema trae su animación, justo después del primer ejemplo de código
+  window.C8.P2TS.lessons.forEach(function(l){ if(l.body.some(function(b){ return b[0]==='anim'; })) return; var i=-1; l.body.forEach(function(b,k){ if(i<0 && b[0]==='code') i=k; }); l.body.splice(i<0? l.body.length : i+1, 0, ['anim', l.id]); });
   window.C8.P2TS.lessons.forEach(function(l){ if(!m.lessons.some(function(x){ return x.id===l.id; })) m.lessons.push(l); });
 })();
 </script>
@@ -23292,6 +23361,11 @@ function renderModule(main){
       P2_PRACTICA.forEach(([k,ic,t,sub])=>{ const b=el('button','p2-pr',`<span class="ic">${ic}</span><span><b>${t}</b><small>${sub}</small></span>`); b.type='button';
         b.onclick=()=>{ if(bytaLove && bytaLove.tool) bytaLove.tool(k); else toast('Tocá a Byta (abajo a la derecha) para abrir las prácticas 💕'); }; pr.appendChild(b); });
       w.appendChild(pr);
+      w.appendChild(el('h3','p2-pr-h','Mirá cómo funciona 🎬'));
+      const an=el('div','p2-anims');
+      m.lessons.filter(l=>l.ts).forEach((l,i)=>{ const A=ANIM[l.id]; if(!A) return; const b=el('button','p2-an',`<span class="n">${i+1}</span><span><b>${esc(A.title)}</b><small>${esc(l.title)}</small></span>`); b.type='button';
+        b.onclick=()=>{ location.hash='#l-prog2-'+l.id; setTimeout(()=>{ const a=document.querySelector('.anim'); if(a){ a.scrollIntoView({block:'center', behavior:'smooth'}); a.focus({preventScroll:true}); } }, 500); }; an.appendChild(b); });
+      w.appendChild(an);
       w.appendChild(el('h3','','Temas'));
     }
   }
@@ -23654,6 +23728,398 @@ async function lexPdf(res){
 function mkBtn(label,cls,fn){ const b=el('button',cls,label); b.onclick=fn; return b; }
 
 /* ---------- renderizador de bloques ---------- */
+
+/* ================= ANIMACIONES PASO A PASO (Programación II) =================
+   Cada animación es una lista de PASOS. Un paso dice:
+     l: qué línea(s) del código se resaltan
+     s: qué explica Byta en ese momento
+     o: qué cambia en el dibujo, con operaciones cortitas:
+        ['+', id, props]        aparece un elemento (caja, ficha o nota)
+        ['=', id, props]        cambia algo (por ejemplo, se mueve: {x, y})
+        ['f', id, campo, valor, clase]   cambia (o agrega) una fila de una caja
+        ['-', id]               desaparece
+        ['o', texto]            se imprime en la consola
+        ['!', id, 'shake'|'flash'|'pop']  un efecto para llamar la atención
+        ['a', id, desde, hasta, etiqueta, clase]  una flecha
+   Para ir para atrás o saltar a cualquier paso, el dibujo se recalcula desde
+   el principio hasta ese paso (así nunca queda "desfasado"); las transiciones
+   de CSS hacen que los cambios se vean animados. */
+const ANIM = {};
+const ANIM_W = 640, ANIM_H = 360;
+function animState(A, k){
+  const st = {els: {}, order: [], arrows: {}, out: [], fx: {}, changed: {}};
+  for(let i = 0; i <= k && i < A.steps.length; i++){
+    const cur = i === k;
+    for(const op of (A.steps[i].o || [])){
+      const [t, id] = op;
+      if(t === '+'){ st.els[id] = Object.assign({id}, JSON.parse(JSON.stringify(op[2] || {}))); if(!st.order.includes(id)) st.order.push(id); if(cur) st.fx[id] = st.fx[id] || 'in'; }
+      else if(t === '=' && st.els[id]){ Object.assign(st.els[id], JSON.parse(JSON.stringify(op[2] || {}))); if(cur && op[2] && (op[2].t != null || op[2].txt != null || op[2].c != null)) st.fx[id] = st.fx[id] || 'flash'; }
+      else if(t === 'f' && st.els[id]){ const e = st.els[id]; e.f = e.f || []; const r = e.f.find(x => x[0] === op[2]); if(r){ r[1] = op[3]; r[2] = op[4] || ''; } else e.f.push([op[2], op[3], op[4] || '']); if(cur) (st.changed[id] = st.changed[id] || []).push(op[2]); }
+      else if(t === '-'){ delete st.els[id]; st.order = st.order.filter(x => x !== id); for(const a in st.arrows) if(st.arrows[a].from === id || st.arrows[a].to === id) delete st.arrows[a]; delete st.arrows[id]; }
+      else if(t === 'o'){ st.out.push({t: id, cur}); }
+      else if(t === '!'){ if(cur) st.fx[id] = op[2]; }
+      else if(t === 'a'){ st.arrows[id] = {from: op[2], to: op[3], label: op[4] || '', c: op[5] || ''}; }
+    }
+  }
+  return st;
+}
+function animEl(id){
+  const A = ANIM[id]; const w = el('div', 'anim');
+  if(!A){ w.appendChild(el('div', 'callout info', '<span>Animación no disponible.</span>')); return w; }
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  w.innerHTML = `<div class="anim-top"><span class="anim-badge">🎬 Animación</span><b>${esc(A.title)}</b></div>
+    <div class="anim-body"><pre class="anim-code" aria-label="Código de la animación"></pre>
+    <div class="anim-stage-wrap"><div class="anim-stage" aria-hidden="true"><svg class="anim-svg" viewBox="0 0 ${ANIM_W} ${ANIM_H}"><defs><marker id="ah-${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs></svg><div class="anim-con"><span>Consola</span><div></div></div></div></div></div>
+    <div class="anim-say" aria-live="polite"></div>
+    <div class="anim-ctl"><button class="ab-first" aria-label="Volver al principio">⏮</button><button class="ab-prev" aria-label="Paso anterior">◀</button><button class="ab-play btn btn-primary btn-sm">▶ Ver animación</button><button class="ab-next" aria-label="Paso siguiente">▶|</button><span class="anim-n"></span><button class="ab-speed" title="Velocidad">1×</button></div>
+    <div class="anim-bar"><i></i></div>`;
+  const code = w.querySelector('.anim-code'), stage = w.querySelector('.anim-stage'), svg = w.querySelector('svg'), con = w.querySelector('.anim-con div'), conBox = w.querySelector('.anim-con');
+  const say = w.querySelector('.anim-say'), nEl = w.querySelector('.anim-n'), bar = w.querySelector('.anim-bar i'), play = w.querySelector('.ab-play'), sp = w.querySelector('.ab-speed');
+  const lines = A.code.split('\n');
+  code.innerHTML = lines.map((l, i) => `<span class="al" data-n="${i + 1}"><i>${i + 1}</i>${highlight(l, 'ts') || ' '}</span>`).join('');
+  if(!A.steps.some(st => (st.o || []).some(op => op[0] === 'o'))) conBox.style.display = 'none';
+  if(A.con){ Object.assign(conBox.style, {left: A.con.x / ANIM_W * 100 + '%', top: A.con.y / ANIM_H * 100 + '%', width: A.con.w / ANIM_W * 100 + '%', height: A.con.h / ANIM_H * 100 + '%'}); }
+  // la escena se dibuja en 640×360 "lógicos" y se escala al ancho disponible
+  // en pantallas chicas no la achico de más (sería ilegible): si no entra, se desliza de costado
+  const fit = () => { const W = stage.parentNode.clientWidth; const sc = Math.max(W / ANIM_W, Math.min(1, 0.8)); stage.style.transform = 'scale(' + sc + ')'; stage.parentNode.style.height = (ANIM_H * sc) + 'px'; stage.parentNode.style.overflowX = sc > W / ANIM_W + 0.01 ? 'auto' : 'hidden'; stage.parentNode.classList.toggle('scrolls', sc > W / ANIM_W + 0.01); };
+  let k = -1, timer = 0, speed = 1; const nodes = {};
+  function boxHTML(e){
+    if(e.k === 'chip') return esc(e.txt ?? e.t ?? '');
+    if(e.k === 'note') return rich(e.t || '');
+    return (e.t ? `<div class="ae-h">${rich(e.t)}${e.sub ? `<small>${esc(e.sub)}</small>` : ''}</div>` : '') + (e.f && e.f.length ? '<div class="ae-f">' + e.f.map(r => `<div class="ae-r ${r[2] || ''}" data-k="${esc(r[0])}"><span>${rich(r[0])}</span>${r[1] !== '' && r[1] != null ? `<b>${esc(String(r[1]))}</b>` : ''}</div>`).join('') + '</div>' : '');
+  }
+  function render(animate){
+    const st = animState(A, k);
+    const step = A.steps[k] || {};
+    // código
+    const ls = [].concat(step.l || []);
+    code.querySelectorAll('.al').forEach(s => s.classList.toggle('cur', ls.includes(+s.dataset.n)));
+    const first = code.querySelector('.al.cur'); if(first && animate){ const t = first.offsetTop - code.clientHeight / 2 + first.offsetHeight; code.scrollTo({top: Math.max(0, t), behavior: reduce ? 'auto' : 'smooth'}); }
+    say.innerHTML = k < 0 ? (A.intro || 'Tocá ▶ y mirá qué hace el código, línea por línea.') : rich(step.s || '');
+    nEl.textContent = k < 0 ? A.steps.length + ' pasos' : 'Paso ' + (k + 1) + ' de ' + A.steps.length;
+    bar.style.width = ((k + 1) / A.steps.length * 100) + '%';
+    // elementos
+    for(const id in nodes) if(!st.els[id]){ const n = nodes[id]; delete nodes[id]; n.classList.add('out'); setTimeout(() => n.remove(), reduce ? 0 : 350); }
+    for(const id of st.order){
+      const e = st.els[id]; let n = nodes[id];
+      if(!n){ n = nodes[id] = el('div', ''); n.dataset.id = id; stage.appendChild(n);
+        if(e.from && nodes[e.from]){ n.style.left = nodes[e.from].style.left; n.style.top = nodes[e.from].style.top; void n.offsetWidth; } else if(animate && !reduce) n.classList.add('born'); }
+      n.className = 'ae ae-' + (e.k || 'box') + ' ' + (e.c || '') + (n.classList.contains('born') ? ' born' : '');
+      n.innerHTML = boxHTML(e);
+      n.style.left = e.x + 'px'; n.style.top = e.y + 'px'; if(e.w) n.style.width = e.w + 'px'; else n.style.width = '';
+      if(animate && !reduce){
+        const fx = st.fx[id]; if(fx && fx !== 'in'){ n.classList.remove('fx-shake', 'fx-flash', 'fx-pop'); void n.offsetWidth; n.classList.add('fx-' + fx); }
+        (st.changed[id] || []).forEach(name => { const r = n.querySelector('.ae-r[data-k="' + CSS.escape(name) + '"]'); if(r) r.classList.add('chg'); });
+        if(n.classList.contains('born')) requestAnimationFrame(() => requestAnimationFrame(() => n.classList.remove('born')));
+      }
+    }
+    // consola
+    con.innerHTML = st.out.map(o => `<div class="${o.cur && animate ? 'new' : ''}">${esc(o.t)}</div>`).join('');
+    con.scrollTop = con.scrollHeight;
+    // flechas (cuando los elementos ya tienen su lugar)
+    clearTimeout(render.at);
+    const drawArrows = () => {
+      svg.querySelectorAll('g').forEach(g => g.remove());
+      for(const aid in st.arrows){
+        const a = st.arrows[aid], A1 = nodes[a.from], B1 = nodes[a.to]; if(!A1 || !B1) continue;
+        const r1 = {x: A1.offsetLeft, y: A1.offsetTop, w: A1.offsetWidth, h: A1.offsetHeight}, r2 = {x: B1.offsetLeft, y: B1.offsetTop, w: B1.offsetWidth, h: B1.offsetHeight};
+        const c1 = {x: r1.x + r1.w / 2, y: r1.y + r1.h / 2}, c2 = {x: r2.x + r2.w / 2, y: r2.y + r2.h / 2};
+        const clip = (r, c, o) => { const dx = o.x - c.x, dy = o.y - c.y; const sx = dx ? (r.w / 2 + 4) / Math.abs(dx) : 1e9, sy = dy ? (r.h / 2 + 4) / Math.abs(dy) : 1e9; const s = Math.min(sx, sy, 1); return {x: c.x + dx * s, y: c.y + dy * s}; };
+        const p1 = clip(r1, c1, c2), p2 = clip(r2, c2, c1);
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'aa ' + a.c);
+        g.innerHTML = `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" marker-end="url(#ah-${id})"/>` + (a.label ? `<text x="${(p1.x + p2.x) / 2 + 4}" y="${(p1.y + p2.y) / 2 - 4}">${esc(a.label)}</text>` : '');
+        svg.appendChild(g);
+      }
+    };
+    drawArrows(); render.at = setTimeout(drawArrows, reduce ? 0 : 460);
+    w.querySelector('.ab-prev').disabled = k < 0; w.querySelector('.ab-first').disabled = k < 0; w.querySelector('.ab-next').disabled = k >= A.steps.length - 1;
+  }
+  const go = (n, animate) => { k = Math.max(-1, Math.min(A.steps.length - 1, n)); render(animate !== false); if(animate !== false && timer && typeof bytaCfg === 'function' && bytaCfg().voice && A.steps[k]) bytaSpeak(A.steps[k].s); };
+  const stop = () => { clearTimeout(timer); timer = 0; play.textContent = k >= A.steps.length - 1 ? '↺ Ver de nuevo' : '▶ Seguir'; };
+  const tick = () => { if(k >= A.steps.length - 1){ stop(); return; } go(k + 1); const s = A.steps[k]; const words = String(s.s || '').replace(/<[^>]+>/g, '').split(/\s+/).length;
+    timer = setTimeout(tick, Math.max(2200, 900 + words * 230) / speed); };
+  play.onclick = () => { if(timer){ stop(); return; } if(k >= A.steps.length - 1) go(-1, false); play.textContent = '⏸ Pausa'; timer = 1; tick(); };
+  w.querySelector('.ab-next').onclick = () => { stop(); go(k + 1); };
+  w.querySelector('.ab-prev').onclick = () => { stop(); go(k - 1); };
+  w.querySelector('.ab-first').onclick = () => { stop(); go(-1); play.textContent = '▶ Ver animación'; };
+  sp.onclick = () => { speed = speed === 1 ? 0.6 : speed === 0.6 ? 1.6 : 1; sp.textContent = (speed === 0.6 ? '0,6' : speed === 1.6 ? '1,6' : '1') + '×'; sp.title = speed < 1 ? 'Más lento' : speed > 1 ? 'Más rápido' : 'Velocidad normal'; };
+  w.tabIndex = 0; w.setAttribute('aria-label', 'Animación: ' + A.title + '. Flechas izquierda y derecha para moverte paso a paso.');
+  w.addEventListener('keydown', e => { if(e.target.closest('button')) return; if(e.key === 'ArrowRight'){ e.preventDefault(); stop(); go(k + 1); } else if(e.key === 'ArrowLeft'){ e.preventDefault(); stop(); go(k - 1); } else if(e.key === ' '){ e.preventDefault(); play.click(); } });
+  requestAnimationFrame(() => { fit(); render(false); });
+  try{ new ResizeObserver(fit).observe(w); }catch(e){ addEventListener('resize', fit); }
+  // si la sacás de la pantalla, se pausa sola
+  try{ new IntersectionObserver(es => es.forEach(x => { if(!x.isIntersecting && timer) stop(); })).observe(w); }catch(e){}
+  return w;
+}
+
+/* ---- las 10 escenas (una por tema de TypeScript) ---- */
+(function(){
+const S = (l, s, ...o) => ({l, s, o});
+const C = s => s.replace(/^\n/, '').replace(/\n\s*$/, '');
+
+/* 1. Tipos */
+ANIM.ts1 = {title: 'Las variables son cajitas con etiqueta', intro: 'Una variable es una cajita con nombre. En TypeScript, además, tiene una <b>etiqueta</b> que dice qué puede guardar.',
+code: C(`
+let edad: number = 20;
+const nombre = "Mati";
+edad = "veinte";
+console.log(7 / 2);
+type Id = number | string;
+function mostrar(id: Id): string {
+  if (typeof id === "number") return "N° " + id;
+  return "Código " + id.toUpperCase();
+}
+console.log(mostrar(42));
+console.log(mostrar("ab7"));
+`), steps: [
+  S(1, '<code>let</code> crea una cajita llamada <b>edad</b>. La etiqueta <code>number</code> dice que solo puede guardar números. Adentro queda 20.', ['+','edad',{x:30,y:30,w:150,t:'edad',sub:'let · number',f:[['valor','20']],c:'var'}]),
+  S(2, '<code>const</code> crea otra cajita, <b>nombre</b>. Nadie escribió el tipo: TypeScript lo <b>deduce</b> mirando el valor ("Mati" es un texto). Con const, la cajita queda cerrada 🔒.', ['+','nombre',{x:30,y:130,w:150,t:'nombre 🔒',sub:'const · string (deducido)',f:[['valor','"Mati"']],c:'var'}]),
+  S(3, 'Intentamos meter el texto "veinte" en <b>edad</b>…', ['+','ch',{k:'chip',x:250,y:50,txt:'"veinte"',c:'str'}]),
+  S(3, '❌ ¡No entra! La etiqueta dice <code>number</code> y "veinte" es un texto. Esto lo frena el <b>compilador</b>, antes de que el programa se ejecute.', ['=','ch',{x:190,y:50}], ['!','edad','shake'], ['=','edad',{c:'var bad'}]),
+  S(4, 'En TypeScript hay un solo tipo de número, así que <code>7 / 2</code> da <b>3.5</b> (en C# con enteros daba 3).', ['-','ch'], ['=','edad',{c:'var'}], ['o','3.5']),
+  S(5, '<code>type Id = number | string</code> crea una etiqueta que acepta <b>dos tipos</b>: la barra | se lee "o".', ['+','id',{x:230,y:150,w:170,t:'Id',sub:'tipo (no guarda valores)',f:[['puede ser','number'],['o','string']],c:'iface'}]),
+  S([10,6], 'Llamamos a <code>mostrar(42)</code>: se arma una cajita temporal para el parámetro <b>id</b>, con 42 adentro.', ['+','fr',{x:230,y:30,w:170,t:'mostrar( )',sub:'se está ejecutando',f:[['id','42']],c:'frame'}]),
+  S(7, '<code>typeof id</code> pregunta qué hay <i>de verdad</i> en la cajita: un <b>number</b>. Entonces entra por el primer camino.', ['f','fr','typeof id','"number" ✔','hit']),
+  S(7, 'Devuelve "N° 42" y la cajita temporal desaparece: terminó la función.', ['o','N° 42'], ['-','fr']),
+  S([11,6], 'Ahora <code>mostrar("ab7")</code>: id guarda un texto.', ['+','fr2',{x:230,y:30,w:170,t:'mostrar( )',sub:'se está ejecutando',f:[['id','"ab7"']],c:'frame'}]),
+  S(7, 'typeof da <b>"string"</b>: no es number, así que <b>salta</b> esa línea.', ['f','fr2','typeof id','"string" ✘','miss']),
+  S(8, 'En esta línea TypeScript ya sabe que id es un texto, por eso te deja usar <code>toUpperCase()</code>. Devuelve "Código AB7".', ['o','Código AB7'], ['-','fr2'])
+]};
+
+/* 2. Clases y objetos */
+ANIM.ts2 = {title: 'La clase es el molde; new fabrica objetos', intro: 'Vas a ver cómo <code>new</code> usa el molde (la clase) para fabricar objetos, y qué guarda cada uno.',
+code: C(`
+class Cuenta {
+  static cantidad = 0;
+  #saldo = 0;
+  constructor(public titular: string, inicial: number) {
+    Cuenta.cantidad++;
+    this.depositar(inicial);
+  }
+  depositar(monto: number): void {
+    if (monto <= 0) return;
+    this.#saldo += monto;
+  }
+}
+const c1 = new Cuenta("Ana", 500);
+const c2 = new Cuenta("Leo", 0);
+c2.depositar(-50);
+`), steps: [
+  S(1, 'La <b>clase</b> Cuenta es un molde: todavía no hay ninguna cuenta, solo la receta de cómo son.', ['+','K',{x:20,y:20,w:180,t:'Cuenta',sub:'clase (molde)',f:[['constructor(…)',''],['depositar(monto)','']],c:'cls'}]),
+  S(2, '<code>static cantidad</code> vive <b>en la clase</b>, no en cada objeto: hay una sola, compartida.', ['f','K','static cantidad','0','st']),
+  S(13, '<code>new Cuenta("Ana", 500)</code>: el molde fabrica un objeto nuevo…', ['+','o1',{from:'K',x:260,y:20,w:170,t:'objeto Cuenta',sub:'en memoria',f:[['titular',''],['#saldo 🔒','0']],c:'obj'}]),
+  S(4, '…y se ejecuta el <b>constructor</b>. Como dice <code>public titular</code>, guarda "Ana" en el objeto.', ['f','o1','titular','"Ana"']),
+  S(5, '<code>Cuenta.cantidad++</code> suma 1 en la clase: ya hay 1 cuenta.', ['f','K','static cantidad','1','st']),
+  S([6,10], '<code>this.depositar(500)</code>: <code>this</code> es <b>este objeto</b>. Suma 500 a su #saldo.', ['f','o1','#saldo 🔒','500']),
+  S(13, '<code>c1</code> no ES el objeto: guarda una <b>flecha</b> (una referencia) que apunta a él.', ['+','v1',{k:'chip',x:300,y:150,txt:'c1',c:'ref'}], ['a','r1','v1','o1','apunta a']),
+  S(14, 'Otro <code>new</code>: otro objeto, con <b>sus propios</b> datos. Titular "Leo".', ['+','o2',{from:'K',x:450,y:20,w:170,t:'objeto Cuenta',sub:'en memoria',f:[['titular','"Leo"'],['#saldo 🔒','0']],c:'obj'}], ['+','v2',{k:'chip',x:510,y:150,txt:'c2',c:'ref'}], ['a','r2','v2','o2','apunta a']),
+  S(5, 'La clase cuenta 2. Fijate: cantidad no está en ningún objeto, está en el molde.', ['f','K','static cantidad','2','st']),
+  S(9, 'depositar(0): el <code>if</code> ve que 0 no es positivo y hace <code>return</code>: no cambia nada.', ['!','o2','flash']),
+  S([15,9], '<code>c2.depositar(-50)</code>: -50 no pasa el control. El saldo sigue en 0. Así protege el objeto sus datos.', ['!','o2','shake']),
+  S(3, 'Y como <code>#saldo</code> es privado de verdad 🔒, nadie de afuera puede hacer <code>c2.#saldo = 1000000</code>. La única puerta es depositar.', ['+','n',{k:'note',x:250,y:220,w:180,t:'❌ <code>c2.#saldo = 1000000</code> no se puede desde afuera'}])
+]};
+
+/* 3. Herencia y polimorfismo */
+ANIM.ts3 = {title: '¿Qué método se ejecuta? Se busca de abajo hacia arriba', intro: 'Vas a ver cómo TypeScript <b>busca</b> un método: empieza en la clase del objeto y, si no lo encuentra, sube a la madre.',
+code: C(`
+class Empleado {
+  constructor(public nombre: string) {}
+  describir(): string { return this.nombre + ": $" + this.sueldo(); }
+  sueldo(): number { return 0; }
+}
+class Fijo extends Empleado {
+  sueldo(): number { return 800; }
+}
+class Gerente extends Fijo {
+  override sueldo(): number { return super.sueldo() * 2; }
+}
+const g = new Gerente("Sol");
+console.log(g.describir());
+`), con: {x: 440, y: 255, w: 190, h: 95}, steps: [
+  S([1,5], 'Empleado es la clase de arriba de todo: tiene <code>describir()</code> y <code>sueldo()</code>.', ['+','E',{x:30,y:10,w:190,t:'Empleado',sub:'clase madre',f:[['constructor(nombre)',''],['describir()',''],['sueldo() → 0','']],c:'cls'}]),
+  S(6, '<code>Fijo extends Empleado</code>: Fijo <b>hereda</b> todo y <b>reemplaza</b> sueldo.', ['+','F',{x:30,y:150,w:190,t:'Fijo',sub:'hereda de Empleado',f:[['sueldo() → 800','']],c:'cls'}], ['a','h1','F','E','hereda']),
+  S(9, 'Gerente hereda de Fijo y vuelve a reemplazar sueldo.', ['+','G',{x:30,y:262,w:190,t:'Gerente',sub:'hereda de Fijo',f:[['sueldo() → super × 2','']],c:'cls'}], ['a','h2','G','F','hereda']),
+  S(12, '<code>new Gerente("Sol")</code>: Gerente no tiene constructor… se busca hacia arriba: Fijo tampoco… <b>Empleado sí</b>. Guarda nombre = "Sol".', ['+','g',{from:'G',x:300,y:150,w:150,t:'g',sub:'objeto Gerente',f:[['nombre','"Sol"']],c:'obj'}], ['a','es','g','G','es un'], ['=','E',{c:'cls look'}]),
+  S(13, '<code>g.describir()</code>: ¿Gerente tiene describir? <b>No</b>. ¿Fijo? <b>No</b>. ¿Empleado? <b>Sí</b> → se ejecuta ese.', ['=','E',{c:'cls hit'}], ['=','G',{c:'cls miss'}], ['=','F',{c:'cls miss'}]),
+  S(3, 'Adentro, <code>this.sueldo()</code>. ¡Atención! <code>this</code> es <b>g</b>, un Gerente: la búsqueda <b>vuelve a empezar desde Gerente</b>, no desde Empleado.', ['=','E',{c:'cls'}], ['=','F',{c:'cls'}], ['=','G',{c:'cls hit'}], ['!','g','pop']),
+  S(10, 'Gerente sí tiene sueldo → se ejecuta el suyo. Esto es <b>polimorfismo</b>: decide la clase del objeto real.', ['f','G','sueldo() → super × 2','', 'hit']),
+  S(10, '<code>super.sueldo()</code> pide la versión de la <b>madre directa</b>, Fijo: devuelve 800.', ['=','G',{c:'cls'}], ['=','F',{c:'cls hit'}], ['+','ch',{k:'chip',x:250,y:180,txt:'800',c:'num'}]),
+  S(10, '800 × 2 = <b>1600</b>: eso devuelve el sueldo del Gerente.', ['=','F',{c:'cls'}], ['=','ch',{txt:'1600',x:250,y:285}]),
+  S([3,13], 'describir arma el texto y console.log lo muestra.', ['-','ch'], ['o','Sol: $1600'])
+]};
+
+/* 4. Interfaces y tipado estructural */
+ANIM.ts4 = {title: 'Interfaz = contrato; vale la forma, no el nombre', intro: 'Una interfaz es una lista de requisitos. TypeScript revisa si cada objeto <b>tiene la forma</b> pedida.',
+code: C(`
+interface Imprimible {
+  imprimir(): string;
+}
+class Libro implements Imprimible {
+  constructor(public titulo: string) {}
+  imprimir(): string { return "📕 " + this.titulo; }
+}
+const cupon = { imprimir: () => "Cupón 2x1" };
+const caja = { abrir: () => "📦" };
+const cosas: Imprimible[] = [new Libro("Clean Code"), cupon];
+// const mal: Imprimible = caja;   ❌
+for (const c of cosas) console.log(c.imprimir());
+`), steps: [
+  S([1,3], 'La interfaz <b>Imprimible</b> es un contrato con un solo requisito: tener <code>imprimir()</code> que devuelva un texto. No tiene código.', ['+','I',{x:220,y:10,w:200,t:'Imprimible',sub:'interfaz (contrato)',f:[['☐ imprimir(): string','']],c:'iface'}]),
+  S([4,7], 'Libro dice <code>implements Imprimible</code> y cumple: tiene imprimir.', ['+','L',{x:20,y:130,w:170,t:'objeto Libro',sub:'"Clean Code"',f:[['titulo','"Clean Code"'],['imprimir()','']],c:'obj'}]),
+  S(8, '<code>cupon</code> es un objeto suelto: <b>no dice implements</b> nada, pero tiene imprimir.', ['+','P',{x:235,y:130,w:170,t:'cupon',sub:'objeto suelto',f:[['imprimir()','']],c:'obj'}]),
+  S(9, '<code>caja</code> también es un objeto suelto, pero tiene <code>abrir()</code>, no imprimir.', ['+','X',{x:450,y:130,w:170,t:'caja',sub:'objeto suelto',f:[['abrir()','']],c:'obj'}]),
+  S(10, 'TypeScript compara la <b>forma</b> de Libro con el contrato: ✔ tiene imprimir.', ['f','L','✔ cumple','','hit'], ['a','k1','L','I','cumple']),
+  S(10, 'El cupón también ✔. Aunque nunca nombró a Imprimible, tiene la forma pedida. Esto es el <b>tipado estructural</b>.', ['f','P','✔ cumple','','hit'], ['a','k2','P','I','cumple']),
+  S(11, 'La caja ✘ no tiene imprimir: si la quisieras guardar como Imprimible, <b>no compila</b>.', ['f','X','✘ no cumple','','miss'], ['!','X','shake']),
+  S(12, 'El for recorre <code>cosas</code> y a cada una le pide imprimir: las dos saben hacerlo.', ['o','📕 Clean Code'], ['!','L','pop']),
+  S(12, '…y la segunda vuelta usa el imprimir del cupón.', ['o','Cupón 2x1'], ['!','P','pop'])
+]};
+
+/* 5. Enums */
+ANIM.ts5 = {title: 'Cómo se numera un enum solo', intro: 'Mirá cómo cada valor del enum recibe su número y cómo funciona el "camino de vuelta".',
+code: C(`
+enum Estado { Pendiente, Pagado, Enviado = 10, Entregado }
+console.log(Estado.Pagado);
+console.log(Estado.Entregado);
+console.log(Estado[0]);
+console.log(Estado[Estado.Enviado]);
+`), steps: [
+  S(1, 'Un enum es una lista fija de nombres. Si no les ponés número, <b>arrancan en 0</b>.', ['+','T',{x:30,y:20,w:220,t:'Estado',sub:'enum',f:[['Pendiente','0','new']],c:'cls'}]),
+  S(1, 'Pagado no tiene número: vale <b>el anterior + 1</b> = 1.', ['f','T','Pagado','1','new']),
+  S(1, 'Enviado tiene un número explícito: <b>10</b>.', ['f','T','Enviado','10','new']),
+  S(1, 'Entregado sigue desde el último: 10 + 1 = <b>11</b> (no 3).', ['f','T','Entregado','11','new']),
+  S(1, 'TypeScript además arma el <b>camino de vuelta</b> (mapeo inverso): de número a nombre.', ['+','R',{x:330,y:20,w:200,t:'camino de vuelta',sub:'número → nombre',f:[['0','Pendiente'],['1','Pagado'],['10','Enviado'],['11','Entregado']],c:'iface'}], ['a','m','T','R','también']),
+  S(2, '<code>Estado.Pagado</code> va del nombre al número.', ['o','1'], ['f','T','Pagado','1','hit']),
+  S(3, '<code>Estado.Entregado</code>: 11.', ['o','11'], ['f','T','Pagado','1'], ['f','T','Entregado','11','hit']),
+  S(4, '<code>Estado[0]</code> usa el camino de vuelta: número → nombre.', ['o','Pendiente'], ['f','T','Entregado','11'], ['f','R','0','Pendiente','hit']),
+  S(5, 'Ida y vuelta: Estado.Enviado es 10, y Estado[10] vuelve a "Enviado". Por eso el objeto del enum tiene el <b>doble</b> de claves (8).', ['o','Enviado'], ['f','R','0','Pendiente'], ['f','R','10','Enviado','hit'], ['f','T','Enviado','10','hit'])
+]};
+
+/* 6. Genéricos */
+ANIM.ts6 = {title: 'Pila<T>: un molde que sirve para cualquier tipo', intro: '<b>T</b> es un hueco para un tipo. Cuando creás la pila, elegís qué va en ese hueco.',
+code: C(`
+class Pila<T> {
+  private items: T[] = [];
+  apilar(x: T): void { this.items.push(x); }
+  desapilar(): T | undefined { return this.items.pop(); }
+}
+const p = new Pila<string>();
+p.apilar("a");
+p.apilar("b");
+p.apilar("c");
+console.log(p.desapilar());
+p.apilar(5);
+`), steps: [
+  S([1,5], 'La clase Pila tiene un <b>hueco de tipo</b>, T. Todavía no se sabe qué va a guardar.', ['+','K',{x:20,y:20,w:190,t:'Pila&lt;T&gt;',sub:'clase genérica',f:[['T','?'],['apilar(x: T)',''],['desapilar(): T','']],c:'cls'}]),
+  S(6, '<code>new Pila&lt;string&gt;()</code>: ahora <b>T = string</b>. Esta pila solo acepta textos.', ['+','P',{from:'K',x:300,y:20,w:150,t:'p',sub:'Pila<string>',f:[['T','string']],c:'obj'}], ['+','base',{k:'note',x:300,y:300,w:150,t:'— fondo de la pila —'}]),
+  S([7,3], 'apilar("a"): entra arriba de todo.', ['+','a',{k:'chip',x:350,y:255,txt:'"a"',c:'str'}]),
+  S([8,3], 'apilar("b"): se pone <b>encima</b> de "a".', ['+','b',{k:'chip',x:350,y:215,txt:'"b"',c:'str'}]),
+  S([9,3], 'apilar("c"): encima de todo. Como una pila de platos.', ['+','c',{k:'chip',x:350,y:175,txt:'"c"',c:'str'}]),
+  S([10,4], 'desapilar() saca <b>el último que entró</b> (el de arriba): "c".', ['=','c',{x:470,y:280}], ['o','c']),
+  S(11, 'apilar(5): 5 es un número, y esta pila es de string…', ['-','c'], ['+','n',{k:'chip',x:200,y:170,txt:'5',c:'num'}]),
+  S(11, '❌ <b>No compila</b>: T es string y 5 no es un string. Por eso un genérico es mejor que <code>any</code>: el compilador recuerda el tipo.', ['=','n',{x:260}], ['!','n','shake'], ['=','n',{c:'num bad'}])
+]};
+
+/* 7. Colecciones: filter, map, reduce */
+ANIM.ts7 = {title: 'filter, map y reduce, elemento por elemento', intro: 'Mirá cómo cada método recorre el arreglo: <b>filter</b> deja pasar, <b>map</b> transforma y <b>reduce</b> junta todo en un valor.',
+code: C(`
+const notas = [7, 10, 4, 8, 2];
+const aprobadas = notas.filter(n => n >= 6);
+const dobles = aprobadas.map(n => n * 2);
+const suma = dobles.reduce((acc, n) => acc + n, 0);
+console.log(suma);
+`), steps: (() => {
+  const xs = [7, 10, 4, 8, 2], st = [];
+  st.push(S(1, 'Un arreglo de 5 notas, cada una en su casillero (posiciones 0 a 4).', ...xs.map((v, i) => ['+', 'n' + i, {k:'chip', x:30 + i * 60, y:30, txt:String(v), c:'num'}]), ['+','L1',{k:'note',x:340,y:34,w:100,t:'notas'}]));
+  let j = 0;
+  xs.forEach((v, i) => { const ok = v >= 6;
+    st.push(S(2, '<code>filter</code> le pregunta a ' + v + ': ¿' + v + ' >= 6? ' + (ok ? '<b>Sí</b> → pasa a aprobadas.' : '<b>No</b> → queda afuera.'), ...(ok ? [['+', 'a' + j, {from:'n' + i, k:'chip', x:30 + j * 60, y:120, txt:String(v), c:'num ok'}]] : []), ['!', 'n' + i, ok ? 'pop' : 'shake'], ['=', 'n' + i, {c: ok ? 'num' : 'num dim'}]));
+    if(ok) j++; });
+  st[st.length - 1].o.push(['+','L2',{k:'note',x:340,y:124,w:100,t:'aprobadas'}]);
+  const ap = xs.filter(v => v >= 6);
+  ap.forEach((v, i) => st.push(S(3, '<code>map</code> transforma cada aprobada: ' + v + ' × 2 = <b>' + v * 2 + '</b>. Siempre sale un arreglo del <b>mismo largo</b>.', ['+', 'd' + i, {from:'a' + i, k:'chip', x:30 + i * 60, y:210, txt:String(v * 2), c:'num ok'}], ...(i === ap.length - 1 ? [['+','L3',{k:'note',x:340,y:214,w:100,t:'dobles'}]] : []))));
+  st.push(S(4, '<code>reduce</code> arranca con un acumulador <b>acc = 0</b>…', ['+','acc',{x:420,y:280,w:140,t:'acc',f:[['vale','0']],c:'var'}]));
+  let acc = 0; ap.forEach((v, i) => { const prev = acc; acc += v * 2; st.push(S(4, '…y le suma cada elemento: ' + prev + ' + ' + v * 2 + ' = <b>' + acc + '</b>.', ['f','acc','vale',String(acc)], ['!', 'd' + i, 'pop'])); });
+  st.push(S(5, 'Al final, reduce devuelve el acumulador: <b>' + acc + '</b>. Ninguno de los tres métodos cambió el arreglo original.', ['o', String(acc)]));
+  return st; })(), con: {x: 440, y: 20, w: 190, h: 90}};
+
+/* 8. Excepciones */
+ANIM.ts8 = {title: 'El error sube hasta que alguien lo atrapa', intro: 'Cada función que se llama se apila arriba de la anterior. Un <code>throw</code> hace que el error <b>suba</b> por esa pila hasta un catch.',
+code: C(`
+function nivel3(x: number): number {
+  if (x < 0) throw new Error("negativo");
+  return x * 2;
+}
+function nivel2(x: number): number {
+  return nivel3(x) + 1;
+}
+try {
+  console.log(nivel2(-5));
+} catch (e) {
+  console.log("atrapado: " + (e as Error).message);
+} finally {
+  console.log("fin");
+}
+`), steps: [
+  S(8, 'El programa entra al <b>try</b>: si algo falla adentro, el catch está esperando abajo.', ['+','m',{x:40,y:270,w:220,t:'programa principal',sub:'dentro del try',f:[['catch','esperando…']],c:'frame'}]),
+  S([9,5], 'Llama a nivel2(-5): se <b>apila</b> encima.', ['+','n2',{x:40,y:180,w:220,t:'nivel2',sub:'x = -5',f:[['está en','return nivel3(x) + 1']],c:'frame'}]),
+  S([6,1], 'nivel2 llama a nivel3(-5): otra caja más arriba.', ['+','n3',{x:40,y:90,w:220,t:'nivel3',sub:'x = -5',f:[],c:'frame'}]),
+  S(2, '-5 < 0 → <code>throw</code>: aparece un <b>error</b>. La función se corta en seco: el <code>return x * 2</code> nunca se ejecuta.', ['+','err',{k:'chip',x:300,y:100,txt:'💥 Error("negativo")',c:'err'}], ['!','n3','shake']),
+  S(2, 'nivel3 no tiene try/catch, así que el error <b>sube</b> y nivel3 se cierra.', ['-','n3'], ['=','err',{y:190}]),
+  S(6, 'nivel2 tampoco lo atrapa: <b>se corta</b> (el "+ 1" nunca se suma) y el error sigue subiendo.', ['!','n2','shake']),
+  S(10, 'Llega al programa principal, que estaba en un try: el <b>catch lo atrapa</b> ✔.', ['-','n2'], ['=','err',{y:280}], ['f','m','catch','atrapó el error ✔','hit']),
+  S(11, '<code>e</code> es el error que llegó; su <code>.message</code> es "negativo".', ['o','atrapado: negativo'], ['-','err']),
+  S(13, '<code>finally</code> se ejecuta <b>siempre</b>, haya habido error o no.', ['o','fin'], ['!','m','pop'])
+]};
+
+/* 9. ABMC */
+ANIM.ts9 = {title: 'Alta, baja y modificación en un repositorio', intro: 'Un Map hace de "tabla": cada fila tiene un <b>id</b> y un nombre. Mirá cómo cambia con cada operación.',
+code: C(`
+const repo = new Map<number, string>();
+let sig = 1;
+function alta(nombre: string): number {
+  repo.set(sig, nombre);
+  return sig++;
+}
+alta("Alfajor");
+alta("Chicle");
+repo.set(1, "Alfajor XL");
+repo.delete(2);
+alta("Turrón");
+console.log([...repo.keys()].join(","));
+`), steps: [
+  S(1, 'El repositorio arranca vacío: es nuestra "tabla" de productos.', ['+','T',{x:30,y:20,w:240,t:'repo',sub:'Map<number, string>  ·  la "tabla"',f:[],c:'cls'}]),
+  S(2, '<code>sig</code> guarda el próximo id que se va a usar.', ['+','s',{x:330,y:20,w:120,t:'sig',f:[['vale','1']],c:'var'}]),
+  S([7,4], '<b>ALTA</b> (en SQL, INSERT): alta("Alfajor") guarda la fila 1 → "Alfajor".', ['f','T','id 1','"Alfajor"','new']),
+  S(5, '<code>return sig++</code> devuelve 1 y <b>después</b> suma: sig pasa a 2.', ['f','s','vale','2']),
+  S([8,4,5], 'Otra alta: fila 2 → "Chicle", y sig pasa a 3.', ['f','T','id 2','"Chicle"','new'], ['f','s','vale','3']),
+  S(9, '<b>MODIFICACIÓN</b> (en SQL, UPDATE): repo.set(1, …) sobre un id que ya existe <b>reemplaza</b> el valor.', ['f','T','id 1','"Alfajor XL"','hit']),
+  S(10, '<b>BAJA</b> (en SQL, DELETE): se borra la fila 2.', ['f','T','id 2','borrada','miss'], ['!','T','shake']),
+  S(10, '(La fila desaparece de la tabla).', ['=','T',{f:[['id 1','"Alfajor XL"','']]}]),
+  S([11,4,5], 'Alta de "Turrón": usa <b>sig = 3</b>. El id 2 <b>no se reutiliza</b>: así nadie confunde un producto viejo con uno nuevo.', ['f','T','id 3','"Turrón"','new'], ['f','s','vale','4']),
+  S(12, '<b>CONSULTA</b> (en SQL, SELECT): los ids que quedaron son 1 y 3.', ['o','1,3'])
+]};
+
+/* 10. Asincronía */
+ANIM.ts10 = {title: 'El orden real: síncrono → promesas → timers', intro: 'JavaScript tiene <b>dos filas de espera</b>. Mirá en qué orden se atiende cada cosa.',
+code: C(`
+console.log("A");
+setTimeout(() => console.log("B"), 0);
+Promise.resolve().then(() => console.log("C"));
+console.log("D");
+`), con: {x: 470, y: 20, w: 160, h: 150}, steps: [
+  S(null, 'A la izquierda, lo que se está ejecutando <b>ahora</b>. En el medio, la fila de las <b>promesas</b> (microtareas). A la derecha, la fila de los <b>timers</b> (macrotareas).', ['+','st',{x:20,y:20,w:130,t:'Ejecutando ahora',f:[],c:'frame'}], ['+','mi',{x:170,y:20,w:130,t:'Fila de promesas',sub:'microtareas · VIP',f:[],c:'iface'}], ['+','ma',{x:320,y:20,w:130,t:'Fila de timers',sub:'macrotareas',f:[],c:'cls'}]),
+  S(1, 'Línea 1, síncrona: se ejecuta ya.', ['o','A']),
+  S(2, '<code>setTimeout(…, 0)</code> <b>no</b> ejecuta ahora: deja la tarea B esperando en la fila de los timers, aunque diga 0 ms.', ['+','B',{k:'chip',x:340,y:110,txt:'log("B")',c:'tok'}]),
+  S(3, 'La promesa ya está resuelta, pero su <code>then</code> tampoco corre ahora: C va a la fila de las <b>promesas</b>.', ['+','C',{k:'chip',x:190,y:110,txt:'log("C")',c:'tok'}]),
+  S(4, 'Línea 4, síncrona: se ejecuta ya.', ['o','D']),
+  S(null, 'Se terminó el código síncrono. Ahora el <b>event loop</b> mira las filas: la de <b>promesas va primero</b>, siempre.', ['!','mi','pop']),
+  S(3, 'C pasa a ejecutarse.', ['=','C',{x:40,y:110}], ['o','C']),
+  S(null, 'Recién cuando la fila de promesas queda vacía, atiende un timer.', ['-','C'], ['!','ma','pop']),
+  S(2, 'B se ejecuta último, aunque se haya pedido antes que C. Orden final: A, D, C, B. (Lo que sigue a un <code>await</code> también va a la fila de promesas).', ['=','B',{x:40,y:110}], ['o','B'])
+]};
+})();
+
 function renderBlocks(root, blocks, m){
   blocks.forEach(b=>{
     const [type,...a]=b;
@@ -23669,6 +24135,7 @@ function renderBlocks(root, blocks, m){
     else if(type==='playground'){ root.appendChild(sqlPlayground(a[0])); }
     else if(type==='tool'){ root.appendChild(toolEl(a[0])); }
     else if(type==='sim'){ root.appendChild(simEl(a[0])); }
+    else if(type==='anim'){ root.appendChild(animEl(a[0])); }
   });
 }
 function simEl(id){
