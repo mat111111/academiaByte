@@ -5,7 +5,7 @@
      se sirve al toque desde la copia guardada y se actualiza en segundo plano
      ("stale-while-revalidate").
    - Nunca guarda las llamadas a Supabase (ranking): esas tienen que ser en vivo. */
-const CACHE = 'academia-byte-v3';
+const CACHE = 'academia-byte-v4';
 const PRECACHE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
