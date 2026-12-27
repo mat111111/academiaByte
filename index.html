@@ -22641,13 +22641,14 @@ const SECTIONS = [
   { title: 'Programación', items: ['taller','guia2p'], mods: ['python','cpp','java','jsts','go','rust'] },
   { title: 'Web y datos', mods: ['web','api','bd','sql','eda','git'] },
   { title: 'Redes y seguridad', mods: ['redes','ciber','kali','forense'] },
-  { title: 'Tu tecnicatura (UTN)', mods: ['matematica','programacion','prog2','probest','ayso','organizacion'] },
+  { title: 'Tu tecnicatura (UTN)', items: ['cursada'], mods: ['matematica','programacion','prog2','probest','ayso','organizacion'] },
   { title: 'Idiomas', mods: ['ingles','ruso'] },
   { title: 'Más temas', mods: ['robotica','robia','estudio'] },
   { title: 'Herramientas', items: ['builder','progreso','exam','games','shop','ranking','assistant','utiles'] },
   { title: 'Cuenta', items: ['contact'] }
 ];
 const FEAT = {
+  cursada:{label:'Cursada: C# y bases de datos',c:'programacion',icon:'terminal'},
   taller:{label:'Taller de programación',c:'programacion',icon:'terminal'}, guia2p:{label:'Guía 2° parcial',c:'programacion',icon:'book'}, home:{label:'Inicio',c:'brand',icon:'home'}, builder:{label:'Armá tu personaje',c:'juegos',icon:'star'}, games:{label:'Juegos',c:'juegos',icon:'game'},
   exam:{label:'Simulacros',c:'brand',icon:'exam'}, progreso:{label:'Mi progreso',c:'estudio',icon:'chart'},
   focus:{label:'Enfoque',c:'brand',icon:'timer'}, shop:{label:'Tienda',c:'ranking',icon:'shop'},
@@ -23248,6 +23249,7 @@ function ntBind(w){
 
 /* ================= ROUTER ================= */
 function go(view, p){
+  if(view==='cursada'){ location.href='cursada/'; return; }   // es una página aparte, en la carpeta cursada/
   p=p||{}; S.view=view; S.mod=p.mod||S.mod; S.lesson=p.lesson||null; S.game=p.game||null;
   if(S.standalone){ try{
     if(view==='home') location.hash='home';
@@ -23386,6 +23388,7 @@ function renderHome(main){
   w.appendChild(accCard());
   // tarjetas de herramientas (no son módulos)
   const FEATCARD={
+    cursada:['Cursada: C# y bases de datos', 'Programación II en C# y Base de Datos I: el código se ejecuta y se corrige solo, con reto semanal y simulacro.', 'Abrir'],
     builder:['Armá tu personaje', 'Pixel-art estilo RPG: elegí cara, túnica, arma y escudo. Gratis.', (BLD?BLD.faces.length:0)+' caras'],
     games:['Juegos', GAMES.length+' juegos jugables con su código explicado.', Object.keys(S.prog.games).length+' ganados'],
     focus:['Enfoque', 'Pomodoro personalizable y lista de tareas con fechas.', fmtStudy(S.prog.studyMin)+' estudiados'],
