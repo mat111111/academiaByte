@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi Kiosco</title>
+<style>
+body{margin:0;font:16px/1.5 'Segoe UI',system-ui,sans-serif;background:#f3efe6;color:#22302b}
+header{background:#1f5c4a;color:#fff;padding:1.2rem 1.5rem}h1{margin:0;font-size:1.5rem}
+main{max-width:1000px;margin:auto;padding:1.5rem;display:grid;grid-template-columns:1.4fr 1fr;gap:1.5rem}
+section{background:#fff;border:1px solid #ddd5c4;border-radius:10px;padding:1rem 1.25rem}h2{margin:0 0 .75rem;font-size:1.1rem}
+table{width:100%;border-collapse:collapse}th,td{padding:.45rem .4rem;border-bottom:1px solid #eee7d8;text-align:left}td.n{text-align:right;font-variant-numeric:tabular-nums}
+form{display:grid;gap:.6rem}input,select,button{font:inherit;padding:.5rem .6rem;border:1px solid #b9b19e;border-radius:7px;background:#fff}
+button{background:#1f5c4a;color:#fff;border-color:#1f5c4a;font-weight:600;cursor:pointer}button:hover{background:#174537}
+#mensaje{min-height:1.5rem;font-weight:600;margin:0;grid-column:1/-1}.mal{color:#a3281e}.bien{color:#1f5c4a}.poco{color:#a3281e;font-weight:700}
+@media(max-width:760px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><h1>Mi Kiosco</h1></header>
+<main>
+<p id="mensaje" role="status"></p>
+<section><h2>Productos</h2><table><thead><tr><th>Nombre</th><th>Precio</th><th>Stock</th></tr></thead><tbody id="productos"></tbody></table></section>
+<div style="display:grid;gap:1.5rem;align-content:start">
+<section><h2>Vender</h2><form id="vender"><select name="idProducto" aria-label="Producto"></select><input name="cantidad" type="number" min="1" value="1" aria-label="Cantidad"><select name="promo" aria-label="Promoción"><option value="">Sin promo</option><option value="2x1">2x1</option><option value="10%">10% de descuento</option></select><button>Cobrar</button></form></section>
+<section><h2>Producto nuevo</h2><form id="nuevo"><input name="nombre" placeholder="Nombre" required aria-label="Nombre"><input name="precio" type="number" placeholder="Precio" required aria-label="Precio"><input name="stock" type="number" placeholder="Stock" required aria-label="Stock"><button>Agregar</button></form></section>
+<section><h2>Más vendidos</h2><table><tbody id="ranking"></tbody></table></section>
+</div>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

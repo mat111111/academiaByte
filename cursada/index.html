@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' blob: data:">
+<title>Cursada</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-180.png"><meta name="apple-mobile-web-app-title" content="Cursada"><meta name="description" content="Programación II en C# y Base de Datos I, con ejercicios que se corrigen solos.">
+<link rel="stylesheet" href="estilos/app.css">
+<script src="tema.js"></script>
+</head>
+<body>
+<button id="menu" type="button" aria-controls="lado" aria-expanded="false">Menú</button>
+<nav id="lado" aria-label="Secciones"></nav>
+<main id="vista" tabindex="-1"></main>
+<div id="aviso" role="status" aria-live="polite"></div>
+<script src="vendor/monaco/vs/loader.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
