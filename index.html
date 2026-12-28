@@ -729,6 +729,22 @@ pre.src .fn{color:#7fd6ff}
 .rank-info span{font-size:.76rem;color:var(--muted)}
 .rank-xp{font-family:var(--f-display);font-weight:700;color:var(--brand);font-variant-numeric:tabular-nums;flex:none}
 .rank-empty{text-align:center;color:var(--muted);padding:40px 20px}
+.cfg-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px 18px;margin-top:16px}
+.cfg-card h3{margin:0 0 6px;font-size:1.08rem}
+.cfg-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 0;border-top:1px solid var(--border);cursor:pointer}
+.cfg-card>.cfg-row:first-of-type{border-top:0}
+.cfg-tx{display:flex;flex-direction:column;gap:2px;min-width:0} .cfg-tx small{color:var(--fg-soft);font-size:.84rem;line-height:1.4}
+.cfg-sw{appearance:none;-webkit-appearance:none;flex:none;width:46px;height:26px;border-radius:99px;background:var(--surface2);border:1px solid var(--border2);position:relative;cursor:pointer;transition:background .18s}
+.cfg-sw::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .18s}
+.cfg-sw:checked{background:var(--contacto);border-color:var(--contacto)} .cfg-sw:checked::after{transform:translateX(20px)}
+.cfg-sw:focus-visible{outline:2px solid var(--brand);outline-offset:2px} .cfg-sw:disabled{opacity:.45;cursor:default}
+.cfg-sel{flex:none;padding:6px 10px;border-radius:10px;border:1px solid var(--border2);background:var(--surface2);color:var(--fg);font:inherit;font-size:.88rem}
+.cfg-sub{margin-left:14px;padding-left:12px;border-left:2px solid var(--border)} .cfg-sub.off{opacity:.5}
+.cfg-help{color:var(--fg-soft);font-size:.88rem;margin:4px 0 10px;line-height:1.5}
+.cfg-tools{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px} .cfg-foot{margin-top:18px}
+body.byta-off .byta-fab,body.byta-off .byta-say,body.byta-off .byta-panel{display:none!important}
+@media (prefers-reduced-motion:reduce){.cfg-sw,.cfg-sw::after{transition:none}}
+.rank-estado{margin-top:14px} .rank-sql{margin-top:8px} .rank-sql summary{cursor:pointer;font-weight:700} .rank-sql pre{background:#0b0d1c;color:#e6eafc;padding:10px 12px;border-radius:10px;font-family:var(--f-mono);font-size:.74rem;overflow-x:auto;margin:8px 0;white-space:pre}
 
 /* ===== ASSISTANT ===== */
 .chat{display:flex;flex-direction:column;gap:12px;margin-top:16px}
@@ -22367,17 +22383,25 @@ const SUPABASE_KEY = "sb_publishable_29Z3WLqq4N2cZ-oV96lRBQ_WZ0XNoi4";   // la c
 const CONTACT_EMAIL = "matiasborinelli@gmail.com";  // (opcional) tu email para mostrar en Contacto
 /* ======================================================================= */
 const SUPA = (SUPABASE_URL && SUPABASE_KEY) ? { url: SUPABASE_URL.replace(/\/+$/,''), key: SUPABASE_KEY } : null;
+/* Lo último que respondió Supabase, para que el ranking pueda explicar por qué no ve a nadie */
+const SUPA_LAST={write:null, read:null};
+async function supaWhy(r){ let d=''; try{ const j=await r.json(); d=(j&&(j.message||j.hint||j.details))||''; }catch(e){} return {ok:false,status:r.status,detail:d}; }
 async function supaUpsert(row){
-  if(!SUPA) return;
-  try{ await fetch(SUPA.url+'/rest/v1/ranking', { method:'POST',
+  if(!SUPA) return null;
+  try{ const r=await fetch(SUPA.url+'/rest/v1/ranking', { method:'POST',
     headers:{ 'apikey':SUPA.key, 'Authorization':'Bearer '+SUPA.key, 'Content-Type':'application/json', 'Prefer':'resolution=merge-duplicates,return=minimal' },
-    body: JSON.stringify([row]) }); }catch(e){}
+    body: JSON.stringify([row]) });
+    SUPA_LAST.write = r.ok ? {ok:true,status:r.status} : await supaWhy(r); }
+  catch(e){ SUPA_LAST.write={ok:false,status:0,detail:String(e&&e.message||e)}; }
+  return SUPA_LAST.write;
 }
 async function supaList(){
   if(!SUPA) return null;
   try{ const r=await fetch(SUPA.url+'/rest/v1/ranking?select=*&order=xp.desc&limit=50',
     { headers:{ 'apikey':SUPA.key, 'Authorization':'Bearer '+SUPA.key } });
-    if(!r.ok) return null; return await r.json(); }catch(e){ return null; }
+    if(!r.ok){ SUPA_LAST.read=await supaWhy(r); return null; }
+    const rows=await r.json(); SUPA_LAST.read={ok:true,status:r.status,n:rows.length}; return rows; }
+  catch(e){ SUPA_LAST.read={ok:false,status:0,detail:String(e&&e.message||e)}; return null; }
 }
 function clientId(){ let id=LS.get('c8_cid',null); if(!id){ id='u'+Math.random().toString(36).slice(2)+Date.now().toString(36); LS.set('c8_cid',id); } return id; }
 async function supaInsert(tabla, row){
@@ -22533,6 +22557,8 @@ async function initCaps(){
   try{ S.db = await window.claude?.use?.('db'); }catch(e){}
   try{ S.sample = await window.claude?.use?.('sample'); }catch(e){}
   if(S.user){ try{ S.uid = await S.user.id(); }catch(e){} try{ S.isWriter = !!(await S.user.can?.('data.write')); }catch(e){ S.isWriter=true; } }
+  // dentro de claude.ai, si el artifact no tiene base propia, se usa el mismo ranking que GitHub (Supabase)
+  if(!S.db && SUPA && !S.useSupa){ S.useSupa = true; S.uid = S.uid || clientId(); }
   // cargar progreso remoto propio (persistente entre dispositivos)
   if(S.db && S.uid){
     try{
@@ -22662,7 +22688,7 @@ const SECTIONS = [
   { title: 'Idiomas', mods: ['ingles','ruso'] },
   { title: 'Más temas', mods: ['robotica','robia','estudio'] },
   { title: 'Herramientas', items: ['builder','progreso','exam','games','shop','ranking','assistant','utiles'] },
-  { title: 'Cuenta', items: ['contact'] }
+  { title: 'Cuenta', items: ['config','contact'] }
 ];
 const FEAT = {
   cursada:{label:'Cursada: C# y bases de datos',c:'programacion',icon:'terminal'},
@@ -22671,7 +22697,7 @@ const FEAT = {
   focus:{label:'Enfoque',c:'brand',icon:'timer'}, shop:{label:'Tienda',c:'ranking',icon:'shop'},
   ranking:{label:'Ranking',c:'ranking',icon:'trophy'}, assistant:{label:'Asistente',c:'sql',icon:'spark'},
   utiles:{label:'Utilidades para el estudio',c:'estudio',icon:'book'}, notas:{label:'Mis notas',c:'estudio',icon:'book'},
-  contact:{label:'Contacto',c:'contacto',icon:'mail'}
+  contact:{label:'Contacto',c:'contacto',icon:'mail'}, config:{label:'Configuración',c:'contacto',icon:'gear'}
 };
 /* Reordena los módulos según SECTIONS y agrega los no listados a "Más temas" */
 (function reorderMods(){
@@ -22700,7 +22726,7 @@ function saveHidden(h){ try{ localStorage.setItem('ab_hidden',JSON.stringify(h))
 let GLOBAL_HIDDEN={secs:[],items:[]};
 function normHidden(h){ const ok=a=>Array.isArray(a)?a.filter(x=>typeof x==='string'):[]; return {secs:ok(h&&h.secs), items:ok(h&&h.items)}; }
 function isSecHidden(sec){ return !!sec.title && (hiddenPrefs().secs.includes(sec.title) || GLOBAL_HIDDEN.secs.includes(sec.title)); }
-function isItemHidden(id){ return id!=='home' && (hiddenPrefs().items.includes(id) || GLOBAL_HIDDEN.items.includes(id)); }
+function isItemHidden(id){ return id!=='home' && id!=='config' && (hiddenPrefs().items.includes(id) || GLOBAL_HIDDEN.items.includes(id)); }
 let VIS_SERVER=false;   // true si la página la sirve tu servidor (Docker) y existe /api/visibilidad
 let VIS_ADMIN=null;     // {usuario} si hay sesión de admin iniciada, si no null
 async function fetchGlobalHidden(){
@@ -22803,7 +22829,7 @@ function refreshMe(){
 }
 function renderMobileNav(){
   let m=$('#mnav'); if(!m){ m=el('nav','mnav'); m.id='mnav'; document.body.appendChild(m); }
-  const items=[{id:'home',label:'Inicio',c:'brand',icon:'home'},{id:'mod:redes',label:'Cursos',c:'sql',icon:'book'},{id:'games',label:'Juegos',c:'juegos',icon:'game'},{id:'ranking',label:'Ranking',c:'ranking',icon:'trophy'},{id:'contact',label:'Contacto',c:'contacto',icon:'mail'}];
+  const items=[{id:'home',label:'Inicio',c:'brand',icon:'home'},{id:'mod:redes',label:'Cursos',c:'sql',icon:'book'},{id:'games',label:'Juegos',c:'juegos',icon:'game'},{id:'ranking',label:'Ranking',c:'ranking',icon:'trophy'},{id:'config',label:'Ajustes',c:'contacto',icon:'gear'}];
   m.innerHTML='';
   items.forEach(n=>{ const b=el('button'); b.style.setProperty('--c','var(--'+n.c+')');
     const active = (n.id==='mod:redes' && (S.view==='module'||S.view==='lesson')) || currentNavId()===n.id;
@@ -23299,6 +23325,7 @@ function go(view, p){
   else if(view==='utiles') renderUtiles(main);
   else if(view==='builder') renderBuilder(main);
   else if(view==='contact') renderContact(main);
+  else if(view==='config') renderConfig(main);
   else if(view==='taller') renderTaller(main);
   else if(view==='guia2p') renderGuia2p(main);
   else if(view==='estudio') renderEstudio(main);
@@ -26221,7 +26248,10 @@ async function renderRanking(main){
   if(rankMode==='arena'){ return renderArenaRank(list); }
   let rows=[];
   if(S.db){ try{ const snap=await S.db.collection('ranking').orderBy('xp','desc').limit(50).get(); rows=snap.docs.map(d=>({id:d.id,...d.data()})); }catch(e){} }
-  else if(S.useSupa){ const data=await supaList(); if(data && data.length) rows=data.map(d=>({id:d.id,nick:d.nick,avatar:d.avatar,xp:d.xp,level:d.level,lessons:d.lessons,study:d.study||0})); }
+  else if(S.useSupa){
+    const li0=levelInfo(S.prog.xp);   // me sumo antes de leer: así aparezco y de paso pruebo que se pueda escribir
+    if(S.uid) await supaUpsert({ id:S.uid, nick:(S.prog.nick||'Anónimo').slice(0,24), avatar:S.prog.avatar, xp:S.prog.xp, level:li0.level, lessons:doneLessonsCount(), study:S.prog.studyMin||0, updated:new Date().toISOString() });
+    const data=await supaList(); list.before(rankEstado(data)); if(data && data.length) rows=data.map(d=>({id:d.id,nick:d.nick,avatar:d.avatar,xp:d.xp,level:d.level,lessons:d.lessons,study:d.study||0})); }
   // asegurar que yo aparezco
   const li=levelInfo(S.prog.xp);
   if(S.uid && !rows.find(r=>r.id===S.uid)) rows.push({id:S.uid, nick:S.prog.nick||'Vos', avatar:S.prog.avatar, xp:S.prog.xp, level:li.level, lessons:doneLessonsCount(), study:S.prog.studyMin||0});
@@ -26243,6 +26273,35 @@ async function renderRanking(main){
     row.appendChild(el('div','rank-info',`<b>${esc(r.nick||'Anónimo')}${mine?' <span style="color:var(--brand);font-size:.7rem">(vos)</span>':''}</b><span>Nivel ${r.level||levelInfo(r.xp).level} · ${TITLES[Math.min((r.level||1)-1,TITLES.length-1)]} · ${r.lessons||0} lecciones</span>`));
     row.appendChild(el('div','rank-xp', rankMode==='study' ? fmtStudy(r.study||0) : (r.xp||0)+' XP'));
     list.appendChild(row); });
+}
+
+/* Una línea arriba de la tabla que dice de dónde salen los datos, o por qué no se ve a nadie más */
+const RANK_SQL=`create table if not exists public.ranking (
+  id text primary key, nick text, avatar text,
+  xp int default 0, level int default 1, lessons int default 0, study int default 0,
+  updated timestamptz default now()
+);
+alter table public.ranking enable row level security;
+create policy "ranking: leer" on public.ranking for select to anon using (true);
+create policy "ranking: sumarse" on public.ranking for insert to anon with check (true);
+create policy "ranking: actualizar" on public.ranking for update to anon using (true) with check (true);`;
+function rankEstado(data){
+  const R=SUPA_LAST.read||{}, W=SUPA_LAST.write||{};
+  const box=(kind,ic,html,sql)=>{ const d=el('div','callout '+kind+' rank-estado',`<span class="ci">${ICON(ic)}</span><span>${html}</span>`);
+    if(sql){ const det=el('details','rank-sql','<summary>Cómo arreglarlo en Supabase</summary><p>Entrá a supabase.com → tu proyecto → <b>SQL Editor</b>, pegá esto y tocá <b>Run</b>. Si alguna política ya existe, ese renglón da error y lo podés saltear.</p>');
+      const pre=el('pre','',esc(RANK_SQL)); det.appendChild(pre); const cp=el('button','btn btn-sm','Copiar SQL'); cp.onclick=()=>doCopy(RANK_SQL,cp); det.appendChild(cp); d.lastChild.appendChild(det); }
+    return d; };
+  if(!R.ok){
+    if(R.status===0) return box('warn','info','No me pude conectar con el ranking compartido (Supabase): ¿hay internet? Por ahora te muestro solo a vos.<br><small>'+esc(R.detail||'')+'</small>');
+    if(R.status===404||/PGRST205|does not exist|schema cache/i.test(R.detail||'')) return box('warn','info','El ranking compartido no anda porque en Supabase <b>no existe la tabla <code>ranking</code></b>. Por eso solo te ves a vos.',true);
+    if(R.status===401||R.status===403) return box('warn','info','Supabase no deja <b>leer</b> el ranking con la clave pública (HTTP '+R.status+'). Falta una política de lectura. Por eso solo te ves a vos.<br><small>'+esc(R.detail||'')+'</small>',true);
+    return box('warn','info','El ranking compartido respondió con un error (HTTP '+R.status+'). Por eso solo te ves a vos.<br><small>'+esc(R.detail||'')+'</small>',true);
+  }
+  const otros=(data||[]).filter(r=>r.id!==S.uid).length, yo=(data||[]).some(r=>r.id===S.uid);
+  if(!yo && W.ok===false) return box('warn','info','Supabase no deja <b>guardar</b> tu puntaje (HTTP '+W.status+(W.detail?': '+esc(W.detail):'')+'), así que nadie te ve a vos. '+(otros?'Sí se ven los demás.':'Y tampoco aparece nadie más.'),true);
+  if(!data.length) return box('warn','info','Supabase acepta tu puntaje pero <b>no devuelve ninguna fila</b>, ni siquiera la tuya: casi seguro falta la política de lectura (SELECT) para el rol <code>anon</code>.',true);
+  if(!otros) return box('info','info','El ranking compartido funciona, pero <b>por ahora sos el único</b>: aparecen las personas que abren la página publicada (mat111111.github.io/academiaByte) y suman XP. Pasales el link a tus compañeros. Ojo: cada navegador o dispositivo cuenta como un jugador distinto.');
+  return box('tip','trophy','Ranking compartido: <b>'+data.length+' jugadores</b>, se actualiza cada vez que entrás.');
 }
 
 async function renderArenaRank(list){
@@ -26356,6 +26415,75 @@ function renderBuilder(main){
   drawPreview(); renderOptions(); syncUse();
 }
 
+/* ================= CONFIGURACIÓN (#config) =================
+   Todo se guarda en este navegador (localStorage), igual que el progreso:
+   - Byta: ab_byta_cfg.off apaga a la mascota (no se ve, no habla, no suena).
+   - Solapas: la misma lista que usa #visibilidad en modo "solo en este navegador" (ab_hidden).
+   Configuración e Inicio nunca se pueden ocultar, para no quedarte sin forma de volver. */
+function bytaApplyOff(){ const off=!!bytaCfg().off; document.body.classList.toggle('byta-off',off);
+  if(off){ try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} try{ bytaBabbleStop(); }catch(e){} } }
+function cfgSwitch(label, help, on, onChange){
+  const l=el('label','cfg-row'); const tx=el('span','cfg-tx','<b>'+label+'</b>'+(help?'<small>'+help+'</small>':''));
+  const c=el('input'); c.type='checkbox'; c.className='cfg-sw'; c.checked=on; c.setAttribute('role','switch');
+  c.onchange=()=>onChange(c.checked); l.append(tx,c); return l; }
+function renderConfig(main){
+  main.appendChild(topbar('Configuración','contacto'));
+  const v=el('section','view'); v.style.setProperty('--c','var(--contacto)'); const w=el('div','wrap cfg');
+  w.appendChild(el('div','sec-head','<h2>Configuración</h2><p>Elegí qué querés ver mientras estudiás. Se guarda en este navegador: en otro dispositivo lo configurás aparte.</p>'));
+
+  // --- Byta ---
+  const by=el('div','cfg-card'); by.appendChild(el('h3','','💕 Byta'));
+  const opts=el('div','cfg-sub');
+  const paintOpts=()=>{ opts.classList.toggle('off',!!bytaCfg().off); opts.querySelectorAll('input,select').forEach(i=>i.disabled=!!bytaCfg().off); };
+  by.appendChild(cfgSwitch('Mostrar a Byta','La ayudante que te saluda, te hace preguntas y te avisa cuándo repasar. Si la apagás no aparece, no habla y no hace ruido.',!bytaCfg().off,on=>{ bytaCfgSet({off:!on}); bytaApplyOff(); paintOpts(); toast(on?'Byta volvió 💕':'Byta está apagada'); }));
+  const talk=el('label','cfg-row'); talk.appendChild(el('span','cfg-tx','<b>Cuánto habla</b><small>Los globitos que aparecen solos.</small>'));
+  const sel=el('select','cfg-sel'); [['all','Todo'],['important','Solo lo importante'],['none','Solo si le hablo yo']].forEach(([k,t])=>{ const o=el('option','',t); o.value=k; sel.appendChild(o); });
+  sel.value=bytaCfg().talk||'all'; sel.onchange=()=>bytaCfgSet({talk:sel.value}); talk.appendChild(sel); opts.appendChild(talk);
+  opts.appendChild(cfgSwitch('Sonidos','Los efectos cuando acertás, te equivocás o subís de nivel.',bytaCfg().sfx!==false,on=>bytaCfgSet({sfx:on})));
+  opts.appendChild(cfgSwitch('Voz','Que lea en voz alta lo que dice.',!!bytaCfg().voice,on=>bytaCfgSet({voice:on})));
+  by.appendChild(opts); paintOpts(); w.appendChild(by);
+
+  // --- Solapas ---
+  const so=el('div','cfg-card'); so.appendChild(el('h3','','🗂️ Solapas del menú'));
+  so.appendChild(el('p','cfg-help','Destildá lo que no usás y desaparece del menú y del Inicio. Podés apagar una sección entera o solo algunas solapas.'));
+  const tools=el('div','cfg-tools'); const all=el('button','btn btn-sm','Mostrar todo'); const none=el('button','btn btn-sm','Ocultar todo'); tools.append(all,none); so.appendChild(tools);
+  const lists=el('div','cfg-secs'); so.appendChild(lists);
+  const toggle=(key,val,show)=>{ const x=hiddenPrefs(); x[key]=x[key].filter(t=>t!==val); if(!show) x[key].push(val); saveHidden({secs:x.secs,items:x.items}); renderRail(); };
+  const paintSecs=()=>{ lists.innerHTML=''; const h=hiddenPrefs();
+    SECTIONS.forEach(sec=>{ if(!sec.title) return;
+      const items=sectionNavItems(sec).filter(n=>n.id!=='config'); if(!items.length) return;
+      const lockedSec=GLOBAL_HIDDEN.secs.includes(sec.title);
+      const box=el('div','vis-sec'); const lab=el('label','vis-sec-h'); const cb=el('input'); cb.type='checkbox';
+      cb.checked=!h.secs.includes(sec.title)&&!lockedSec; cb.disabled=lockedSec;
+      lab.append(cb, el('span','', esc(sec.title)+(lockedSec?' <small class="vis-lock">(oculta para todos)</small>':''))); box.appendChild(lab);
+      const list=el('div','vis-items'); if(!cb.checked) list.classList.add('off');
+      cb.onchange=()=>{ toggle('secs',sec.title,cb.checked); list.classList.toggle('off',!cb.checked); };
+      items.forEach(n=>{ const locked=GLOBAL_HIDDEN.items.includes(n.id);
+        const l=el('label','vis-it'); l.style.setProperty('--c','var(--'+n.c+')');
+        const c=el('input'); c.type='checkbox'; c.checked=!h.items.includes(n.id)&&!locked; c.disabled=locked;
+        c.onchange=()=>toggle('items',n.id,c.checked);
+        l.append(c, el('span','dot'), el('span','', esc(n.label)+(locked?' <small class="vis-lock">(para todos)</small>':''))); list.appendChild(l); });
+      box.appendChild(list); lists.appendChild(box); }); };
+  all.onclick=()=>{ saveHidden({secs:[],items:[]}); renderRail(); paintSecs(); };
+  none.onclick=()=>{ saveHidden({secs:SECTIONS.filter(x=>x.title&&x.title!=='Cuenta').map(x=>x.title),items:[]}); renderRail(); paintSecs(); };
+  paintSecs();
+  so.appendChild(el('p','cfg-help','Inicio y Configuración siempre quedan, para que puedas volver a prender todo.'));
+  w.appendChild(so);
+
+  // --- Barra del menú ---
+  const ra=el('div','cfg-card'); ra.appendChild(el('h3','','📐 Barra del menú'));
+  const rr=el('div','cfg-tools');
+  [['left','A la izquierda'],['right','A la derecha'],['hidden','Escondida (se abre con un botón)']].forEach(([k,t])=>{ const b=el('button','btn btn-sm'+(railPref()===k?' btn-primary':''),t);
+    b.onclick=()=>{ setRailPref(k); rr.querySelectorAll('button').forEach(x=>x.classList.toggle('btn-primary',x===b)); }; rr.appendChild(b); });
+  ra.appendChild(rr); w.appendChild(ra);
+
+  // --- más ---
+  const mas=el('div','cfg-tools cfg-foot');
+  const adm=el('button','btn btn-sm btn-ghost','Ocultar para todos los visitantes (administrador)'); adm.onclick=()=>go('visibilidad');
+  const ct=el('button','btn btn-sm btn-ghost','✉️ Contacto'); ct.onclick=()=>go('contact');
+  mas.append(adm,ct); w.appendChild(mas);
+  v.appendChild(w); main.appendChild(v);
+}
 function renderContact(main){
   main.appendChild(topbar('Contacto','contacto'));
   const v=el('section','view'); v.style.setProperty('--c','var(--contacto)'); const w=el('div','wrap');
@@ -27331,7 +27459,7 @@ function parseHash(){ const h=(location.hash||'').replace(/^#/,''); if(!h||h==='
   if(h.startsWith('m-')) return {view:'module',mod:h.slice(2)};
   if(h.startsWith('g-')) return {view:'game',game:h.slice(2)};
   if(h.startsWith('e-')) return {view:'estudio',mod:'prog2',lesson:h.slice(2)};
-  if(['games','focus','shop','ranking','assistant','contact','exam','progreso','builder','notas','utiles','taller','guia2p','visibilidad'].includes(h)) return {view:h};
+  if(['games','focus','shop','ranking','assistant','contact','config','exam','progreso','builder','notas','utiles','taller','guia2p','visibilidad'].includes(h)) return {view:h};
   return {view:'home'}; }
 window.addEventListener('hashchange',()=>{ const p=parseHash(); if(p.view!==S.view||p.mod!==S.mod||p.lesson!==S.lesson||p.game!==S.game) go(p.view,p); });
 function lastNav(){ try{ const r=JSON.parse(localStorage.getItem('ab_nav')||'null'); if(r&&r.view) return r; }catch(e){} return null; }
@@ -28064,7 +28192,7 @@ function bytaSfxPlay(ctx, dest, kind){
 }
 function bytaSfx(kind){
   try{
-    if(bytaCfg().sfx===false) return;
+    if(bytaCfg().sfx===false || bytaCfg().off) return;
     if(S.view==='exam' && typeof EX!=='undefined' && EX && !EX.done) return;   // en un simulacro, silencio
     const ctx=bytaAudio(); if(ctx) bytaSfxPlay(ctx, ctx.destination, kind);
   }catch(e){}
@@ -28137,7 +28265,7 @@ setTimeout(()=>{ try{ const c=bytaCfg(); if(c.voice && bytaIsRealVoice(c.voiceNa
 function bytaSpeak(html, opts={}){
   try{
     const c=bytaCfg();
-    if(!c.voice && !opts.force) return;
+    if(c.off || (!c.voice && !opts.force)) return;
     const text=bytaSpeechText(html); if(!text) return;
     const own= opts.voice!==undefined ? (bytaIsOwnVoice(opts.voice)? opts.voice : null) : (bytaIsOwnVoice(c.voiceName)? c.voiceName : null);
     const po={pitch:opts.pitch!=null?opts.pitch:c.pitch, rate:opts.rate!=null?opts.rate:c.rate};
@@ -29200,7 +29328,7 @@ function mountByta(){
      "Cuánto hablo" filtra por tipo, y en un simulacro no habla nunca. */
   function bytaSay(html, ms=4800, opt={}){
     const kind=opt.kind||'auto', talk=bytaCfg().talk;
-    if(inExam()) return;
+    if(inExam() || bytaCfg().off) return;
     if(talk==='none' && kind!=='user') return;
     if(talk==='important' && kind==='auto') return;
     if(panel.style.display!=='none') return;          // con el panel abierto ya está hablando ahí
@@ -29839,7 +29967,7 @@ function mountByta(){
     }
   }, 40000);
 }
-mountByta();
+mountByta(); bytaApplyOff();
 
 /* ---- pantalla de carga: la app ya está armada ---- */
 (function(){ const b=document.getElementById('abBoot'); if(b){ b.classList.add('off'); setTimeout(()=>b.remove(),400); } })();
