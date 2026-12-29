@@ -23189,6 +23189,7 @@ function accCard(){
    agregan solos a "Más temas", así nunca desaparece ninguno. */
 const SECTIONS = [
   { title: null, items: ['home'] },
+  { title: 'Tu día', items: ['rumbo'] },
   { title: 'Tu carrera remota', mods: ['remoto','prepcert','prepcurso','preplibro','analista'] },
   { title: 'Imprescindibles para tu carrera', mods: ['lnx','testq','clean','algo','docker','devops','arq','datos','ml','llm'] },
   { title: 'Más para tu perfil de developer', mods: ['patterns','nosql','movil','a11y','agile','react','ws','mlmath','etica','uxui'] },
@@ -23203,6 +23204,7 @@ const SECTIONS = [
   { title: 'Cuenta', items: ['config','contact'] }
 ];
 const FEAT = {
+  rumbo:{label:'Rumbo: hábitos y foco',c:'estudio',icon:'target'},
   cursada:{label:'Cursada: C# y bases de datos',c:'programacion',icon:'terminal'},
   taller:{label:'Taller de programación',c:'programacion',icon:'terminal'}, guia2p:{label:'Guía 2° parcial',c:'programacion',icon:'book'}, home:{label:'Inicio',c:'brand',icon:'home'}, builder:{label:'Armá tu personaje',c:'juegos',icon:'star'}, games:{label:'Juegos',c:'juegos',icon:'game'},
   exam:{label:'Simulacros',c:'brand',icon:'exam'}, progreso:{label:'Mi progreso',c:'estudio',icon:'chart'},
@@ -23805,6 +23807,11 @@ function ntBind(w){
 
 /* ================= ROUTER ================= */
 function go(view, p){
+  if(view==='rumbo'){                                           // otra página aparte, en la carpeta rumbo/
+    if(typeof window.claude!=='undefined' && window.claude && window.claude.use) window.open('https://claude.ai/artifact/W5UTDJKKDzUPzeRyK7rd44','_blank','noopener');   // en la copia de claude.ai no existe la carpeta
+    else location.href='rumbo/';
+    return;
+  }
   if(view==='cursada'){ location.href='cursada/'; return; }   // es una página aparte, en la carpeta cursada/
   p=p||{}; S.view=view; S.mod=p.mod||S.mod; S.lesson=p.lesson||null; S.game=p.game||null;
   if(S.standalone){ try{
@@ -23857,7 +23864,7 @@ const UI_RU = {
   'Inicio':'Главная','Juegos':'Игры','Simulacros':'Пробные экзамены','Mi progreso':'Мой прогресс',
   'Enfoque':'Фокус','Tienda':'Магазин','Ranking':'Рейтинг','Asistente':'Ассистент','Contacto':'Контакт','Cursos':'Курсы','Mis notas':'Мои заметки','Utilidades para el estudio':'Учебные утилиты','Pomodoro y tareas':'Помодоро и задачи',
   'Tu carrera remota':'Удалённая карьера','Taller de programación':'Практикум по программированию','Guía 2° parcial':'Конспект ко 2-му экзамену','Programación':'Программирование','Web y datos':'Веб и данные',
-  'Redes y seguridad':'Сети и безопасность','Tu tecnicatura (UTN)':'Твой техникум (UTN)','Idiomas':'Языки',
+  'Redes y seguridad':'Сети и безопасность','Tu tecnicatura (UTN)':'Твой техникум (UTN)','Tu día':'Твой день','Idiomas':'Языки',
   'Más temas':'Другие темы','Herramientas':'Инструменты','Cuenta':'Аккаунт',
   // home
   'Aprendé a programar jugando.':'Учись программировать играя.',
@@ -23946,6 +23953,7 @@ function renderHome(main){
   w.appendChild(accCard());
   // tarjetas de herramientas (no son módulos)
   const FEATCARD={
+    rumbo:['Rumbo', 'Tu día en un solo lugar: hábitos, tareas con recordatorio, pomodoro, notas, desafío de 7 días y algo para aprender hoy.', 'Abrir'],
     cursada:['Cursada: C# y bases de datos', 'Programación II en C# y Base de Datos I: el código se ejecuta y se corrige solo, con reto semanal y simulacro.', 'Abrir'],
     builder:['Armá tu personaje', 'Pixel-art estilo RPG: elegí cara, túnica, arma y escudo. Gratis.', (BLD?BLD.faces.length:0)+' caras'],
     games:['Juegos', GAMES.length+' juegos jugables con su código explicado.', Object.keys(S.prog.games).length+' ganados'],

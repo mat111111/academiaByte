@@ -43,7 +43,7 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin === location.origin && url.pathname.includes('/cursada/')) return;   // Cursada tiene su propio service worker
+  if (url.origin === location.origin && /\/(cursada|rumbo)\//.test(url.pathname)) return;   // Cursada y Rumbo tienen su propio service worker
   if (/supabase\.co$/.test(url.hostname)) return;                 // ranking: siempre en vivo
   if (req.mode === 'navigate') { e.respondWith(networkFirst(req)); return; }
   if (url.origin === location.origin || /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) {
