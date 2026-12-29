@@ -682,7 +682,7 @@ pre.src .fn{color:#7fd6ff}
 
 /* ===== GAMES ===== */
 .game-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-top:18px}
-.game-card{border:1px solid var(--border);background:var(--surface);border-radius:var(--r-lg);padding:18px;cursor:pointer;transition:transform .14s,border-color .14s;text-align:left}
+.game-card{border:1px solid var(--border);background:var(--surface);border-radius:var(--r-lg);padding:18px;cursor:pointer;transition:transform .14s,border-color .14s;text-align:left;display:flex;flex-direction:column;align-items:flex-start}
 .game-card:hover{transform:translateY(-3px);border-color:var(--juegos)}
 .game-ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--juegos) 18%,var(--surface2));color:var(--juegos);margin-bottom:12px}
 .game-card h4{font-size:1.1rem;margin-bottom:4px}
@@ -13304,6 +13304,117 @@ int main() {
 }`
   }
 },
+/* ---------------- 8. La cuadra 3D ---------------- */
+{
+  id: 'cuadra', name: 'La cuadra 3D', icon: 'car', diff: 'Medio', xp: 20,
+  blurb: 'Un barrio en primera persona: caminá, entrá a la casa y al supermercado, y manejá la camioneta o la moto.',
+  concepts: ['structs', 'bucles', 'física', 'estado del juego'],
+  mount(el, win) {
+    // El juego es una página aparte (carpeta cuadra/). En la web se muestra en un marco; adentro de claude.ai,
+    // donde esa carpeta no está, se incrusta la página original.
+    const LINK = 'https://claude.ai/artifact/NuMJ1w7GHLGJVQvotpET33', enClaude = !!(window.claude && window.claude.use);
+    const METAS = { casa: 'Entrá a la casa', vuelta: 'Llegá a la vuelta del final', chino: 'Entrá al supermercado' }, hechas = new Set();
+    el.innerHTML = '<p class="g-msg" style="margin-top:0">Hacé clic dentro del juego para que tome el teclado. ' + (enClaude ? 'Cuando cumplas las tres metas, marcalo como jugado.' : 'Ganás cuando cumplís las tres metas.') + '</p>' +
+      '<div class="g-row" id="cuadra-metas" role="status" style="margin-bottom:12px"></div>' +
+      '<div id="cuadra-host" title="La cuadra 3D" style="height:min(78vh,780px);min-height:480px"></div>' +
+      '<div class="g-row" style="margin-top:12px">' + (enClaude ? '' : '<button class="btn btn-primary" id="cuadra-fs" type="button">⛶ Pantalla completa</button>') +
+      '<a class="btn" href="' + (enClaude ? LINK : 'cuadra/index.html') + '" target="_blank" rel="noopener">Abrir en otra pestaña</a>' +
+      (enClaude ? '<button class="btn" id="cuadra-win" type="button">Marcar como jugado</button>' : '') + '</div>';
+    const host = el.querySelector('#cuadra-host'), lista = el.querySelector('#cuadra-metas');
+    const pintar = () => { lista.innerHTML = Object.keys(METAS).map(k => hechas.has(k) ? '<span class="g-chip ok">✓ ' + METAS[k] + '</span>' : '<span class="g-chip" style="background:var(--surface3);color:var(--fg-soft)">' + METAS[k] + '</span>').join(''); };
+    pintar();
+    if (enClaude) {
+      host.innerHTML = '<a class="btn" href="' + LINK + '" target="_blank" rel="noopener">Abrir la cuadra 3D</a>';
+      el.querySelector('#cuadra-win').onclick = () => win();
+      window.claude.use('embed').then(e => e && e.render && e.render(host, { server: 'Artifacts', tool: 'render_artifact', input: { slug: LINK }, editable: false }))
+        .then(h => { if (h) window.C8.alSalir = () => h.remove(); }).catch(() => {});
+      return;
+    }
+    host.innerHTML = '<iframe id="cuadra-frame" src="cuadra/index.html" title="La cuadra 3D" allow="fullscreen; autoplay" style="display:block;width:100%;height:100%;border:0;border-radius:12px;background:#0e1218"></iframe>';
+    const marco = host.firstChild;
+    // El juego avisa con postMessage cada lugar al que llegás. Se escucha solo a ese marco.
+    const oir = e => { const m = e.data; if (e.source !== marco.contentWindow || !m || m.juego !== 'cuadra' || !METAS[m.meta]) return; hechas.add(m.meta); pintar(); if (hechas.size === 3) win(); };
+    window.addEventListener('message', oir);
+    window.C8.alSalir = () => window.removeEventListener('message', oir);
+    el.querySelector('#cuadra-fs').onclick = () => { const pedir = marco.requestFullscreen || marco.webkitRequestFullscreen; if (!pedir) { window.open('cuadra/index.html', '_blank'); return; } try { Promise.resolve(pedir.call(marco)).then(() => marco.contentWindow.focus()).catch(() => {}); } catch (e) {} };
+  },
+  code: {
+    python: `# La camioneta arranca quieta. Hay que frenarla adentro de la vuelta,
+# que empieza a los 147 metros y termina a los 163.
+MASA = 2250            # kilos
+DT = 1                 # cada turno dura un segundo
+camioneta = {"pos": 0.0, "vel": 0.0}   # metros, metros por segundo
+turnos = 0
+
+while True:
+    kmh = camioneta["vel"] * 3.6
+    print(f"{camioneta['pos']:.0f} m, {kmh:.0f} km/h")
+    tecla = input("(a)celerar, (f)renar o (s)eguir: ").strip().lower()
+
+    fuerza = 0                 # newtons
+    if tecla == "a":
+        fuerza = 9000          # el motor empuja
+    elif tecla == "f":
+        fuerza = -13500        # los frenos empujan al reves
+
+    # Segunda ley de Newton: aceleracion = fuerza / masa
+    aceleracion = fuerza / MASA
+    camioneta["vel"] = max(0, camioneta["vel"] + aceleracion * DT)
+    camioneta["pos"] += camioneta["vel"] * DT
+    turnos += 1
+
+    if camioneta["pos"] > 163:
+        print("Te pasaste de la vuelta. Proba frenar antes.")
+        break
+    if camioneta["vel"] == 0 and camioneta["pos"] >= 147:
+        print(f"Estacionaste en la vuelta en {turnos} segundos!")
+        break`,
+    cpp: `#include <iostream>
+#include <algorithm>
+using namespace std;
+
+struct Camioneta {
+    double pos = 0;   // metros
+    double vel = 0;   // metros por segundo
+};
+
+const double MASA = 2250;   // kilos
+const double DT = 1;        // cada turno dura un segundo
+
+// Recibe la camioneta por referencia (&) para modificar la original
+void avanzar(Camioneta &c, double fuerza) {
+    double aceleracion = fuerza / MASA;           // segunda ley de Newton
+    c.vel = max(0.0, c.vel + aceleracion * DT);   // no va marcha atras
+    c.pos += c.vel * DT;
+}
+
+int main() {
+    Camioneta c;
+    int turnos = 0;
+
+    // La vuelta empieza a los 147 metros y termina a los 163
+    while (true) {
+        cout << c.pos << " m, " << c.vel * 3.6 << " km/h\\n";
+        cout << "(a)celerar, (f)renar o (s)eguir: ";
+        char tecla;
+        if (!(cin >> tecla)) break;
+
+        double fuerza = 0;                    // newtons
+        if (tecla == 'a') fuerza = 9000;      // el motor empuja
+        if (tecla == 'f') fuerza = -13500;    // los frenos empujan al reves
+        avanzar(c, fuerza);
+        turnos++;
+
+        if (c.pos > 163) { cout << "Te pasaste de la vuelta. Proba frenar antes.\\n"; break; }
+        if (c.vel == 0 && c.pos >= 147) {
+            cout << "Estacionaste en la vuelta en " << turnos << " segundos!\\n";
+            break;
+        }
+    }
+    return 0;
+}`
+  }
+},
 ];
 </script>
 <script>
@@ -23825,6 +23936,7 @@ function go(view, p){
   try{ localStorage.setItem('ab_nav', JSON.stringify({view:S.view,mod:S.mod,lesson:S.lesson,game:S.game})); }catch(e){}
   window.scrollTo(0,0);
   if(view!=='taller') tlLeave();
+  if(C8.alSalir){ try{ C8.alSalir(); }catch(e){} C8.alSalir=null; }   // un juego con marco propio se desconecta acá
   renderRail();
   const main=$('#main'); main.innerHTML='';
   const navId=routeNavId(view,S);
@@ -26647,7 +26759,7 @@ async function runSql(query){
 
 /* ================= JUEGOS ================= */
 function renderGames(main){
-  main.appendChild(topbar('Juegos','juegos','7 juegos'));
+  main.appendChild(topbar('Juegos','juegos',GAMES.length+' juegos'));
   const v=el('section','view'); v.style.setProperty('--c','var(--juegos)'); const w=el('div','wrap');
   w.appendChild(el('div','sec-head','<h2>Juegos</h2><p>Jugá, ganá XP y después mirá cómo está programado cada juego en Python y en C++. La mejor forma de aprender: divertirte y después entender el truco.</p>'));
   const grid=el('div','game-grid');
@@ -27239,6 +27351,7 @@ function togglePremiumUI(){
 
 /* ================= ICONS + LOGO ================= */
 function ICON(n,s){ s=s||18; const p={
+  car:'M5 17H3v-4.5l2-5A2 2 0 016.9 6h8.2a2 2 0 011.7 1L19 11l1.5.7a1 1 0 01.5.9V17h-2 M15 17H9 M4 11.5h14 M11 6v5.5 M5 17a2 2 0 104 0 2 2 0 10-4 0z M15 17a2 2 0 104 0 2 2 0 10-4 0z',
   home:'M3 11l9-8 9 8M5 9v11h5v-6h4v6h5V9',
   book:'M4 5a2 2 0 012-2h12v18H6a2 2 0 01-2-2z M8 3v18',
   net:'M12 3v4M6 21v-4m12 4v-4M5 7h14v4a7 7 0 01-14 0z M4 17h4m8 0h4',

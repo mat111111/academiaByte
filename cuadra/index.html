@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<title>La cuadra 3D</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#f6f3ec;--mut:#c9c6be;--navy:#12243f;--teja:#c8552f;--pan:rgba(14,18,24,.78)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#0f1318;color:var(--ink);font:500 16px/1.45 Barlow,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+button{font:600 16px/1 Barlow,system-ui,sans-serif;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;border-radius:6px;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="Escena 3D de la cuadra"></canvas>
+
+<style>
+#start{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(20px,5vw,64px);background:linear-gradient(to top,rgba(8,11,15,.86),rgba(8,11,15,.30) 46%,rgba(8,11,15,0) 72%);transition:opacity .5s}
+#start h1{font:700 clamp(52px,10vw,124px)/.88 "Barlow Condensed",sans-serif;margin:0 0 10px;letter-spacing:-.01em;text-wrap:balance}
+#start p{margin:0 0 22px;color:var(--mut);font-size:18px;max-width:52ch}
+#go{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+#go button{padding:0 26px;min-height:54px;font-size:18px}
+#bPie{background:var(--teja)}#bPie:hover{background:#db6338}
+#bCine,#bDrive,#bMoto{background:rgba(246,243,236,.14)}#bCine:hover,#bDrive:hover,#bMoto:hover{background:rgba(246,243,236,.24)}
+#load{width:min(420px,100%)}#load i{display:block;height:6px;border-radius:3px;background:rgba(246,243,236,.2);overflow:hidden}#load b{display:block;height:100%;width:0;background:var(--teja);transition:width .2s}
+#load span{display:block;margin-bottom:8px;color:var(--mut)}
+</style>
+<section id="start">
+  <h1>La cuadra 3D</h1>
+  <p>Un barrio en primera persona. Caminá, entrá a la casa, subite a la camioneta o a la moto.</p>
+  <div id="load"><span id="lt">Cargando la cuadra…</span><i><b id="lb"></b></i></div>
+  <div id="go" hidden><button id="bPie">Salir a caminar</button><button id="bDrive">Manejar la camioneta</button><button id="bMoto">Andar en moto</button><button id="bCine">Paseo de cine</button></div>
+</section>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none}
+#hud>*{pointer-events:auto}
+#spd{position:absolute;left:max(24px,env(safe-area-inset-left));bottom:20px;pointer-events:none;text-shadow:0 1px 10px rgba(0,0,0,.6)}
+#spd b{font:700 76px/.8 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}#spd span{margin-left:8px;color:var(--mut)}
+#bar{position:absolute;right:16px;top:16px;display:flex;gap:6px;background:var(--pan);border-radius:10px;padding:5px}
+#bar button{padding:0 14px}#bar button:hover,#bar button[aria-expanded=true]{background:rgba(246,243,236,.14)}
+#msg{position:absolute;left:50%;top:22%;transform:translateX(-50%);background:var(--pan);padding:10px 18px;border-radius:8px;opacity:0;transition:opacity .35s;pointer-events:none;text-align:center;width:max-content;max-width:90vw}
+#msg.on{opacity:1}
+#keys{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);background:var(--pan);padding:10px 16px;border-radius:8px;color:var(--mut);transition:opacity .6s;pointer-events:none;white-space:nowrap}
+#keys b{color:var(--ink);font-weight:600}
+#uso{position:absolute;right:16px;bottom:24px;background:var(--ink);color:#12161c;padding:0 18px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 24px rgba(0,0,0,.35)}#uso kbd{font:700 15px/1 Barlow,sans-serif;border:2px solid #12161c;border-radius:5px;padding:4px 7px}.touch #uso{bottom:150px}.touch #uso kbd{display:none}
+#menu{position:absolute;right:16px;top:76px;width:min(330px,calc(100vw - 32px));max-height:calc(100vh - 96px);overflow:auto;background:rgba(14,18,24,.93);border-radius:12px;padding:16px 16px 14px}
+#menu h2{font:600 15px/1 Barlow,sans-serif;color:var(--mut);margin:16px 0 8px}#menu h2:first-child{margin-top:0}
+.seg{display:flex;gap:4px;flex-wrap:wrap}.seg button{flex:1 1 auto;padding:0 10px;background:rgba(246,243,236,.09);font-size:15px}.seg button[aria-pressed=true]{background:var(--ink);color:#12161c}
+.sw button{flex:0 0 44px;height:44px;padding:0;border-radius:50%;border:3px solid transparent;box-shadow:inset 0 0 0 1px rgba(246,243,236,.3)}.sw button[aria-pressed=true]{background-clip:padding-box;border-color:var(--ink)}
+#menu details{margin-top:16px;color:var(--mut);font-size:14px}#menu summary{cursor:pointer;min-height:32px;color:var(--ink)}#menu a{color:#ffd27a}
+#bar,#menu{z-index:3}#touch{position:absolute;inset:auto 0 0 0;height:0}
+#touch button{position:absolute;background:rgba(14,18,24,.55);border:2px solid rgba(246,243,236,.45);border-radius:50%;touch-action:none;font-size:15px}
+#touch button.on{background:rgba(200,85,47,.85)}
+#tL,#tR{width:78px;height:78px;bottom:28px}#tL{left:22px}#tR{left:112px}#tG{width:92px;height:92px;right:22px;bottom:28px}#tB{width:74px;height:74px;right:124px;bottom:28px}
+.touch #spd{bottom:124px}.touch #keys{display:none}.touch .k{display:none}
+@media(max-width:389px){#touch button{font-size:14px}#tL,#tR{width:64px;height:64px}#tL{left:10px}#tR{left:82px}#tB{width:62px;height:62px;right:96px}#tG{width:78px;height:78px;right:10px}}
+@media(max-width:620px){#bar button{padding:0 11px;font-size:15px}#spd b{font-size:58px}#keys{white-space:normal;width:calc(100vw - 32px);bottom:104px}}
+</style>
+<div id="hud" hidden>
+  <div id="bar"><button id="hCam">Vista</button><button id="hHora">Hora</button><button id="hCine">Cine</button><button id="hMenu" aria-expanded="false" aria-controls="menu">Ajustes</button></div>
+  <div id="menu" hidden>
+    <h2>Cómo te movés</h2><div class="seg" id="sUso"></div>
+    <h2>Vista</h2><div class="seg" id="sCam"></div>
+    <h2>Hora</h2><div class="seg" id="sHora"></div>
+    <h2>Color de la camioneta</h2><div class="seg sw" id="sCol"></div>
+    <h2>Luces y sonido</h2><div class="seg"><button id="sLuz" aria-pressed="false">Luces</button><button id="sSon" aria-pressed="true">Sonido</button><button id="sVol">Volver a casa</button></div>
+    <h2>Calidad</h2><div class="seg" id="sQ"></div>
+    <details><summary>Teclas</summary>A pie: W A S D para caminar, Shift para correr, arrastrar para mirar, M para mirar con el mouse suelto, clic en el piso para ir hasta ahí, rueda para acercar la vista. Al volante o en la moto: W A S D o flechas, Espacio freno de mano, H bocina. E: subir o bajar. C: vista. T: hora. L: luces. R: volver a casa. V: paseo de cine.</details>
+    <details><summary>Créditos</summary>Camioneta (carrocería y cabina), moto, casco, autos estacionados, muebles y mercadería: diseños propios, sin marcas. Las ruedas de la camioneta salen del modelo <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept">Car Concept</a> (Darmstadt Graphics Group y Eric Chadwick, a partir de un original de Unity Fan), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, con cambios. Personas y caminata: <a href="https://github.com/microsoft/Microsoft-Rocketbox">Microsoft Rocketbox</a> (MIT). Texturas y nubes: Poly Haven y ambientCG (CC0); hojas de EZ-Tree (MIT). Motor: three.js (MIT). Casas, calles, plazas y supermercado: modelados con código.</details>
+  </div>
+  <div id="spd"><b id="kmh">0</b><span>km/h</span></div>
+  <div id="msg" role="status"></div>
+  <div id="keys"></div>
+  <button id="uso" hidden><kbd>E</kbd><span id="usoT"></span></button>
+  <div id="touch" hidden><button id="tL" aria-label="Doblar a la izquierda">Izq.</button><button id="tR" aria-label="Doblar a la derecha">Der.</button><button id="tB">Freno</button><button id="tG">Acelerar</button></div>
+</div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+<script type="module" src="js/main.js" onerror="document.getElementById('lt').textContent='No se pudo bajar el motor 3D. Revisá la conexión y recargá la página.'"></script>
+</body>
+</html>
