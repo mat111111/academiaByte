@@ -4,6 +4,7 @@ import * as T from 'three';
 import {patch} from './mats.js';
 import {V, malla, almohadon, mv, Lote} from './formas.js';
 import {VOLANTE} from './cabina.js';
+import {Cara, CABEZA, marcarParpados} from './cara.js';
 
 const _q = new T.Quaternion(),
   _a = new T.Quaternion(),
@@ -37,13 +38,30 @@ export class Piloto {
             map: 'if(distance(vWP,cameraPosition)<uCorte*mix(1.,.40,smoothstep(.35,.9,vBrazo))) discard;',
           },
         ),
-        head: new T.MeshStandardMaterial({map: tex.head_color, roughness: 0.6}),
+        head: patch(
+          new T.MeshStandardMaterial({map: tex.head_color, normalMap: tex.head_normal, roughness: 0.68}),
+          'pilcara',
+          // el pelo corto está pintado en la misma textura: ahí es opaco, si no el cielo lo vuelve gris
+          {
+            ...CABEZA,
+            rough: 'roughnessFactor=mix(1.,roughnessFactor,smoothstep(.02,.11,dot(diffuseColor.rgb,vec3(.33))));',
+          },
+        ),
+        pelo: patch(
+          new T.MeshStandardMaterial({map: tex.opacity_color, alphaTest: 0.36, roughness: 1, color: 0xb8a89c}),
+          'pilpelo',
+          {},
+        ),
       };
     this.ms = [];
+    this.pelo = [];
     g.traverse(m => {
       if (!m.isSkinnedMesh) return;
-      const h = /head/.test(m.material.name);
-      m.material = h ? M.head : M.body;
+      const pelo = /opacity/.test(m.material.name),
+        h = pelo || /head/.test(m.material.name);
+      m.material = pelo ? M.pelo : h ? M.head : M.body;
+      if (pelo) this.pelo.push(m);
+      else if (h) marcarParpados(m);
       m.castShadow = m.receiveShadow = true;
       m.frustumCulled = false;
       m.userData.cabeza = h;
@@ -61,7 +79,8 @@ export class Piloto {
       m.geometry.setAttribute('aBrazo', new T.BufferAttribute(A, 1));
     });
     this.reposo = Object.values(B).map(b => [b, b.position.clone(), b.quaternion.clone()]);
-    g.updateMatrixWorld(true);
+    w.updateMatrixWorld(true);
+    this.cara = new Cara(B);
     this.pelvis0 = this.pos('Pelvis');
     this.cab0 = B.Head.getWorldQuaternion(new T.Quaternion()).invert();
     this.mix = new T.AnimationMixer(g);
@@ -155,6 +174,11 @@ export class Piloto {
   ver(on) {
     this.w.visible = on;
     this.casco.visible = on;
+    for (const m of this.pelo) m.visible = false; // adentro del casco no entra: asomaría por la cáscara
+  }
+  sinCasco() {
+    this.casco.visible = false;
+    for (const m of this.pelo) m.visible = true;
   }
   // en primera persona la cabeza no se dibuja en pantalla, pero sigue haciendo sombra
   cabeza(on) {
@@ -246,6 +270,7 @@ export class Piloto {
     this.eje(this.B[L + '_Finger02'], ax, 0.45 * cierre);
   }
   base(marco) {
+    this.pone = 'fija';
     for (const [b, p, q] of this.reposo) {
       b.position.copy(p);
       b.quaternion.copy(q);
@@ -329,14 +354,18 @@ export class Piloto {
     G.rotation.z = gz;
     G.updateWorldMatrix(true, true);
     this.ejes();
-    this.sentar(V(0.385, 0.8, -0.215), -0.3);
+    // cada vehículo tiene el asiento a otra altura: en el sedán se va más acostado
+    const o = car.ojo,
+      dy = o.y - 1.425,
+      bajo = dy < -0.1;
+    this.sentar(V(o.x, 0.8 + dy - (bajo ? 0.07 : 0), -0.215 + (bajo ? 0.05 : 0)), bajo ? -0.42 : -0.3);
     this.eje(this.B.Spine, this.X, 0.03);
     this.eje(this.B.Spine1, this.X, 0.05);
     this.eje(this.B.Neck, this.X, 0.1);
     this.eje(this.B.Head, this.X, 0.12);
     for (const s of [1, -1]) {
       const L = s > 0 ? 'L' : 'R',
-        A = this.loc(0.385 + s * 0.13, 0.455, 0.62);
+        A = this.loc(o.x + s * 0.13, bajo ? 0.35 + Math.min(0, dy + 0.26) * 0.8 : 0.455 + dy, bajo ? 0.68 : 0.62);
       this.dos(L + '_Thigh', L + '_Calf', L + '_Foot', A, this.dir(s * 0.22, 1, 0.35));
       this.apunta(this.B[L + '_Foot'], this.B[L + '_Toe0'], A.clone().add(this.dir(0, -0.02, 0.14)));
       const an = 1.22,
@@ -350,17 +379,47 @@ export class Piloto {
     }
     this.ponerCasco();
   }
+  // --- por el aire: brazos y piernas sueltos que se sacuden; en el piso queda boca arriba y se incorpora ---
+  enVuelo(v) {
+    const m = (this.aire ??= new T.Object3D()),
+      q = new T.Quaternion().setFromEuler(new T.Euler(v.giro, v.yaw, v.lado, 'YXZ'));
+    m.quaternion.copy(q);
+    m.position.copy(v.p);
+    m.updateMatrixWorld(true);
+    this.base(m);
+    this.ejes();
+    const t = v.t,
+      a = v.piso ? 0.25 : 1,
+      s1 = Math.sin(t * 9),
+      s2 = Math.sin(t * 7.3 + 1);
+    this.sentar(V(0, 0, 0), 0);
+    this.eje(this.B.Spine1, this.X, 0.12 * a * s2);
+    this.eje(this.B.Neck, this.X, 0.15 * a * s1);
+    for (const s of [1, -1]) {
+      const L = s > 0 ? 'L' : 'R',
+        k = s > 0 ? s1 : s2;
+      this.eje(this.B[L + '_UpperArm'], this.Z, s * (0.35 + 0.35 * a * k));
+      this.eje(this.B[L + '_UpperArm'], this.X, -0.7 * a * (1 + 0.5 * k));
+      this.eje(this.B[L + '_Forearm'], this.X, -0.45 - 0.5 * a * (1 + k) * 0.5);
+      this.eje(this.B[L + '_Thigh'], this.X, -(0.25 + 0.65 * a * (0.5 - 0.5 * k)));
+      this.eje(this.B[L + '_Thigh'], this.Z, s * 0.14);
+      this.eje(this.B[L + '_Calf'], this.X, 0.35 + 0.8 * a * (0.5 + 0.5 * k));
+    }
+    this.ponerCasco();
+  }
   // --- a pie: solo su sombra y su cuerpo visto desde afuera ---
   aPie(x, y, z, yaw, v, dt) {
-    if (!this.vivo) {
-      this.vivo = 1;
+    if (this.pone !== 'pie') {
+      // viene de manejar o de volar, con poses calculadas: las animaciones arrancan otra vez desde el cuerpo en reposo
+      this.pone = 'pie';
+      this.mix.stopAllAction();
+      for (const [b, p, q] of this.reposo) {
+        b.position.copy(p);
+        b.quaternion.copy(q);
+      }
       this.camina.play();
       this.quieto.play();
-    }
-    for (const [b, p, q] of this.reposo) {
-      b.position.copy(p);
-      b.quaternion.copy(q);
-    }
+    } else this.act?.limpiar();
     this.anda += ((Math.abs(v) > 0.15 ? 1 : 0) - this.anda) * Math.min(1, dt * 7);
     this.camina.setEffectiveWeight(this.anda);
     this.quieto.setEffectiveWeight(1 - this.anda);
@@ -370,7 +429,8 @@ export class Piloto {
     this.w.position.set(x, y, z);
     this.w.rotation.set(0, yaw, 0);
     this.w.updateMatrixWorld(true);
-    this.casco.visible = false;
+    this.cara.update(dt);
+    this.sinCasco();
   }
 }
 export async function cargarPiloto(L, scene, tick) {
@@ -380,7 +440,7 @@ export async function cargarPiloto(L, scene, tick) {
   for (let i = 0; i < b64.length; i++) b[i] = b64.charCodeAt(i);
   const tex = {};
   await Promise.all(
-    ['body_color', 'body_normal', 'head_color'].map(async k => {
+    ['body_color', 'body_normal', 'head_color', 'head_normal', 'opacity_color'].map(async k => {
       const t = await tl.loadAsync(`a/p4_${k}.webp`);
       if (/color/.test(k)) t.colorSpace = T.SRGBColorSpace;
       t.anisotropy = 8;

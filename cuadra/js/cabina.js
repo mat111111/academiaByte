@@ -762,6 +762,7 @@ export function buildCabina(padre, espejoMat) {
   const eg = new T.Group();
   eg.position.copy(er);
   eg.lookAt(er.clone().add(en));
+  eg.name = 'interior';
   padre.add(eg);
   const LE = new Lote();
   LE.put(
@@ -851,6 +852,7 @@ export function buildCabina(padre, espejoMat) {
   );
   for (const s of [-1, 1]) L.put('fijo', 'led', tube(fil2(s, 1.1, 0.88, -0.06), 0.0011, 30, 5));
   const g = new T.Group();
+  g.name = 'fijo';
   padre.add(g);
   const ms = L.montar('fijo', M, g, {sinSombra: ['led', 'hilo']});
   // --- volante: gira sobre su eje; "giro" recibe el ángulo de la dirección ---
@@ -858,8 +860,10 @@ export function buildCabina(padre, espejoMat) {
   const col = new T.Group();
   col.position.copy(VOLANTE.c);
   col.rotation.set(VOLANTE.a, Math.PI, 0);
+  col.name = 'columna';
   padre.add(col);
   const giro = new T.Group();
+  giro.name = 'giro';
   col.add(giro);
   const M2 = {...M};
   for (const k of ['cuero', 'plast', 'alu', 'piano', 'hilo']) {
@@ -1066,4 +1070,71 @@ export function buildCabina(padre, espejoMat) {
       B.t.needsUpdate = true;
     },
   };
+}
+
+// La misma cabina en otro vehículo: se achica o agranda, se junta la fila de atrás si hace falta, y el techo se aprieta contra la chapa nueva.
+// Comparte texturas y tableros con la original; el volante y el espejo van aparte, sin deformar, para que sigan siendo redondo y plano.
+export function adaptarCabina(
+  orig,
+  grupo,
+  cuerpo,
+  espejoMat,
+  {k, y, atras = 1, corte: zc = -99, techo = [-9, 9], flanco = -9, Q, ojo},
+) {
+  const g = grupo.clone(true),
+    P = p => V(p.x * k[0], p.y * k[1] + y, p.z * k[2]);
+  g.scale.set(...k);
+  g.position.y = y;
+  for (const m of g.getObjectByName('fijo').children) {
+    let q = m.geometry.clone();
+    const p = q.attributes.position,
+      fuera = new Set();
+    for (let i = 0; i < p.count; i++) {
+      let z = p.getZ(i);
+      if (z < -0.3) z = -0.3 + (z + 0.3) * atras;
+      if (z * k[2] < zc) fuera.add((i / 3) | 0);
+      p.setZ(i, z);
+      if (m.name === 'tela' && p.getY(i) > 1.4 && (z * k[2] < techo[0] || z * k[2] > techo[1])) fuera.add((i / 3) | 0);
+      if (z * k[2] < flanco && Math.abs(p.getX(i)) * k[0] > 0.8 && p.getY(i) < 1.12) fuera.add((i / 3) | 0);
+      const Z = z * k[2],
+        X = Math.abs(p.getX(i)) * k[0],
+        Y = p.getY(i) * k[1] + y,
+        cx = Q.cantX(Z),
+        cy = Q.cantY(Z),
+        be = Q.belt(Z);
+      if (Y > be + 0.03) {
+        const t = Q.top(Z), // techo de la carrocería nueva en ese punto
+          te = X < cx ? cy + (t - cy) * (1 - Math.pow(X / cx, 2.3)) : cy;
+        if (Y > te - 0.05) p.setY(i, (te - 0.05 - y) / k[1]);
+        const w = cx + (0.9 - cx) * Math.max(0, Math.min(1, (cy - Y) / (cy - be))) - 0.04; // y el costado: se angosta hacia arriba
+        if (X > w) p.setX(i, (Math.sign(p.getX(i)) * w) / k[0]);
+      }
+    }
+    if (fuera.size) {
+      const id = [];
+      for (let i = 0; i < p.count; i++) if (!fuera.has((i / 3) | 0)) id.push(i);
+      q.setIndex(id);
+    }
+    m.geometry = q;
+    q.computeBoundingSphere();
+  }
+  const col = g.getObjectByName('columna'),
+    eg = g.getObjectByName('interior');
+  for (const o of [col, eg]) {
+    o.position.copy(P(o.position));
+    cuerpo.add(o);
+  }
+  eg.position.y = Math.min(eg.position.y, Q.top(eg.position.z) - 0.1);
+  const n = ojo
+    .clone()
+    .sub(eg.position)
+    .normalize()
+    .add(V(0.02, -0.05, -1).normalize())
+    .normalize();
+  cuerpo.updateMatrixWorld(true);
+  eg.lookAt(eg.position.clone().add(n).applyMatrix4(cuerpo.matrixWorld));
+  const espejo = eg.getObjectByName('espejoInt');
+  espejo.material = espejoMat;
+  cuerpo.add(g);
+  return {...orig, grupo: g, giro: col.getObjectByName('giro'), espejo};
 }

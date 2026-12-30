@@ -6,6 +6,8 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {TEX, patch} from './mats.js';
 import {col} from './world.js';
 import {shell, tab, ss, g2} from './piel.js';
+import {deformable, preparar, POL} from './dano.js';
+import {lamina} from './formas.js';
 
 const R = n => {
   const v = Math.sin(n * 127.1) * 43758.5453;
@@ -170,7 +172,7 @@ const SPEC = {
     },
   },
 };
-function spec(k) {
+export function spec(k) {
   const S = SPEC[k],
     f = S.w / 0.984,
     z = S.F / 2.46,
@@ -232,7 +234,8 @@ function spec(k) {
   };
 }
 
-function paintMat(k, color, met, dust, plate) {
+// modo 0: vidrios pintados (estacionado). 1: chapa con los vidrios calados. 2: solo los vidrios. 3: forro interior
+function paintMat(k, color, met, dust, plate, modo = 0, uniC) {
   const S = SPEC[k],
     g = S.g,
     f = x => Number(x).toFixed(4),
@@ -249,12 +252,17 @@ function paintMat(k, color, met, dust, plate) {
     uPM: {value: met, t: 'float'},
     uDust: {value: dust, t: 'float'},
     uPlate: {value: plate, t: 'sampler2D'},
+    uHead: {value: 0, t: 'float'},
+    uTail: {value: 0, t: 'float'},
+    uTurn: {value: new T.Vector2(), t: 'vec2'},
   };
-  patch(m, 'auto_' + k, {
+  if (uniC) Object.assign(uni, uniC);
+  m.userData.uni = uni;
+  patch(m, 'auto_' + k + modo, {
     uni,
     vert: 'attribute vec2 aP; varying vec2 vA; varying vec3 vL; varying vec3 vN0;',
     begin: 'vA=aP; vL=position; vN0=normal;',
-    map: `float cc=.85,rgh=.42,met=uPM; vec3 col=uPaint; float X=abs(vL.x),Y=vL.y,Z=vL.z; float px=clamp(length(vec3(fwidth(X),fwidth(Y),fwidth(Z)))*.55,.0004,.02);
+    map: `float cc=.85,rgh=.42,met=uPM; vec3 col=uPaint,emi=vec3(0.); float X=abs(vL.x),Y=vL.y,Z=vL.z; float px=clamp(length(vec3(fwidth(X),fwidth(Y),fwidth(Z)))*.55,.0004,.02);
     #define IN(d) (1.-smoothstep(-px,px,(d)))
     #define LINE(d,w) (1.-smoothstep((w),(w)+px*1.4,abs(d)))
     float up=step(1.5,vA.y),u=vA.x; float fd=length(vec2(Z-(${f(S.ax[0])}),Y-${f(S.r)})),rd=length(vec2(Z-(${f(S.ax[1])}),Y-${f(S.r)})),wd=min(fd,rd);
@@ -267,13 +275,13 @@ function paintMat(k, color, met, dust, plate) {
       float rep=IN(length(vec2(Z-(${f(S.ax[0] - 0.02)}),(Y-.735)*1.6))-.024)*sideF; col=mix(col,vec3(.55,.20,.02),rep); met*=1.-rep;
       if(Z>${f(S.F - 0.8)}){ // frente: faros, parrilla, toma de aire, patente
         float hy=.640+.035*smoothstep(.45,.80,X)+.05*smoothstep(${f(S.F - 0.1)},${f(S.F - 0.5)},Z); float hl=max(max(abs(Y-hy)-.066+.022*smoothstep(.75,.42,X),.43-X),${f(S.F - 0.46)}-Z); float L=IN(hl);
-        float rfl=.5+.5*sin(X*150.); float bulb=IN(length(vec2((X-.60)*1.0,Y-hy))-.046),bulb2=IN(length(vec2((X-.51)*1.1,Y-hy+.003))-.034); vec3 lc=mix(vec3(.20,.21,.22),vec3(.62,.65,.68),max(bulb,bulb2)*(.55+.45*rfl)); lc=mix(lc,vec3(.62,.24,.03),IN(.735-X)*.8); col=mix(col,lc,L); met=mix(met,.55,L); rgh=mix(rgh,.09,L); gap=max(gap,LINE(hl,.004));
+        float rfl=.5+.5*sin(X*150.); float bulb=IN(length(vec2((X-.60)*1.0,Y-hy))-.046),bulb2=IN(length(vec2((X-.51)*1.1,Y-hy+.003))-.034); vec3 lc=mix(vec3(.20,.21,.22),vec3(.62,.65,.68),max(bulb,bulb2)*(.55+.45*rfl)); lc=mix(lc,vec3(.62,.24,.03),IN(.735-X)*.8); emi+=vec3(1.,.94,.82)*max(bulb,bulb2)*L*uHead+vec3(1.6,.55,.02)*IN(.735-X)*L*(vL.x>0.?uTurn.x:uTurn.y); col=mix(col,lc,L); met=mix(met,.55,L); rgh=mix(rgh,.09,L); gap=max(gap,LINE(hl,.004));
         float gr=max(X-.355,abs(Y-.615)-.036); float G=IN(gr)*front; float sl=smoothstep(.30,.5,abs(fract((Y-.58)/.024)-.5)*2.); col=mix(col,mix(vec3(.004),vec3(.05),sl),G); met=mix(met,.2,G); float lo=max(X-.49,abs(Y-.350)-.066); float Lo=IN(lo)*front; vec2 hx=abs(fract(vec2(X,Y)/vec2(.030,.022)+vec2(0.,.0))-.5); col=mix(col,mix(vec3(.003),vec3(.028),step(.36,max(hx.x,hx.y))),Lo); met=mix(met,0.,Lo); rgh=mix(rgh,.6,max(G,Lo)); cc*=1.-max(G,Lo)*.9;
         float fg=length(vec2(X-.625,Y-.355)); float Fg=IN(fg-.070)*front; col=mix(col,mix(blk,vec3(.5,.52,.55),IN(fg-.044)),Fg); rgh=mix(rgh,.15,Fg); met=mix(met,.3,Fg); 
         gap=max(gap,LINE(Y-(.555-.03*smoothstep(.4,.8,X)),.0026)*front*step(.40,X)); gap=max(gap,LINE(Z-(${f(S.F - 0.44)}),.0026)*sideF*step(.28,Y)*step(Y,.60)); float pl=max(abs(X)-.20,abs(Y-.487)-.050); float P=IN(pl)*front; if(P>0.){ vec2 pu=vec2(.5+vL.x/.40,.5+(Y-.487)/.100); col=mix(col,texture2D(uPlate,vec2(pu.x,1.-pu.y)).rgb,P); met*=1.-P; rgh=mix(rgh,.45,P); } }
       if(Z<${f(S.B + 0.7)}){ // cola: faros traseros, portón, paragolpes, patente
         ${sed ? `float ty=.815; float tl=max(max(abs(Y-ty)-.080+.020*smoothstep(.75,.45,X),.44-X),Z-(${f(S.B + 0.34)}));` : `float ty=.835; float tl=max(max(abs(Y-ty)-.150,.575-.05*smoothstep(.7,.98,Y)-X),Z-(${f(S.B + 0.3)}));`}
-        float L=IN(tl); vec3 tc=vec3(.20,.004,.006); float band=(Y-ty); tc=mix(tc,vec3(.55,.53,.50),IN(abs(band+${sed ? '.030' : '.045'})-.024)*step(X,${sed ? '.60' : '2.'})); tc=mix(tc,vec3(.55,.17,.02),IN(abs(band-${sed ? '.045' : '.085'})-.020)); tc*=.65+.35*smoothstep(.2,.8,abs(fract(X*42.)-.5)*2.); col=mix(col,tc,L); met*=1.-L; rgh=mix(rgh,.08,L); gap=max(gap,LINE(tl,.004));
+        float L=IN(tl); vec3 tc=vec3(.20,.004,.006); float band=(Y-ty); tc=mix(tc,vec3(.55,.53,.50),IN(abs(band+${sed ? '.030' : '.045'})-.024)*step(X,${sed ? '.60' : '2.'})); tc=mix(tc,vec3(.55,.17,.02),IN(abs(band-${sed ? '.045' : '.085'})-.020)); tc*=.65+.35*smoothstep(.2,.8,abs(fract(X*42.)-.5)*2.); emi+=(vec3(1.,.03,.018)*uTail*.8+vec3(1.5,.45,.02)*IN(abs(band-.06)-.03)*(vL.x>0.?uTurn.x:uTurn.y))*L; col=mix(col,tc,L); met*=1.-L; rgh=mix(rgh,.08,L); gap=max(gap,LINE(tl,.004));
         gap=max(gap,LINE(Y-.560,.003)*step(Z,${f(S.B + 0.45)})); gap=max(gap,LINE(X-(${sed ? '.60' : '.665-.08*smoothstep(.75,.58,Y)'}),.003)*rear*step(.56,Y)); float bm=IN(abs(Y-.470)-.018)*step(Z,${f(S.B + 0.3)}); col=mix(col,blk*1.5,bm); met*=1.-bm; rgh=mix(rgh,.6,bm); 
         float pl=max(abs(X)-.20,abs(Y-.695)-.050); float P=IN(pl)*rear; float rc=IN(max(X-.28,abs(Y-.695)-.080))*rear*(1.-P); col*=1.-.45*rc; if(P>0.){ vec2 pu=vec2(.5-vL.x/.40,.5+(Y-.695)/.100); col=mix(col,texture2D(uPlate,vec2(pu.x,1.-pu.y)).rgb,P); met*=1.-P; rgh=mix(rgh,.45,P); } } }
     else { float sz=1.-smoothstep(.42,.45,u); float dl=max(max(.050-u,u-.375),max(Z-(${f(g.a0)}-${f(g.a1)}*u),(${f(g.c0)}+${f(g.c1)}*u)-Z)); float G=IN(dl)*sz; float fr=IN(dl-.020)*sz; float bp=max(IN(abs(Z-(${f(g.bp)}))-.045),IN(abs(Z-(${f(g.cp)}+.12*(u-.2)))-.022));
@@ -286,7 +294,15 @@ function paintMat(k, color, met, dust, plate) {
       ${sed ? `gap=max(gap,LINE(X-.60,.003)*step(Z,-1.52)); gap=max(gap,LINE(Z+1.52,.003)*step(X,.60));` : `gap=max(gap,LINE(Z+1.59,.003)*step(X,.56)*tz);`} float chn=LINE(X-.535,.004)*step(${f(g.rw[1] + 0.15)},Z)*step(Z,${f(g.ws[0] - 0.08)})*tz; col=mix(col,blk,chn); }
     // tiempo: pintura quemada arriba, polvo en capó y techo, barro seco abajo, chorreadas
     float flat_=smoothstep(.55,.95,vN0.y)*(1.-gls); col=mix(col,vec3(.30,.27,.22),flat_*uDust*(.02+.13*n2)); rgh=mix(rgh,.62,flat_*uDust*(.35+.5*n2)); cc*=1.-flat_*uDust*.40; float mud=(1.-smoothstep(.16,.58,Y))*(.10+.55*n1)*uDust; col=mix(col,vec3(.25,.21,.155),mud*.75); rgh=mix(rgh,.9,mud); cc*=1.-mud; met*=1.-mud;
-    col=mix(col,vec3(.002),gap); met*=1.-gap; cc*=1.-gap; rgh=mix(rgh,.9,gap); diffuseColor.rgb=col;`,
+    col=mix(col,vec3(.002),gap); met*=1.-gap; cc*=1.-gap; rgh=mix(rgh,.9,gap); ${
+      modo === 1
+        ? 'if(gls>.5) discard;'
+        : modo === 2
+          ? 'if(gls<=.5) discard; col=vec3(.004,.005,.006); met=0.; rgh=.03; cc=0.;'
+          : modo === 3
+            ? 'if(gls>.5) discard; col=mix(vec3(.0035),vec3(.17,.166,.158),smoothstep(.88,.94,vL.y)); met=0.; rgh=.95; cc=0.; emi*=0.;'
+            : ''
+    } diffuseColor.rgb=col; totalEmissiveRadiance+=emi*2.2;`,
     rough: 'roughnessFactor=rgh;',
   });
   const o0 = m.onBeforeCompile;
@@ -300,7 +316,15 @@ function paintMat(k, color, met, dust, plate) {
           '#include <lights_physical_fragment>',
           '#include <lights_physical_fragment>\n material.clearcoat*=cc;',
         );
+    if (modo === 2)
+      s.fragmentShader = s.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        '{ float f=pow(1.-saturate(abs(dot(geometryNormal,geometryViewDir))),5.); diffuseColor.a=mix(vL.z>.1?.12:.38,1.,.04+.96*f); if(!gl_FrontFacing) diffuseColor.a*=.45; }\n#include <opaque_fragment>',
+      );
   };
+  m.userData.vin = {uVin: {value: 0}, uVinC: {value: new T.Color(0.6, 0.6, 0.62)}};
+  m.userData.pol = {value: 0};
+  deformable(m, modo === 2 ? 'vidrio' : modo === 3 ? 'forro' : 'todo', {...m.userData.vin, uPol: m.userData.pol});
   return m;
 }
 
@@ -445,9 +469,70 @@ export const plateTex = t => {
   return q;
 };
 
+// el mismo auto, pero para subirse: vidrios transparentes, forro, espejos que reflejan y luces
+export function buildAutito(k, mats, d) {
+  const S = SPEC[k],
+    G = new T.Group(),
+    uni0 = {};
+  const m = paintMat(k, d.c, d.met, d.dust * 0.7, d.placa, 1),
+    uni = m.userData.uni,
+    gm = paintMat(k, d.c, 0, 0.2, d.placa, 2, uni0),
+    fo = paintMat(k, d.c, 0, 0, d.placa, 3);
+  gm.transparent = true;
+  gm.depthWrite = false;
+  gm.side = T.DoubleSide;
+  fo.side = T.BackSide;
+  fo.envMapIntensity = 0.3;
+  const geo = d.geo,
+    body = new T.Mesh(geo, m),
+    inner = new T.Mesh(geo, fo),
+    vid = new T.Mesh(geo, gm);
+  body.castShadow = body.receiveShadow = inner.receiveShadow = vid.receiveShadow = true;
+  vid.renderOrder = 7;
+  G.add(body, inner, vid);
+  const parts = new T.Group();
+  G.add(parts);
+  const bits = new T.Mesh(d.bits, d.mb);
+  bits.castShadow = bits.receiveShadow = true;
+  bits.userData.fija = 1;
+  G.add(bits);
+  const espejos = [],
+    ojo = d.ojo;
+  for (const s of [-1, 1]) {
+    const gl = lamina(0.155, 0.098, 0.03),
+      cen = new T.Vector3(s * (S.w + 0.075), 0.975, S.g.a0 - 0.163),
+      nor = ojo
+        .clone()
+        .sub(cen)
+        .normalize()
+        .add(new T.Vector3(s * 0.07, -0.035, -1).normalize())
+        .normalize(),
+      e = new T.Mesh(gl, mats.Mirror);
+    e.position.copy(cen);
+    e.lookAt(cen.clone().add(nor));
+    parts.add(e);
+    espejos.push(e);
+  }
+  return {
+    G,
+    body,
+    inner,
+    vid,
+    parts,
+    uni,
+    paint: new T.MeshPhysicalMaterial(),
+    m,
+    gm,
+    espejos,
+    vin: m.userData.vin,
+    pol: gm.userData.pol,
+    listo: true,
+  };
+}
 export const parked = []; // {x,z,mats}: main.js les asigna el reflejo del lugar donde están
 export function parkCars(scene) {
-  const G = {};
+  const G = {},
+    W0 = {};
   const bk = [0.012, 0.012, 0.013];
   for (const k in SPEC) {
     const S = SPEC[k],
@@ -522,7 +607,8 @@ export function parkCars(scene) {
         ),
       ),
     );
-    const body = shell(spec(k));
+    const body = preparar(shell(spec(k)));
+    W0[k] = W;
     G[k] = {S, body, bits: mergeGeometries(b), ws};
   }
   const mb = patch(new T.MeshStandardMaterial({vertexColors: true, roughness: 0.62, side: T.DoubleSide}), 'abits', {
@@ -533,7 +619,7 @@ export function parkCars(scene) {
   const LIST = [
     ['hatch', 2.55, -7.4, Math.PI, [0.44, 0.45, 0.45], 0, 0.65, 0.55, 0],
     ['sedan', 11.2, -9.9, 1.6, [0.24, 0.2, 0.145], 0.2, 0.5, 0.5, 0],
-    ['hatch', -2.55, 13.6, 0.02, [0.64, 0.64, 0.62], 0, 0.0, 0.8, 1],
+    ['hatch', -2.55, 17.4, 0.02, [0.64, 0.64, 0.62], 0, 0.0, 0.8, 1],
     ['sedan', -6.5, 20.9, -1.6, [0.2, 0.215, 0.235], 0.17, 0.6, 0.35, 0],
     ['sedan', -2.5, 26, 0, [0.012, 0.013, 0.016], 0, 0.3, 0.6, 1],
     ['hatch', -2.5, -35.2, Math.PI, [0.06, 0.068, 0.085], 0, 0.55, 0.6, 1],
@@ -565,7 +651,8 @@ export function parkCars(scene) {
       o = new T.Group();
     const p =
       [0, 1, 2].map(j => L[(R(i * 7 + j) * L.length) | 0]).join('') + ' ' + String((R(i * 3 + 0.5) * 900 + 100) | 0);
-    const m = paintMat(k, c, met, dust, plateTex(p));
+    const placa = plateTex(p),
+      m = paintMat(k, c, met, dust, placa);
     const add = (ge, ma, cs = true) => {
       const q = new T.Mesh(ge, ma);
       q.castShadow = cs;
@@ -574,7 +661,7 @@ export function parkCars(scene) {
       o.add(q);
       return q;
     };
-    add(g.body, m);
+    const chapa = add(g.body, m);
     add(g.bits, mb);
     add(g.ws[wt][0], mb);
     const mt = mm.clone();
@@ -582,11 +669,33 @@ export function parkCars(scene) {
     o.position.set(x, y, z);
     o.rotation.y = r;
     scene.add(o);
-    parked.push({x, z, y, mats: [m, mt]});
     const e = (S.F - S.B) / 2,
       cz = ((S.F + S.B) / 2) * Math.cos(r),
       hx = Math.abs(Math.sin(r)) * e + Math.abs(Math.cos(r)) * S.w,
       hz = Math.abs(Math.cos(r)) * e + Math.abs(Math.sin(r)) * S.w;
-    col.b.push({x0: x - hx, x1: x + hx, z0: z + cz - hz, z1: z + cz + hz});
+    const caja = {x0: x - hx, x1: x + hx, z0: z + cz - hz, z1: z + cz + hz};
+    col.b.push(caja);
+    parked.push({
+      x,
+      z,
+      y,
+      r,
+      tipo: k,
+      mats: [m, mt],
+      g: o,
+      body: chapa,
+      bits: g.bits,
+      mb,
+      uni: m.userData.uni,
+      box: caja,
+      c,
+      met,
+      dust,
+      wt,
+      placa,
+      w: W0[k][wt],
+      largo: e,
+      ancho: S.w,
+    });
   });
 }

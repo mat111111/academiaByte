@@ -147,7 +147,7 @@ function inst(geo, mat, list, scene, o = {}) {
 }
 
 export const TREES = [
-  // [tipo, x, z, escala, giro, tinte] medidos sobre las fotos
+  // [tipo, x, z, escala, giro, tinte]
   ['grande', -5.2, 73, 1.5, 0.4, [0.42, 0.52, 0.42]],
   ['horqueta', -5, 67.3, 0.74, 2, [1.15, 1.08, 0.7]],
   ['horqueta', -5, 62.4, 0.86, 1, [1.05, 1.02, 0.62]],
@@ -200,18 +200,14 @@ export function buildPlants(scene, gltf, q) {
   const mAsh = occ(leafMat('leaf_ash', 0xffffff, 'a')),
     mOak = occ(leafMat('leaf_oak', 0xffffff, 'o'));
   const by = {};
-  const put = (k, x, z, s, r, c, y = 0, cast = true) =>
-    (by[k + (cast ? '' : '*')] ??= []).push({
-      x,
-      y: y + 0.12,
-      z,
-      s: [s * rr(0.96, 1.04), s, s * rr(0.96, 1.04)],
-      r: [0, r, 0],
-      c,
-    });
+  const put = (k, x, z, s, r, c, y = 0, cast = true) => {
+    const t = {x, y: y + 0.12, z, s: [s * rr(0.96, 1.04), s, s * rr(0.96, 1.04)], r: [0, r, 0], c};
+    (by[k + (cast ? '' : '*')] ??= []).push(t);
+    return t;
+  };
   for (const [k, x, z, s, r, c, y] of [...TREES, ...extra]) {
-    put(k, x, z, s, r, c, y || 0);
-    if (!y) col.c.push({x, z, r: 0.24 * s + (k === 'grande' || k === 'euca' ? 0.14 : 0)});
+    const t = put(k, x, z, s, r, c, y || 0);
+    if (!y) col.c.push({x, z, r: 0.24 * s + (k === 'grande' || k === 'euca' ? 0.14 : 0), arbol: t});
   }
   // arboleda de fondo, detrás de los techos y en las calles que cruzan
   for (let z = -104; z < 148; z += rr(6, 11)) {
@@ -269,7 +265,7 @@ export function buildPlants(scene, gltf, q) {
       for (let x = 15; x < 41; x += rr(7, 10)) {
         for (const e of [1]) {
           const a = s * x;
-          put(
+          const t = put(
             R() < 0.4 ? 'grande' : 'fresno',
             a,
             zc + e * 5,
@@ -279,7 +275,7 @@ export function buildPlants(scene, gltf, q) {
             0,
             false,
           );
-          col.c.push({x: a, z: zc + e * 5, r: 0.25});
+          col.c.push({x: a, z: zc + e * 5, r: 0.25, arbol: t});
         }
       }
   const leafMeshes = [];
@@ -295,6 +291,13 @@ export function buildPlants(scene, gltf, q) {
     for (const L of celdas(by[k])) {
       const b = inst(parcial(G[n + '_b']), MAT.bark, L, scene, {cast}),
         m = inst(parcial(G[n + '_l']), n === 'grande' || n === 'conifera' ? mOak : mAsh, L, scene, {cast});
+      L.forEach(
+        (t, i) =>
+          (t.refs = [
+            [b, i],
+            [m, i],
+          ]),
+      ); // qué copia de cada malla es este árbol: hace falta para quebrarlo
       for (const o of [b, m]) {
         o.boundingSphere.radius += 1;
       }
@@ -596,7 +599,7 @@ function palm(scene, x, z, s, h, type = 'pindo') {
   t.castShadow = t.receiveShadow = true;
   t.userData.st = 1;
   scene.add(t);
-  col.c.push({x, z, r: r0 + 0.05});
+  col.c.push({x, z, r: r0 + 0.05, arbol: {mallas: [o, t], s: [1, h / 3.4, 1]}});
 }
 
 // --- pasto: cada mata son 9 hojitas curvas; el tamaño y el color salen del mismo ruido que pinta el suelo ---

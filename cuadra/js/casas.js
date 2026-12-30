@@ -829,7 +829,7 @@ export const CASAS_NE = [
           dep: 7,
           ops: [
             ['win', 3.3, 1.0, 0.35, 1.1, {leaves: 1, sill: false, fr: MADo}],
-            ['door', 4.2, 0.2, 0.95, 2.15, {c: '#4a2612'}],
+            ['hole', 4.2, 0.2, 0.95, 2.15, {c: '#a09684', dp: 1.7}], // la puerta es una pieza aparte que se abre: vecino.js
           ],
         },
         {
@@ -841,7 +841,7 @@ export const CASAS_NE = [
           dep: 9,
           ops: [
             ['win', 5.95, 1.75, 0.5, 0.32, {leaves: 1, sill: false, fr: '#3a2a20'}],
-            ['win', 7.7, 1.0, 1.4, 1.2, {...persiana(1, '#a88a5c'), fr: '#c9b48e'}],
+            ['win', 7.7, 1.0, 1.4, 1.2, {roll: 0, fr: '#c9b48e', leaves: 1, sinv: true, hueca: true}],
           ],
         },
       ],

@@ -14,6 +14,7 @@ export const U = {
   uCloudAmt: {value: 0.5},
   uSky: {value: null},
   uNight: {value: 0},
+  uRell: {value: 0}, // luz de relleno sobre las caras, como la pantalla blanca que usan en el cine
   uGround: {value: new T.Color()},
 };
 
@@ -331,6 +332,7 @@ export class Stage {
     this.sunMoto.shadow.normalBias = 0.012;
     this.sunMoto.shadow.radius = 2.0;
     this.dyn = [];
+    this.lente = {abre: 1, foco: 0}; // abre: cuánto más grande que una pupila; foco: metros (0: enfoca solo)
     this.hist = 0;
     this.fr = 0;
     this.q = {ao: true, bloom: true, msaa: 2, refl: true, pr: 1, taa: true};
@@ -450,7 +452,9 @@ export class Stage {
     // Oclusión ambiental: por cada píxel miramos vecinos; si tapan el cielo, ese rincón recibe menos luz.
     this.mAO = M(
       `uniform sampler2D tD; uniform mat4 pI; uniform vec2 px; uniform float sc,fr; 
-      vec3 P(vec2 u){ float z=texture2D(tD,u).r; vec4 p=pI*vec4(vec3(u,z)*2.-1.,1.); return p.xyz/p.w; }
+      // Esta pasada va a media resolución: cada punto cae justo en el borde entre dos píxeles de la profundidad, y el redondeo elegía uno u otro
+      // en franjas. Llevándolo siempre al centro del píxel que se lee, la posición y la profundidad son del mismo lugar.
+      vec3 P(vec2 u){ vec2 m=vec2(textureSize(tD,0)); u=(floor(u*m)+.5)/m; float z=texture2D(tD,u).r; vec4 p=pI*vec4(vec3(u,z)*2.-1.,1.); return p.xyz/p.w; }
       void main(){ vec3 p=P(v); if(p.z<-140.){ gl_FragColor=vec4(1.); return; }
         vec3 r=P(v+vec2(px.x,0.))-p,l=p-P(v-vec2(px.x,0.)),u=P(v+vec2(0.,px.y))-p,b=p-P(v-vec2(0.,px.y));
         vec3 n=normalize(cross(abs(r.z)<abs(l.z)?r:l,abs(u.z)<abs(b.z)?u:b));
@@ -482,7 +486,7 @@ export class Stage {
       `uniform sampler2D tC,tA,tD,tH; uniform vec2 px,jit; uniform mat4 iVP,pVP; uniform float ao,k; uniform mat4 oM[6],oD[6]; uniform vec3 oH[6]; uniform int oN;
       vec3 Y(vec3 c){ return vec3(dot(c,vec3(.25,.5,.25)),dot(c,vec3(.5,0.,-.5)),dot(c,vec3(-.25,.5,-.25))); } vec3 R(vec3 c){ return vec3(c.x+c.y-c.z,c.x+c.z,c.x-c.y-c.z); }
       vec3 tm(vec3 c){ return c/(1.+max(c.r,max(c.g,c.b))); } vec3 it(vec3 c){ return c/max(1.-max(c.r,max(c.g,c.b)),.002); }
-      float A(vec2 u,vec3 c){ if(ao<.5) return 1.; float a=texture2D(tA,u).r; float lum=dot(c,vec3(.3,.6,.1)); return mix(a,1.,smoothstep(.35,1.8,lum)*.6); }
+      float A(vec2 u,vec3 c){ if(ao<.01) return 1.; float a=texture2D(tA,u).r; float lum=dot(c,vec3(.3,.6,.1)); return mix(1.,mix(a,1.,smoothstep(.35,1.8,lum)*.6),ao); }
       vec3 S(vec2 o){ vec3 c=texture2D(tC,v+o*px).rgb; return Y(tm(c*A(v+o*px,c))); }
       vec3 H(vec2 u){ vec2 sz=1./px, p=u*sz-.5, i=floor(p), f=p-i; vec2 w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f),w12=w1+w2; vec2 a=(i-.5)*px,b=(i+.5+w2/w12)*px,c=(i+2.5)*px;
         vec4 r=vec4(texture2D(tH,vec2(b.x,a.y)).rgb,1.)*w12.x*w0.y+vec4(texture2D(tH,vec2(a.x,b.y)).rgb,1.)*w0.x*w12.y+vec4(texture2D(tH,b).rgb,1.)*w12.x*w12.y+vec4(texture2D(tH,vec2(c.x,b.y)).rgb,1.)*w3.x*w12.y+vec4(texture2D(tH,vec2(b.x,c.y)).rgb,1.)*w12.x*w3.y; return max(r.rgb/r.a,0.); }
@@ -514,14 +518,14 @@ export class Stage {
     // Ojo: enfoque y estela. Lo que no mirás se desenfoca según el diámetro de la pupila (3 a 6 milímetros, no el de un lente de cine),
     // y lo que cruza rápido deja una estela de 1/90 de segundo. Son efectos de pocos píxeles: si se notan, están mal.
     this.mEy = M(
-      `uniform sampler2D tC,tD,tE; uniform vec2 px,nf; uniform mat4 iVP,pVP; uniform mat4 oM[6],oD[6]; uniform vec3 oH[6]; uniform int oN; uniform float sh,foc,fr;
+      `uniform sampler2D tC,tD,tE; uniform vec2 px,nf; uniform mat4 iVP,pVP; uniform mat4 oM[6],oD[6]; uniform vec3 oH[6]; uniform int oN; uniform float sh,foc,fr,ab;
       float Z(float z){ return nf.x*nf.y/(nf.y-z*(nf.y-nf.x)); }
-      void main(){ float zb=texture2D(tD,v).r,z=Z(zb); vec4 e=texture2D(tE,vec2(.5)); float f=max(e.g,.25),pup=mix(.0030,.0060,clamp(e.r/4.,0.,1.));
+      void main(){ float zb=texture2D(tD,v).r,z=Z(zb); vec4 e=texture2D(tE,vec2(.5)); float f=max(e.g,.25),pup=mix(.0030,.0060,clamp(e.r/4.,0.,1.))*ab,tope=ab>1.5?10.:7.;
         vec4 w=iVP*vec4(vec3(v,zb)*2.-1.,1.); vec3 P=w.xyz/w.w; for(int i=0;i<6;i++){ if(i>=oN) break; vec3 q=abs((oM[i]*vec4(P,1.)).xyz)-oH[i]; if(max(q.x,max(q.y,q.z))<0.){ P=(oD[i]*vec4(P,1.)).xyz; break; } }
         vec4 h=pVP*vec4(P,1.); vec2 vel=h.w>0.?(v-(h.xy/h.w*.5+.5))*sh:vec2(0.); float vl=length(vel/px); vel*=min(1.,28./max(vl,1e-3)); vl=min(vl,28.);
-        float coc=min(pup*abs(1./z-1./f)*foc*.5,7.); if(coc<.6&&vl<1.){ gl_FragColor=texture2D(tC,v); return; }
+        float coc=min(pup*abs(1./z-1./f)*foc*.5,tope); if(coc<.6&&vl<1.){ gl_FragColor=texture2D(tC,v); return; }
         float ph=fract(52.9829189*fract(dot(gl_FragCoord.xy+fr*5.588238,vec2(.06711056,.00583715)))); vec4 s=vec4(min(texture2D(tC,v).rgb,vec3(20.)),1.);
-        for(int i=0;i<12;i++){ float t=(float(i)+ph)/12.; float a=float(i)*2.39996+ph*6.2832; vec2 o=vec2(cos(a),sin(a))*sqrt(t)*coc*px+vel*(t-.5); vec2 u=v+o; float zs=Z(texture2D(tD,u).r); float cs=min(pup*abs(1./zs-1./f)*foc*.5,7.); float k=zs>z-.02*z?1.:clamp((cs+vl)*.9-length(o/px)+1.,0.,1.); s+=vec4(min(texture2D(tC,u).rgb,vec3(20.)),1.)*k; } gl_FragColor=vec4(s.rgb/s.a,1.); }`,
+        for(int i=0;i<12;i++){ float t=(float(i)+ph)/12.; float a=float(i)*2.39996+ph*6.2832; vec2 o=vec2(cos(a),sin(a))*sqrt(t)*coc*px+vel*(t-.5); vec2 u=v+o; float zs=Z(texture2D(tD,u).r); float cs=min(pup*abs(1./zs-1./f)*foc*.5,tope); float k=zs>z-.02*z?1.:clamp((cs+vl)*.9-length(o/px)+1.,0.,1.); s+=vec4(min(texture2D(tC,u).rgb,vec3(20.)),1.)*k; } gl_FragColor=vec4(s.rgb/s.a,1.); }`,
       {
         tC: t(),
         tD: t(),
@@ -536,15 +540,16 @@ export class Stage {
         oN: this.mT.uniforms.oN,
         sh: {value: 0.5},
         foc: {value: 800},
+        ab: {value: 1},
         fr: GI.uFr,
       },
     );
     // Pupila: mide el brillo medio de lo que mirás y se acomoda de a poco. Entrar a un lugar oscuro tarda más que salir a la luz, como en el ojo.
     this.mE = M(
-      `uniform sampler2D tL,tP,tD; uniform float dt,ref; uniform vec2 nf; void main(){ float s=0.,w=0.; for(int y=0;y<7;y++)for(int x=0;x<9;x++){ vec2 u=(vec2(x,y)+.5)/vec2(9.,7.); vec2 q=u-vec2(.5,.45); float k=exp(-dot(q,q)*3.2); s+=k*log2(max(dot(min(texture2D(tL,u).rgb,vec3(6.)),vec3(.25,.65,.10)),1e-4)); w+=k; }
-      float x=log2(ref)-s/w; x=sign(x)*max(abs(x)-.55,0.)*.86; x=clamp(x,-1.6,4.6); vec4 a=texture2D(tP,vec2(.5)); float p=a.r; float v=x>p?1.15:3.4; float zi=0.,kw=0.; for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){ vec2 u=vec2(.5,.48)+vec2(i,j)*.028; float z=nf.x*nf.y/(nf.y-texture2D(tD,u).r*(nf.y-nf.x)); float k=i==0&&j==0?3.:1.; zi+=k/z; kw+=k; } zi/=kw; float fo=1./mix(1./max(a.g,.2),zi,dt<0.?1.:1.-exp(-dt*6.));
+      `uniform sampler2D tL,tP,tD; uniform float dt,ref,fij; uniform vec2 nf; void main(){ float s=0.,w=0.; for(int y=0;y<7;y++)for(int x=0;x<9;x++){ vec2 u=(vec2(x,y)+.5)/vec2(9.,7.); vec2 q=u-vec2(.5,.45); float k=exp(-dot(q,q)*3.2); s+=k*log2(max(dot(min(texture2D(tL,u).rgb,vec3(6.)),vec3(.25,.65,.10)),1e-4)); w+=k; }
+      float x=log2(ref)-s/w; x=sign(x)*max(abs(x)-.55,0.)*.86; x=clamp(x,-1.6,4.6); vec4 a=texture2D(tP,vec2(.5)); float p=a.r; float v=x>p?1.15:3.4; float zi=0.,kw=0.; for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){ vec2 u=vec2(.5,.48)+vec2(i,j)*.028; float z=nf.x*nf.y/(nf.y-texture2D(tD,u).r*(nf.y-nf.x)); float k=i==0&&j==0?3.:1.; zi+=k/z; kw+=k; } zi/=kw; if(fij>0.) zi=1./fij; float fo=1./mix(1./max(a.g,.2),zi,dt<0.?1.:1.-exp(-dt*6.));
       gl_FragColor=vec4(dt<0.?x:mix(p,x,1.-exp(-dt*v)),fo,0.,1.); }`,
-      {tL: t(), tP: t(), tD: t(), nf: v2(), dt: {value: -1}, ref: {value: 0.3}},
+      {tL: t(), tP: t(), tD: t(), nf: v2(), dt: {value: -1}, ref: {value: 0.3}, fij: {value: 0}},
     );
     this.e0 = new T.WebGLRenderTarget(1, 1, {type: T.HalfFloatType, depthBuffer: false});
     this.e1 = new T.WebGLRenderTarget(1, 1, {type: T.HalfFloatType, depthBuffer: false});
@@ -692,14 +697,20 @@ export class Stage {
       u.tD.value = this.rt.depthTexture;
       u.tH.value = this.h1.texture;
       u.px.value.set(1 / this.W, 1 / this.H);
-      u.ao.value = +q.ao;
+      u.ao.value = +q.ao * (this.lente.ao ?? 1);
       u.iVP.value.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse).invert();
       u.pVP.value.copy(this._pv);
       u.k.value = q.taa && this.hist > 0 ? Math.min(0.93, this.hist / (this.hist + 1)) : 0;
       this.hist++;
       let i = 0;
-      for (const d of this.dyn) {
-        if (i > 5) break;
+      // de todo lo que se mueve, los seis más cercanos
+      const lej = d => d.o.matrixWorld.elements,
+        q2 = d => (lej(d)[12] - c.position.x) ** 2 + (lej(d)[14] - c.position.z) ** 2;
+      for (const d of [...this.dyn].sort((a, b) => q2(a) - q2(b))) {
+        if (i > 5 || !d.o.visible) {
+          d.p = undefined;
+          continue;
+        }
         d.o.updateWorldMatrix(true, false);
         const M = d.o.matrixWorld;
         d.p ??= M.clone();
@@ -725,6 +736,7 @@ export class Stage {
       u.pVP.value.copy(this._pv);
       u.sh.value = Math.min(0.7, 0.011 / dt);
       u.foc.value = e[5] * 0.5 * this.H;
+      u.ab.value = this.lente.abre;
       this.pass(this.mEy, this.ey);
       sal = this.ey;
     }
@@ -758,6 +770,7 @@ export class Stage {
       e.tL.value = this.mips.at(-1).texture;
       e.tP.value = this.e1.texture;
       e.dt.value = this.hist <= 1 ? -1 : dt;
+      e.fij.value = this.lente.foco;
       e.ref.value = this.hour.ref;
       e.tD.value = this.rt.depthTexture;
       e.nf.value.set(c.near, c.far);

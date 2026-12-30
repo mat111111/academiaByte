@@ -1547,7 +1547,57 @@ export class Moto {
   get y() {
     return (this.f.hf + this.f.hr) / 2;
   }
+  // el golpe la tira: se arrastra de costado hasta que frena. Queda tirada hasta que alguien la levanta
+  caer(vx, vz, vy = 1.2) {
+    this.tirada = {vx, vz, vy, y: 0, w: (Math.random() - 0.5) * 5, sola: 0};
+    this.lado = Math.random() < 0.5 ? 1 : -1;
+    this.montada = 0;
+    this.f.u = 0;
+    this.f.in = this.f.inv = 0;
+  }
+  levantar() {
+    this.tirada = null;
+    this.cae = 0;
+    this.f.poner(this.f.x, this.f.z, this.f.yaw);
+    this.sinc(0);
+  }
+  rodar(dt, chocar, golpe) {
+    const t = this.tirada,
+      f = this.f;
+    this.cae = Math.min(1, (this.cae || 0) + dt * 2.6);
+    const v = Math.hypot(t.vx, t.vz),
+      aire = t.y > 0.01,
+      k = Math.max(0, v - (aire ? 0.2 : 5.4) * dt) / (v || 1);
+    t.vx *= k;
+    t.vz *= k;
+    t.vy -= 9.81 * dt;
+    t.y = Math.max(0, t.y + t.vy * dt);
+    if (t.y === 0) {
+      if (t.vy < -1.5) golpe(Math.min(0.7, -t.vy / 7));
+      t.vy = t.vy < -1.5 ? -t.vy * 0.25 : 0;
+      t.w *= 1 - Math.min(1, dt * 2.4);
+    }
+    f.x += t.vx * dt;
+    f.z += t.vz * dt;
+    f.yaw += t.w * dt * Math.min(1, v * 0.4);
+    const [a, b] = chocar(f.x, f.z, 0.62, this.box);
+    if (a || b) {
+      const l = Math.hypot(a, b),
+        q = (t.vx * a + t.vz * b) / l;
+      f.x += a;
+      f.z += b;
+      if (q < 0) {
+        t.vx -= (a / l) * q * 1.3;
+        t.vz -= (b / l) * q * 1.3;
+      }
+    }
+    this.raspa = !aire && v > 1;
+    this.sinc(dt);
+    if (!aire && v < 0.05 && this.cae >= 1) t.sola += dt;
+  }
   estacionar(x, z, yaw) {
+    this.tirada = null;
+    this.cae = 0;
     this.f.poner(x, z, yaw);
     this.montada = 0;
     this.pie = 1;
@@ -1586,7 +1636,13 @@ export class Moto {
     const pie = dt ? this.pie : (this.pie = this.montada ? 0 : 1),
       quieta = this.montada ? f.parada * 0.035 : 0;
     this.incl.position.y = (f.hf * -rz + f.hr * fz) / L_;
-    this.incl.rotation.set(-(f.hf - f.hr) / L_, 0, -(f.in + pie * 0.165 + quieta));
+    const ca = this.cae || 0;
+    this.incl.position.y += (this.tirada?.y || 0) + 0.07 * ca;
+    this.incl.rotation.set(
+      -(f.hf - f.hr) / L_,
+      0,
+      -(f.in + (pie * 0.165 + quieta) * (1 - ca)) - (this.lado || 1) * 1.36 * ca * ca,
+    );
     const vib = this.montada ? Math.sin(t * 88) * 0.00028 * (1 + f.gas) : 0;
     this.chas.position.y = f.xr + (-rz / L_) * (f.xf - f.xr) + vib;
     this.chas.rotation.x = -(f.xf - f.xr) / L_;

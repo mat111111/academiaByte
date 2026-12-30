@@ -72,11 +72,11 @@ export function patch(
     giUniforms(s);
     Object.assign(
       s.uniforms,
-      {uTime: U.uTime, uNoise: U.uNoise, uSunDir: U.uSunDir, uSunCol: U.uSunCol, uNight: U.uNight},
+      {uTime: U.uTime, uNoise: U.uNoise, uSunDir: U.uSunDir, uSunCol: U.uSunCol, uNight: U.uNight, uRell: U.uRell},
       uni,
     );
     const head =
-      'varying vec3 vWP; uniform float uTime,uNight; uniform sampler2D uNoise; uniform vec3 uSunDir,uSunCol;\n' +
+      'varying vec3 vWP; uniform float uTime,uNight,uRell; uniform sampler2D uNoise; uniform vec3 uSunDir,uSunCol;\n' +
       Object.keys(uni)
         .map(k => `uniform ${uni[k].t} ${k};\n`)
         .join('');
@@ -101,7 +101,12 @@ export function patch(
         .replace('#include <map_fragment>', '#include <map_fragment>\n' + map)
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + rough)
         .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + normal)
-        .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + end);
+        .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + end)
+        // un solo píxel inválido (una división por cero) arruinaría todo el reflejo de los autos: se descarta acá
+        .replace(
+          '#include <opaque_fragment>',
+          'if(!(dot(outgoingLight,outgoingLight)>=0.)) outgoingLight=vec3(0.);\n#include <opaque_fragment>',
+        );
   };
   if (noflip) {
     const o = m.onBeforeCompile;
@@ -116,6 +121,10 @@ export function patch(
   m.customProgramCacheKey = () => key;
   return m;
 }
+// piel: la luz entra y se difunde, por eso el borde de la sombra tira a rojo; "mask" detecta la piel por su color
+export const PIEL = `{ vec3 k=diffuseColor.rgb; float mask=smoothstep(.10,.30,(k.r-k.b)/max(k.r,.02))*smoothstep(.08,.22,k.r)*step(k.g,k.r)*smoothstep(.61,.53,k.g/max(k.r,.02)); vec3 sv=normalize((viewMatrix*vec4(uSunDir,0.)).xyz); float nl=dot(geometryNormal,sv);
+  reflectedLight.directDiffuse+=gSunVis*uSunCol*k*vec3(.045,.014,.008)*mask*smoothstep(-.45,.05,nl)*(1.-smoothstep(.05,.55,nl));
+  reflectedLight.indirectDiffuse+=uRell*k*vec3(1.,.93,.86)*pow(saturate(dot(geometryNormal,geometryViewDir)),1.4); }`;
 const S = o => new T.MeshStandardMaterial({roughness: 0.9, metalness: 0, ...o});
 const N = (t, k = 1) => ({normalMap: TEX[t], normalScale: new T.Vector2(k, k)});
 

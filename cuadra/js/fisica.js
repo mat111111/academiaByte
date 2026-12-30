@@ -34,11 +34,18 @@ const piso = (x, z) => groundY(x, z) + rugosidad(x, z);
 const goma = (alfa, carga, mu) => -mu * carga * Math.sin(1.42 * Math.atan(10.5 * alfa));
 
 // Choques: círculos contra árboles y postes (círculos) y contra muros y autos (cajas). Devuelve cuánto hay que correrse.
+// el contacto más hondo de la última llamada: contra qué fue y en qué punto
+export const toque = {o: null, x: 0, z: 0, q: 0};
 export function chocar(x, z, r, yo) {
   let dx = 0,
     dz = 0;
+  toque.o = null;
+  toque.q = 0;
+  const anota = (o, q, a, b) => {
+    if (q > toque.q) Object.assign(toque, {o, q, x: a, z: b});
+  };
   for (const k of col.c) {
-    if (k === yo) continue;
+    if (k === yo || (k.nena && r < 0.15)) continue; // la pelota del vecino nunca le pega a la nena
     const a = x - k.x,
       b = z - k.z,
       d = Math.hypot(a, b),
@@ -46,6 +53,7 @@ export function chocar(x, z, r, yo) {
     if (q > 0 && d > 1e-4) {
       dx += (a / d) * q;
       dz += (b / d) * q;
+      anota(k, q, k.x + (a / d) * k.r, k.z + (b / d) * k.r);
     }
   }
   for (const b of col.b) {
@@ -56,6 +64,7 @@ export function chocar(x, z, r, yo) {
       e = z - nz,
       d = Math.hypot(a, e);
     if (d < r) {
+      anota(b, r - d, nx, nz);
       if (d < 1e-4) {
         const L = [x - b.x0, b.x1 - x, z - b.z0, b.z1 - z],
           i = L.indexOf(Math.min(...L));
@@ -72,9 +81,15 @@ export function chocar(x, z, r, yo) {
 
 // ---------------------------------------------------------------- SUV: 2.250 kilos ----------------------------------------------------------------
 export class FisAuto {
-  constructor(d) {
+  constructor(d, o = {}) {
     this.d = d;
     Object.assign(this, {m: 2250, Iz: 4300, a: 1.42, b: 1.56, h: 0.68, Rw: d.r});
+    // lo que distingue a un vehículo de otro (ver las fichas en car.js)
+    Object.assign(
+      this,
+      {tq: 1, ks: 1, P: 250e3, tf: 0.42, ag: 1, averia: 0, M: 1950, k: 38e3, c: 4.4e3, tope: [1.48, 0.98]},
+      o,
+    );
     this.poner(0, 0, Math.PI);
   }
   poner(x, z, yaw) {
@@ -102,6 +117,11 @@ export class FisAuto {
       ro: 0,
       rov: 0,
       rev: false,
+      suelto: false,
+      wx: 0,
+      wz: 0,
+      wr: 0,
+      ev: null,
     });
     this.hr = [0, 0, 0, 0];
     this.hv = [0, 0, 0, 0];
@@ -124,7 +144,7 @@ export class FisAuto {
   } // curva de par del motor, en Nm
   paso(dt, e) {
     // e: gas, brake, steer (-1..1), hand
-    const {m, Iz, a, b, h, Rw} = this,
+    const {m, Iz, a, b, h, Rw, ks, tf} = this,
       L = a + b,
       V = Math.abs(this.u);
     // el pie tarda en llegar al fondo del pedal; el freno entra más rápido que el acelerador
@@ -136,11 +156,17 @@ export class FisAuto {
     this.gas = haciaA(this.gas, this.rev ? e.brake * 0.45 : e.gas, dt * (this.rev || e.gas ? 1.9 : 5));
     this.fre = haciaA(this.fre, this.rev ? 0 : this.u < -0.4 && e.gas > 0 ? 1 : e.brake, dt * 3.6);
     // dirección: cuanto más rápido vas, menos gira y más despacio (nadie pega un volantazo a 60)
-    const tope = mez(0.6, 0.085, sua(2, 19, V));
+    // y nunca más de lo que las gomas pueden doblar a esa velocidad: pasado ese ángulo el auto no gira más, solo se cruza
+    const tope = Math.min(mez(0.6, 0.085, sua(2, 19, V)), Math.atan((L * 4.8 * this.ag) / Math.max(V * V, 1)));
+    // rueda libre: con el volante suelto y casi derecho, la dirección se acomoda sola al eje de la calle
+    const cu = this.yaw - (Math.round(this.yaw / (Math.PI / 2)) * Math.PI) / 2,
+      sola =
+        !e.steer && !e.hand && this.u > 4 && Math.abs(cu) < 0.13 ? lim(-cu * 0.45 - this.r * 0.12, -0.02, 0.02) : 0;
     this.st = haciaA(
       this.st,
-      e.steer * tope,
-      dt * (e.steer ? mez(1.15, 0.42, sua(3, 17, V)) : mez(1.4, 0.95, sua(3, 17, V))),
+      e.steer * tope + sola + (V > 2 ? 0.004 * this.averia * (this.chueco || 1) : 0), // con la dirección golpeada tira apenas para un lado
+      // un toquecito corrige apenas; para doblar fuerte hay que sostener
+      dt * (e.steer ? Math.min(mez(1.15, 0.42, sua(3, 17, V)), tope * 1.8) : mez(1.4, 0.95, sua(3, 17, V))),
     );
     // caja automática de ocho marchas
     const R = [0, 5.0, 3.2, 2.14, 1.72, 1.31, 1.0, 0.82, 0.64],
@@ -148,23 +174,28 @@ export class FisAuto {
       rel = this.rev ? 3.8 : R[this.marcha],
       nr = (((V / Rw) * 60) / 6.2832) * rel * fin;
     this.corte = Math.max(0, this.corte - dt);
-    const obj = Math.max(nr, 750 + this.gas * 1500 * (1 - sua(0, 5.5, V)));
+    // largada: con el freno de mano puesto y el acelerador a fondo, el motor corta en el limitador
+    this.larga = !!e.hand && e.gas > 0.5 && V < 1.2;
+    const obj = this.larga
+      ? 4700 * ks * (this.rpm > 4600 * ks ? 0.9 : 1.04)
+      : Math.max(nr, 750 + this.gas * 1500 * (1 - sua(0, 5.5, V)));
     this.rpm += (obj - this.rpm) * Math.min(1, dt * (this.corte > 0 ? 9 : 16));
     if (!this.rev && this.corte <= 0) {
-      if (nr > mez(2100, 6200, this.gas) && this.marcha < 8) {
+      if (nr > mez(2100, 6200, this.gas) * ks && this.marcha < 8) {
         this.marcha++;
         this.corte = 0.2;
-      } else if (this.marcha > 1 && nr < mez(1050, 2700, this.gas) * 0.86) {
+      } else if (this.marcha > 1 && nr < mez(1050, 2700, this.gas) * 0.86 * ks) {
         this.marcha--;
         this.corte = 0.16;
       }
     }
-    let Fm = ((this.par(this.rpm) * this.gas * rel * fin * 0.9) / Rw) * (this.corte > 0 ? 0.3 : 1);
-    Fm = Math.min(Fm, (250e3 * this.gas) / Math.max(V, 4));
+    let Fm = ((this.par(this.rpm / ks) * this.tq * this.gas * rel * fin * 0.9) / Rw) * (this.corte > 0 ? 0.3 : 1);
+    Fm = Math.min(Fm, (this.P * this.gas) / Math.max(V, 4));
     if (this.rev) Fm = this.u < -5.2 ? 0 : -Fm;
+    Fm *= this.larga ? 0 : 1 - 0.55 * this.averia;
     const freMot = this.gas < 0.05 && V > 1 ? -Math.sign(this.u) * (180 + 0.045 * this.rpm * rel) : 0;
     // transferencia de carga: al frenar el peso va adelante (y ahí es donde agarra); al acelerar, atrás
-    const mu = agarre(this.x, this.z),
+    const mu = agarre(this.x, this.z) * this.ag,
       Nf = (m * G * b) / L - (m * this.ax * h) / L,
       Nr = (m * G * a) / L + (m * this.ax * h) / L;
     const dir = V > 0.05 ? Math.sign(this.u) : 0;
@@ -173,8 +204,14 @@ export class FisAuto {
     if (e.hand) Br = Math.max(Br, mu * Nr * 0.92);
     Bf = Math.min(Bf, mu * Nf * 0.95);
     Br = Math.min(Br, mu * Nr * 0.95); // el ABS evita que se claven
-    const Fxf = lim(Fm * 0.42 + freMot * 0.4, -mu * Nf, mu * Nf) - dir * Bf,
-      Fxr = lim(Fm * 0.58 + freMot * 0.6, -mu * Nr, mu * Nr) - dir * Br,
+    // control de tracción: el motor nunca le pide a la goma más de una parte de su agarre; el resto queda para ir derecho.
+    // El freno de mano lo apaga, y tarda un segundo en volver: así los trompos siguen saliendo, pero cuando vos querés
+    this.derrapa = e.hand && V > 2 ? 1 : Math.max(0, (this.derrapa || 0) - dt);
+    const ct = 1 - this.derrapa,
+      tm = mez(1, 0.95 - 0.35 * Math.min(1, Math.abs(this.st) / 0.12 + Math.abs(this.v) / 1.5), ct);
+    if (Fm > 0) Fm = Math.min(Fm, tf < 1 ? (tm * mu * Nr) / (1 - tf) : 1e9, tf > 0 ? (tm * mu * Nf) / tf : 1e9);
+    const Fxf = lim(Fm * tf + freMot * 0.4, -mu * Nf, mu * Nf) - dir * Bf,
+      Fxr = lim(Fm * (1 - tf) + freMot * 0.6, -mu * Nr, mu * Nr) - dir * Br,
       arr = 0.5 * 1.2 * 0.35 * 2.75 * this.u * V + (V > 0.05 ? dir * 0.012 * m * G : 0);
     // ángulos de deriva y fuerza lateral; lo que la goma gasta en frenar no lo tiene para doblar (círculo de fricción)
     const uu = Math.max(V, 1.2),
@@ -190,7 +227,15 @@ export class FisAuto {
     let u = this.u + (ax + this.v * this.r) * dt;
     if ((this.fre > 0 || e.hand || this.gas < 0.02) && V < 0.9 && u * this.u <= 0) u = 0;
     if (this.fre > 0.2 && Math.abs(u) < 0.06) u = 0;
-    const r = this.r + ((a * (Yf * cs + Fxf * sn) - b * Yr) / Iz) * dt,
+    // control de estabilidad: compara cuánto debería girar según el volante con cuánto gira de verdad, y corrige la diferencia
+    // frenando una rueda de un solo lado (por eso es un momento de giro, con un máximo que depende del agarre)
+    const rd = lim(
+        (this.u * Math.tan(this.st)) / (L * (1 + 0.0025 * V * V)),
+        (-0.8 * mu * G) / Math.max(V, 2),
+        (0.8 * mu * G) / Math.max(V, 2),
+      ),
+      Me = ct * lim(Iz * (9 * (rd - this.r) + (14 * this.v) / uu), -0.75 * mu * m * G, 0.75 * mu * m * G);
+    const r = this.r + ((a * (Yf * cs + Fxf * sn) - b * Yr + (dir > 0 ? Me : 0)) / Iz) * dt,
       v = this.v + (ay - this.u * this.r) * dt;
     // a paso de hombre el modelo de deriva divide por casi cero: ahí mandan solo la geometría y el volante
     const k = sua(1.6, 4.2, V),
@@ -211,9 +256,7 @@ export class FisAuto {
   }
   // cuatro resortes con amortiguador: cabecea, rola y copia los baches
   suspension(dt) {
-    const M = 1950,
-      k = 38e3,
-      c = 4.4e3,
+    const {M, k, c} = this,
       W = this.ruedas(),
       {front: f, rear: r, track: t} = this.d,
       P = [
@@ -238,27 +281,104 @@ export class FisAuto {
       Mr += P[i][0] * q;
     }
     this.Zv += (F / M) * dt;
-    this.piv += ((Mp - M * this.ax * this.h * 0.72) / 3600) * dt;
-    this.rov += ((Mr + M * this.ay * 0.46 - 46e3 * this.ro) / 900) * dt;
+    this.piv += ((Mp - M * this.ax * this.h * 0.72) / (M * 1.846)) * dt;
+    this.rov += ((Mr + M * this.ay * 0.46 - 46e3 * this.ro) / (M * 0.46)) * dt;
     this.Z += this.Zv * dt;
     this.pi += this.piv * dt;
     this.ro += this.rov * dt;
+  }
+  // empujado por otro: se desliza con las ruedas frenadas hasta que el rozamiento lo para
+  empujar(vx, vz, px, pz) {
+    const rx = px - this.x,
+      rz = pz - this.z,
+      s = Math.sin(this.yaw),
+      c = Math.cos(this.yaw);
+    if (!this.suelto) {
+      this.wx = s * this.u + c * this.v;
+      this.wz = c * this.u - s * this.v;
+      this.wr = this.r;
+    }
+    this.suelto = true;
+    this.wx += vx;
+    this.wz += vz;
+    this.wr += lim(((rz * vx - rx * vz) * this.m) / (this.Iz * 1.7), -3.2, 3.2);
+  }
+  arrastre(dt) {
+    const n = Math.max(1, Math.ceil(dt / 0.008)),
+      d = dt / n;
+    for (let i = 0; i < n; i++) {
+      const v = Math.hypot(this.wx, this.wz),
+        a = G * 0.62 * agarre(this.x, this.z),
+        k = Math.max(0, v - a * d) / (v || 1);
+      this.ax = this.ay = 0;
+      this.wx *= k;
+      this.wz *= k;
+      this.wr = haciaA(this.wr, 0, d * 3.4);
+      this.x += this.wx * d;
+      this.z += this.wz * d;
+      this.yaw += this.wr * d;
+      const s = Math.sin(this.yaw),
+        c = Math.cos(this.yaw),
+        [lg, rad] = this.tope;
+      for (const o of [lg, 0, -lg]) {
+        const [dx, dz] = chocar(this.x + s * o, this.z + c * o, rad, this.yo);
+        if (!dx && !dz) continue;
+        const l = Math.hypot(dx, dz),
+          vn = (this.wx * dx + this.wz * dz) / l;
+        this.x += dx;
+        this.z += dz;
+        if (vn < 0) {
+          this.wx -= (dx / l) * vn * 1.15;
+          this.wz -= (dz / l) * vn * 1.15;
+          if (vn < -1.4 && !(this.ev?.v > -vn))
+            this.ev = {v: -vn, x: toque.x, z: toque.z, nx: dx / l, nz: dz / l, o: toque.o};
+        }
+      }
+      this.suspension(d);
+      if (v < 0.03 && Math.abs(this.wr) < 0.03 && Math.abs(this.Zv) < 0.01) {
+        this.suelto = false;
+        this.wx = this.wz = this.wr = this.u = this.v = this.r = 0;
+        this.frenado = true;
+        break;
+      }
+    }
   }
   choque(dt) {
     this.golpe *= Math.exp(-dt * 9);
     const s = Math.sin(this.yaw),
       c = Math.cos(this.yaw);
-    for (const o of [1.48, 0, -1.48]) {
-      const [dx, dz] = chocar(this.x + s * o, this.z + c * o, 0.98, this.yo);
+    const [lg, rad] = this.tope,
+      m = this.m;
+    for (const o of [lg, 0, -lg]) {
+      const [dx, dz] = chocar(this.x + s * o, this.z + c * o, rad, this.yo);
       if (!dx && !dz) continue;
-      const n = Math.hypot(dx, dz);
-      this.x += dx;
-      this.z += dz;
+      const n = Math.hypot(dx, dz),
+        ob = toque.o,
+        tx = toque.x,
+        tz = toque.z,
+        due = ob?.due;
       const nf = (s * dx + c * dz) / n,
         nl = (c * dx - s * dz) / n,
         vn = nf * this.u + nl * this.v;
+      // un árbol aguanta hasta cierto golpe; pasado ese punto se quiebra y el auto sigue, más despacio
+      if (ob?.arbol && !ob.arbol.roto && -vn > (ob.fuerza ??= 4.2 + 24 * Math.max(0, ob.r - 0.05))) {
+        const q = 1 - 0.42 * Math.min(1, ob.fuerza / -vn);
+        this.ev = {v: -vn * 0.62, x: tx, z: tz, nx: dx / n, nz: dz / n, o: ob, quiebra: 1};
+        this.u *= q;
+        this.v *= q;
+        this.golpe = Math.max(this.golpe, 0.7);
+        this.rompe?.(ob, -dx / n, -dz / n, -vn);
+        continue;
+      }
+      this.x += dx;
+      this.z += dz;
       if (vn < 0) {
-        const J = -vn * (vn < -2 ? 1.12 : 1);
+        // entre dos vehículos manda el peso: el más liviano sale más despedido
+        const mB = due?.f?.m,
+          re = mB && vn < -0.8 ? mB / (m + mB) : 1,
+          J = -vn * (vn < -2 ? 1.12 : 1) * re;
+        if (re < 1) due.f.empujar((-dx / n) * J * (m / mB), (-dz / n) * J * (m / mB), tx, tz);
+        if (vn < -1.4 && !(this.ev?.v > -vn)) this.ev = {v: -vn, x: tx, z: tz, nx: dx / n, nz: dz / n, o: ob};
         this.u += nf * J;
         this.v += nl * J;
         this.r += (o * nl * J) / 2.4;
@@ -309,6 +429,7 @@ export class FisMoto {
       hr: 0,
       parada: 1,
       pata: 1,
+      ev: null,
     });
     const [a, b] = this.ejes();
     this.hf = piso(...a);
@@ -417,6 +538,8 @@ export class FisMoto {
       const vn = nf * this.u;
       if (vn < 0) {
         if (-vn > 0.7) this.golpe = Math.max(this.golpe, Math.min(1, -vn / 7));
+        if (-vn > 1.4 && !(this.ev?.v > -vn))
+          this.ev = {v: -vn, x: toque.x, z: toque.z, nx: dx / n, nz: dz / n, o: toque.o, yaw: this.yaw};
         this.u = Math.max(0, this.u + nf * -vn);
       }
       this.yaw += Math.sign(o) * nl * n * 0.5;

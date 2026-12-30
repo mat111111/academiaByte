@@ -4,7 +4,17 @@
 //   mats.js      materiales. formas.js y piel.js: herramientas para modelar con código
 //   world.js     la cuadra. casas.js y casas2.js: medidas de cada casa. barrio.js: la vuelta, las plazas y la avenida
 //   interior.js  la casa por dentro. chino.js: el supermercado
-//   fisica.js    fuerzas de los vehículos. suv.js, cabina.js y car.js: la camioneta. moto.js: la moto
+//   fisica.js    fuerzas de los vehículos. suv.js, sedan.js y pickup.js: carrocerías. cabina.js y car.js: el resto. moto.js: la moto
+//   detalles.js  lo que hace que la calle parezca usada: mugre, hojas, basura, papeles, palomas y aires acondicionados
+//   choques.js   golpes entre cosas. dano.js: la chapa que se abolla. efectos.js: chispas, humo, restos y árboles que se quiebran
+//   tuning.js    opciones de taller. tokio.js y galpon.js: el auto escondido
+//   vecino.js    el señor de la casa blanca y su pelota
+//   rejas.js     rejas que se tuercen y se caen a golpes
+//   pieza.js     la ventana de la persiana: habitación, nene y computadora
+//   perro.js     el caniche
+//   historia.js  la rubia, el beso, el compromiso, Benjamín y Sofi. beso.js: la coreografía. cara.js: los gestos
+//   familia.js   la vida en casa: el sillón, la tele y la hora de dormir
+//   incendio.js  el motor que recalienta de tanto tirar cortes
 //   piloto.js    el cuerpo del conductor. people.js: vecinas. plants.js: árboles y pasto. sound.js: sonido
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -13,12 +23,27 @@ import {Stage, U, HOURS, loadGI, giLista, useGI} from './render.js';
 import {loadTextures, makeMaterials, MAT} from './mats.js';
 import {buildWorld, col, lamps, Z2, Z3, groundY} from './world.js';
 import {buildPlants, grassMeshes, detalle, detalleTotal} from './plants.js';
-import {Car, PAINTS, OJO} from './car.js';
-import {parkCars, parked} from './autos.js';
+import {Car, PAINTS, FICHAS} from './car.js';
+import {detalles} from './detalles.js';
+import {parkCars, parked, spec} from './autos.js';
+import {Estacionado, Vuelo, abollar, VIDRIO, PLAST} from './choques.js';
+import {chocar} from './fisica.js';
+import {Dano} from './dano.js';
+import {Efectos} from './efectos.js';
+import {OPC, DE_FABRICA} from './tuning.js';
+import {galpon, LUGAR} from './galpon.js';
 import {Moto} from './moto.js';
 import {cargarPiloto} from './piloto.js';
 import {Sound} from './sound.js';
 import {loadPeople} from './people.js';
+import {Vecino, enSuFrente} from './vecino.js';
+import {Rejas, GOLPES} from './rejas.js';
+import {Pieza, Nene} from './pieza.js';
+import {Perro} from './perro.js';
+import {Historia, Hijo, Hija} from './historia.js';
+import {Actor} from './beso.js';
+import {Familia, clipsSentada} from './familia.js';
+import {Incendio} from './incendio.js';
 
 const $ = i => document.getElementById(i),
   store = {
@@ -54,11 +79,26 @@ const snd = new Sound(),
   sm = T.MathUtils.smoothstep,
   lim = (x, a, b) => Math.min(b, Math.max(a, x));
 let moto,
-  car,
+  car, // el vehículo de cuatro ruedas en uso, o el último que usaste
+  flota = [], // los tres: camioneta, sedán y pickup
+  calle,
+  parados = [], // los autos estacionados, hasta que alguien se sube
+  efe,
+  escondite,
+  vuelo = null, // el piloto en el aire después de un choque en moto
+  sombraPend = false,
+  petardos = [],
   piloto,
   world,
   plants,
   people = [],
+  vecino,
+  rejas,
+  pieza,
+  perro,
+  historia,
+  familia,
+  incendio,
   quality = 'media',
   auto = true,
   mode = 'intro',
@@ -69,7 +109,7 @@ let moto,
   dynPr = 1;
 // qué estás usando (a pie, camioneta o moto) y con qué vista. La vista 0 siempre es primera persona
 let ctl = 'pie';
-const vista = {pie: 0, auto: 0, moto: 0},
+const vista = {pie: 0, auto: 0, moto: 0, vuelo: 0},
   VISTAS = {
     pie: [['ojo', 'Tus ojos']],
     auto: [
@@ -78,6 +118,7 @@ const vista = {pie: 0, auto: 0, moto: 0},
       ['capo', 'Capó'],
       ['libre', 'Libre'],
     ],
+    vuelo: [['atras', 'De atrás']],
     moto: [
       ['ojo', 'Piloto'],
       ['atras', 'De atrás'],
@@ -89,7 +130,14 @@ const cam = () => VISTAS[ctl][vista[ctl]][0],
   jugando = () => mode === 'drive',
   fp = () => jugando() && cam() === 'ojo',
   enPie = () => jugando() && ctl === 'pie';
-const CASA = {auto: [-2.5, -5.3, 0], moto: [-9.35, 1.62, Math.PI / 2 + 0.05], pie: [-1.0, 5.6, -1.8]}; // dónde queda cada cosa frente a la casa
+const CASA = {
+  suv: [-2.5, -5.3, 0],
+  sedan: [-2.55, 7.0, 0],
+  pickup: [2.5, 4.2, Math.PI],
+  tokio: [LUGAR.x, LUGAR.z, LUGAR.yaw],
+  moto: [-9.35, 1.62, Math.PI / 2 + 0.05],
+  pie: [-0.6, 1.3, -1.66],
+}; // dónde queda cada cosa frente a la casa
 document.body.classList.toggle('touch', touch);
 window.__g = {
   S,
@@ -115,6 +163,30 @@ window.__g = {
   get car() {
     return car;
   },
+  get flota() {
+    return flota;
+  },
+  get calle() {
+    return calle;
+  },
+  elegir: k => elegir(k),
+  get parados() {
+    return parados;
+  },
+  get vecino() {
+    return vecino;
+  },
+  get mas() {
+    return {rejas, pieza, perro, historia, familia, incendio, accion, fijar};
+  },
+  get efe() {
+    return efe;
+  },
+  get vuelo() {
+    return vuelo;
+  },
+  adoptar: e => adoptar(e),
+  subir: e => ir('auto', e.adoptado ?? (e.f && e.g && e.dano && !e.cab ? adoptar(e) : e)),
   col,
   setHour: h => setHour(h),
 };
@@ -163,9 +235,9 @@ function ponerHora(h, g) {
   MAT.lamp.emissiveIntensity = n ? 14 : 0;
   MAT.curtain.emissiveIntensity = n ? 0.55 : 0;
   world.casa.luces(h);
+  familia?.hora(h);
   const lu = lightsManual ?? h !== 'dia';
-  car.lights(lu);
-  moto.lights(lu);
+  luces(lu);
   snd.night = n;
   bakeShadows();
   probeAll = true;
@@ -197,7 +269,7 @@ function localEnv() {
     ],
     ocultos(),
   );
-  for (const p of parked) for (const m of p.mats) m.envMap = S.near(p.x, p.z);
+  for (const p of parados) for (const m of p.mats) m.envMap = S.near(p.p.x, p.p.z);
   S.scene.traverse(o => {
     if (!o.isMesh) return;
     if (o.material === MAT.glass) {
@@ -210,14 +282,51 @@ function localEnv() {
     }
   });
   for (const [o, c] of glassOf) o.material.envMap = S.near(c.x, c.z);
-  for (const v of [car, moto]) if (v !== activo()) v.setEnv(S.near(v.p.x, v.p.z));
+  for (const v of [...flota, moto]) if (v !== activo()) v.setEnv(S.near(v.p.x, v.p.z));
 }
-const ocultos = () => [car.g, moto.g, piloto.w, piloto.casco, ...people.map(p => p.w), ...grassMeshes],
+const ocultos = () => [
+    ...flota.map(c => c.g),
+    moto.g,
+    piloto.w,
+    piloto.casco,
+    ...people.map(p => p.w),
+    ...grassMeshes,
+    efe.hu.m,
+    efe.ch.m,
+    efe.ll.m,
+    efe.pe.m,
+    efe.fu.m,
+  ],
   activo = () => (jugando() ? veh() : car);
 let probeAll = true;
 const lampL = [];
 
 // La sombra de todo el barrio se dibuja una única vez por "hora"; después solo se actualizan las de lo que se mueve.
+const usando = () => !jugando() || ctl === 'auto',
+  luces = lu => {
+    for (const c of flota) if (c !== car) c.lights(false);
+    car.lights(lu && usando());
+    car.lightsOn = lu;
+    moto.lights(lu);
+  };
+// cambia cuál de los tres es "el auto"
+function elegir(k) {
+  const c = typeof k === 'string' ? flota.find(f => f.tipo === k) : k;
+  if (c === car) return;
+  car.v = 0;
+  car.f.gas = 0;
+  car = c;
+  car.tomarFaros();
+  car.f.suelto = false;
+  snd.usar(car.ficha.son, jugando());
+  segTun();
+  if (S.dyn[0]) {
+    S.dyn[0].o = car.g;
+    S.dyn[0].p = undefined;
+    S.dyn[0].h.z = car.ficha.largo + 0.3;
+  }
+  if (car.tipo in CASA) store.set('auto', car.tipo);
+}
 function bakeShadows() {
   const st = [],
     mv = [],
@@ -236,7 +345,11 @@ function bakeShadows() {
     o.castShadow = o.userData.cs;
     if (o.userData.tapa) o.visible = true;
   });
-  mv.forEach(o => (o.castShadow = false));
+  // los vehículos estacionados entran en esta sombra fija; el que está en marcha tiene la suya
+  const quietos = new Set();
+  for (const c of flota) if (!(c === car && usando()) && !c.piloteado) c.g.traverse(o => quietos.add(o));
+  for (const p of parados) if (p.libre && !p.adoptado) p.g.traverse(o => quietos.add(o));
+  mv.forEach(o => (o.castShadow = quietos.has(o)));
   world.tileGroups.forEach(o => (o.visible = true));
   detalleTotal();
   S.sun.shadow.needsUpdate = true;
@@ -255,7 +368,7 @@ function bakeShadows() {
 
 // ---------- carga ----------
 let done = 0;
-const total = 48,
+const total = 50,
   tick = () => {
     done++;
     $('lb').style.width = Math.min(100, (done / total) * 100) + '%';
@@ -291,20 +404,129 @@ async function boot() {
     tick();
     await diga('Estacionando los autos…');
     parkCars(S.scene);
-    car = new Car(suv, S.scene);
+    for (const k of Object.keys(FICHAS)) {
+      if (!(k in CASA)) continue;
+      const c = new Car(suv, S.scene, k, flota[0]);
+      flota.push(c);
+      const p = store.get('color_' + k, k === 'suv' ? store.get('color', '') : '');
+      if (p in PAINTS) c.paint(p);
+      c.casa = CASA[k];
+      try {
+        const t = JSON.parse(store.get('tun_' + k, 'null'));
+        if (t) c.tun.poner(t);
+      } catch {}
+      c.f.poner(...CASA[k]);
+      c.sinc(0);
+      await pause();
+    }
+    car = flota[0];
+    escondite = galpon(S.scene);
+    const DE = {hatch: FICHAS.hatch, sedan: FICHAS.sedan2};
+    parados = parked.map(
+      p =>
+        new Estacionado({
+          ...p,
+          dim: DE[p.tipo].mod.DIM,
+          fisica: DE[p.tipo].fisica,
+          ficha2: p.tipo === 'hatch' ? 'hatch' : 'sedan2',
+        }),
+    );
+    efe = new Efectos(S.scene, null, () => (sombraPend = true));
+    for (const c of flota) preparaChoque(c);
     car.cab.casas(world.plano || []);
-    car.paint(store.get('color', 'azul') in PAINTS ? store.get('color', 'azul') : 'azul');
-    car.f.poner(...CASA.auto);
-    car.sinc(0);
     tick();
+    await diga('Ensuciando un poco la calle…');
+    calle = detalles(S.scene);
     moto = new Moto(S.scene);
-    col.b.push(car.box, moto.box);
+    col.b.push(...flota.map(c => c.box), moto.box);
+    moto.box.due = moto;
+    moto.f.empujar = (vx, vz) => !moto.montada && moto.caer(vx, vz, Math.min(4.2, 0.6 + Math.hypot(vx, vz) * 0.3));
     tick();
     await diga('Llegan los vecinos…');
-    [people, piloto] = await Promise.all([loadPeople(L, S.scene, tick), cargarPiloto(L, S.scene, tick)]);
+    let sentadas;
+    [people, piloto, sentadas] = await Promise.all([
+      loadPeople(L, S.scene, tick, [
+        ['p5', {hombre: 1}, Vecino],
+        ['p7', {hombre: 1}, Hijo],
+        ['p8', {hombre: 1}, Hija],
+        ['p6', {hombre: 1, h: 1.27}, Nene],
+      ]),
+      cargarPiloto(L, S.scene, tick),
+      clipsSentada().finally(tick),
+    ]);
+    piloto.act = new Actor(piloto.w, piloto.g, piloto.B, piloto.cara);
+    const nene = people.pop();
+    vecino = people[3];
+    rejas = new Rejas(S.scene, world.rejas);
+    pieza = new Pieza(S.scene, nene);
+    perro = new Perro(S.scene);
+    col.c.push(perro.c);
+    familia = new Familia(S.scene, world.casa, sentadas, people[5], {
+      pie,
+      say,
+      snd,
+      fijar,
+      cartel: q => historia.cartel(q),
+      amanecer() {
+        setHour('dia');
+        store.set('hora', 'dia');
+      },
+      // el casamiento queda guardado: la próxima vez que abras la página ya vive con vos
+      guardar(q) {
+        store.set('casado', q ? people.indexOf(q) : '');
+        $('sSolt').hidden = !q;
+      },
+    });
+    historia = new Historia(S.scene, people.slice(0, 3), people[4], people[5], familia, {
+      pie,
+      say,
+      snd,
+      corte: () => S.cut(),
+      cine: on => ($('hud').style.visibility = on ? 'hidden' : ''),
+      // cámara de cine: desenfoca el fondo, afloja la oclusión (tan de cerca manchaba las caras) y prende la luz de relleno
+      lente(abre, foco) {
+        S.lente = {abre, foco, ao: foco ? 0.4 : 1};
+        U.uRell.value = foco ? S.hour.ref : 0;
+      },
+      sacudir: k => (shake = Math.max(shake, k)),
+      aCasa,
+      flota,
+      parados,
+      vecino,
+      adoptar,
+      auto: () => car,
+      // saca lo que haya quedado frente a la casa blanca y en el camino
+      despejar() {
+        vecino.reiniciar();
+        for (const c of flota)
+          if (c.p.x > -1 && c.p.x < 9 && c.p.z < 0 && c.p.z > -46) {
+            c.f.poner(...c.casa);
+            c.sinc(0);
+          }
+        for (const c of [...flota, moto]) c.manejado = 0;
+        if (moto.p.x > -1 && moto.p.x < 9 && moto.p.z < 0 && moto.p.z > -46) moto.estacionar(...CASA.moto);
+        sombraPend = true;
+        S.cut();
+      },
+      listo: () => (sombraPend = true),
+    });
+    incendio = new Incendio(efe, snd, {
+      say,
+      noticia: () => (familia.tele.fuego = true),
+      protesta(c) {
+        if (Math.hypot(c.p.x - 7, c.p.z + 35) > 60) return;
+        ALVEC.decir('¡Cortala con los cortes, che! ¡Hay gente durmiendo la siesta!', vecino.w.position);
+      },
+      saltar() {
+        car.v = 0;
+        usar();
+        say('¡Saltaste justo a tiempo! Alejate, que explota.', 3200);
+      },
+      onda,
+    });
     const caja = (o, h, y) => ({o, h: new T.Vector3(...h), c: new T.Matrix4().makeTranslation(0, -y, 0)});
     S.dyn = [
-      caja(car.g, [1.25, 0.93, 2.75], 0.97),
+      caja(car.g, [1.25, 0.97, 2.75], 0.97),
       caja(moto.incl, [0.6, 0.95, 1.3], 0.9),
       ...people.map(p => caja(p.w, [0.6, 0.93, 0.6], 0.96)),
     ];
@@ -328,7 +550,12 @@ async function boot() {
     await S.r.compileAsync?.(S.scene, S.cam).catch(() => 0);
     tick();
     Object.assign(window, {__pie: pie, __ir: ir, __modo: () => ({mode, ctl, vista: cam()})});
+    const ca = store.get('casado', '');
+    if (/^[012]$/.test(ca)) familia.casar(people[+ca]);
+    elegir(store.get('auto', 'suv') in CASA && store.get('auto') !== 'tokio' ? store.get('auto', 'suv') : 'suv');
+    segTun();
     startCine(true);
+    bakeShadows();
     $('load').hidden = true;
     $('go').hidden = false;
     requestAnimationFrame(loop);
@@ -344,13 +571,14 @@ const key = {},
   inp = {gas: 0, brake: 0, steer: 0, hand: false},
   tch = {};
 const act = {
-  KeyC: () => nextCam(),
+  KeyC: () => (pie.fijo && familia.modo === 'tele' ? familia.tele.cambiar() : nextCam()),
   KeyT: () => nextHour(),
   KeyL: () => toggleLights(),
   KeyR: () => alInicio(),
   KeyV: () => (mode === 'cine' ? setMode('drive') : startCine()),
   KeyE: () => usar(),
   KeyM: () => mouseLibre(),
+  KeyF: () => repararTodo(true),
 };
 addEventListener('keydown', e => {
   if (e.repeat && act[e.code]) return;
@@ -517,6 +745,13 @@ function andar(dt) {
   const e = 1 - Math.exp(-dt * 24);
   pie.yaw += (pie.my - pie.yaw) * e;
   pie.pit += (pie.mp - pie.pit) * e;
+  if (pie.fijo) {
+    // sentado o acostado: solo movés la cabeza; si querés caminar, te parás
+    pie.v = 0;
+    pie.y = 0.215;
+    if ((go || la) && !familia.sue) fijar(null);
+    return;
+  }
   const s = Math.sin(pie.yaw),
     c = Math.cos(pie.yaw);
   let tx = 0,
@@ -567,8 +802,42 @@ function andar(dt) {
   pie.fase += (pie.v * dt) / largo;
   if (Math.floor(pie.fase) !== f0 && pie.v > 0.35) snd.paso(pisoDe(pie.x, pie.z), corre ? 1.5 : 1);
 }
+// te deja quieto en un lugar (sillón, cama) o te para al lado. o: {x, z, y: altura de los ojos desde el piso, yaw, pit, up, sale}
+function fijar(o, sale = pie.fijo?.sale) {
+  const antes = pie.fijo;
+  pie.fijo = o;
+  // sentado frente a la tele se mira más de cerca; al pararte, la vista vuelve a como la tenías
+  if (o?.f) [pie.f0, pie.f] = [pie.f, o.f];
+  else if (antes?.f) pie.f = pie.f0;
+  const q = o
+    ? {x: o.x, z: o.z, my: o.yaw, yaw: o.yaw, mp: o.pit, pit: o.pit}
+    : antes && sale
+      ? {x: sale[0], z: sale[1], my: sale[2], yaw: sale[2], mp: -0.04, pit: -0.04}
+      : {};
+  Object.assign(pie, q, {vx: 0, vz: 0, v: 0, to: null});
+  snap = true;
+  S.cut();
+}
+// el final de la historia: te despertás a la realidad en el living, con la familia (o en la pieza, si es de noche)
+function aCasa() {
+  const n = hour === 'noche';
+  Object.assign(pie, n ? {x: -20.1, z: 6.95, yaw: 0.12, my: 0.12} : {x: -15.6, z: 4.15, yaw: 0.93, my: 0.93}, {
+    pit: n ? -0.32 : -0.12,
+    mp: n ? -0.32 : -0.12,
+    vx: 0,
+    vz: 0,
+    v: 0,
+    y: 0.215,
+    to: null,
+    fijo: null,
+  });
+  if (ctl !== 'pie') ir('pie');
+  snap = true;
+  S.cut();
+}
 function ojosPie(dt) {
   const c = S.cam,
+    alto = pie.fijo?.y ?? 1.66,
     t = U.uTime.value,
     w = Math.min(1, pie.v / 1.8),
     fa = pie.fase * Math.PI,
@@ -579,10 +848,10 @@ function ojosPie(dt) {
     co = Math.cos(pie.yaw),
     cp = Math.cos(pie.pit),
     sp = Math.sin(pie.pit);
-  c.up.set(0, 1, 0);
-  c.position.set(pie.x + co * bx, pie.y + 1.66 + by, pie.z - s * bx);
+  c.up.copy(pie.fijo?.up ?? UP);
+  c.position.set(pie.x + co * bx, pie.y + alto + by, pie.z - s * bx);
   const D = lim(S.r ? 7 : 7, 3, 9);
-  c.lookAt(pie.x + s * cp * D, pie.y + 1.66 + sp * D + Math.sin(t * 1.45 + 0.6) * 0.01, pie.z + co * cp * D);
+  c.lookAt(pie.x + s * cp * D, pie.y + alto + sp * D + Math.sin(t * 1.45 + 0.6) * 0.01, pie.z + co * cp * D);
   c.rotateZ(Math.sin(fa) * 0.0035 * amp);
   fov(pie.f, dt);
   near(0.07);
@@ -616,7 +885,8 @@ function camera(dt) {
   const c = S.cam;
   orb.t += dt;
   if (mode === 'cine' || mode === 'intro') return cine(dt);
-  if (ctl === 'pie') return ojosPie(dt);
+  if (ctl === 'pie') return historia.camara(c, dt) || ojosPie(dt);
+  if (ctl === 'vuelo') return camVuelo(dt);
   const v = veh(),
     f = v.fwd(),
     k_ = cam(),
@@ -663,8 +933,8 @@ function camera(dt) {
     });
     const p =
         k_ === 'ojo'
-          ? v1.set(OJO.x + cab.x, OJO.y + cab.y + Math.sin(U.uTime.value * 1.5) * 0.002, OJO.z + cab.z)
-          : v1.set(0, 1.46, 1.02),
+          ? v1.set(car.ojo.x + cab.x, car.ojo.y + cab.y + Math.sin(U.uTime.value * 1.5) * 0.002, car.ojo.z + cab.z)
+          : v1.set(0, car.ficha.capo, 1.02),
       a = orb.a * (k_ === 'ojo' ? 1 : 1) + F.st * 0.42 * (1 - sm(V, 3, 12)),
       b = -0.085 + (k_ === 'ojo' ? orb.b : -orb.b * 0.6);
     c.up.set(0, 1, 0).transformDirection(B).lerp(UP, 0.5).normalize();
@@ -716,6 +986,27 @@ const fov = (x, dt) => {
       S.cam.updateProjectionMatrix();
     }
   };
+
+// mientras volás la cámara te sigue desde atrás y de costado, sin girar con vos
+let cvu = null;
+function camVuelo(dt) {
+  const c = S.cam,
+    p = vuelo.p,
+    l = Math.hypot(vuelo.vx, vuelo.vz);
+  if (snap || !cvu) {
+    const s = Math.sin(vuelo.yaw),
+      o = Math.cos(vuelo.yaw);
+    cvu = [-s * 4.6 + o * 2.6, -o * 4.6 - s * 2.6];
+  }
+  const k = 1 - 0.32 * Math.min(1, vuelo.quieto);
+  cp.set(p.x + cvu[0] * k, Math.max(0.9, p.y * 0.55 + 1.1), p.z + cvu[1] * k);
+  c.up.copy(UP);
+  c.position.lerp(cp, snap ? 1 : 1 - Math.exp(-dt * 5));
+  c.lookAt(ct.set(p.x, Math.max(0.4, p.y), p.z));
+  fov(52 + l * 0.5, dt);
+  near(0.12);
+  snap = false;
+}
 
 // --- paseo de cine: piloto automático + tomas con cortes ---
 const SHOTS = [
@@ -778,7 +1069,7 @@ const SHOTS = [
   {
     n: 6,
     f: 60,
-    p: (c, f) => v1.copy(OJO).applyMatrix4(car.body.matrixWorld),
+    p: (c, f) => v1.copy(car.ojo).applyMatrix4(car.body.matrixWorld),
     l: (c, f) => v2.copy(c).addScaledVector(f, 12).setY(0.95),
     in: 1,
   },
@@ -792,6 +1083,10 @@ function startCine(intro) {
   mode = intro ? 'intro' : 'cine';
   car.reset(intro ? 26 : 136, intro ? 0.6 : 1.0);
   car.v = 5;
+  if (!intro) {
+    luces(lightsManual ?? hour !== 'dia');
+    bakeShadows();
+  }
   shot = intro ? 0 : 1;
   st = 0;
   fixP = null;
@@ -860,36 +1155,442 @@ const dist = v => {
 };
 const cerca = () => {
   if (!enPie()) return null;
-  const a = dist(car),
-    b = dist(moto);
-  return Math.min(a, b) > 1.25 ? null : a < b ? 'auto' : 'moto';
+  const L = [...flota, ...parados, moto]
+    .filter(v => !v.adoptado)
+    .map(v => [dist(v), v])
+    .sort((a, b) => a[0] - b[0])[0];
+  return L[0] > 1.25 ? null : L[1];
 };
-function ir(c) {
+// ---------- choques ----------
+const _w = new T.Vector3();
+function preparaChoque(c) {
+  c.f.rompe = (o, dx, dz, v) => {
+    if (!jugando()) return;
+    efe.romper(o, dx, dz, v);
+    snd.arbol();
+  };
+  c.dano.soltar = (q, d, v) => {
+    const s = Math.sin(c.f.yaw),
+      o = Math.cos(c.f.yaw);
+    efe.soltar(q, _w.set(o * d.x + s * d.z, 0, -s * d.x + o * d.z).multiplyScalar(Math.min(5, v * 0.35)));
+  };
+}
+const pintura = c => {
+  const p = (c.suv?.uni ?? c.uni).uPaint.value;
+  return [
+    [p.r, p.g, p.b],
+    [p.r * 0.7, p.g * 0.7, p.b * 0.7],
+  ];
+};
+// la física dejó anotado un golpe: se ve, se oye y deja marca
+function golpear(c, e, propio) {
+  if (e.o?.persona) return;
+  if (e.o?.reja && e.v > 2) golpeReja(e.o.reja, c.f.x, c.f.z, e.v * 0.45);
+  const v = e.v,
+    k = Math.min(1, v / 15),
+    p = _w.set(e.x, 0.55, e.z).clone(),
+    d = {x: e.nx, z: e.nz},
+    due = e.o?.due,
+    chico = e.o && e.o.r !== undefined; // árbol o poste: hunde angosto y profundo
+  if (c.dano) {
+    abollar(c, e.x, e.z, e.nx, e.nz, v, chico ? 0.72 : due ? 1.35 : 1.8);
+    c.f.averia = Math.min(0.85, c.dano.motor * 0.9);
+    c.f.chueco = e.nx * Math.cos(c.f.yaw) - e.nz * Math.sin(c.f.yaw) > 0 ? 1 : -1;
+  }
+  if (due && due !== moto && due.dano) {
+    abollar(due, e.x, e.z, -e.nx, -e.nz, v, 1.35);
+    if (due.soltar?.()) sombraPend = true;
+    if (v > 2.5 && due !== car) due.alarma = 9;
+  }
+  if (v > 2.2) {
+    efe.chispas(p, d, Math.round(8 + 60 * k), 3 + v * 0.5);
+    efe.pedazos(
+      p,
+      d,
+      Math.round(5 + 34 * k),
+      [...(c.suv ? pintura(c) : [[0.155, 0.006, 0.008]]), ...PLAST],
+      2 + v * 0.35,
+      [0.012, 0.03 + 0.045 * k],
+    );
+    if (due?.uni || due?.suv)
+      efe.pedazos(p, {x: -d.x, z: -d.z}, Math.round(3 + 16 * k), [...pintura(due), ...PLAST], 2 + v * 0.3);
+    if (v > 6) efe.pedazos(p.clone().setY(0.95), d, Math.round(50 * k), VIDRIO, 2 + v * 0.3, [0.006, 0.02]);
+    for (let i = 0; i < 2 + 7 * k; i++)
+      efe.humo(p, new T.Vector3((Math.random() - 0.5) * 2 + d.x, Math.random(), (Math.random() - 0.5) * 2 + d.z), {
+        c: 0.42,
+        vida: 1.1,
+        op: 0.28,
+        r1: 1.2,
+      });
+  }
+  if (e.quiebra) {
+    snd.choque(k * 0.7);
+  } else if (v > 1.5) snd.choque(Math.max(0.12, k) * (propio ? 1 : 0.6));
+  if (propio) shake = Math.max(shake, 0.25 + k * 1.1);
+}
+// ---------- el vecino y su pelota ----------
+// el golpe en primera persona: sacudón y los bordes de la vista en rojo un instante
+const rojo = document.createElement('div');
+rojo.style.cssText =
+  'position:fixed;inset:0;pointer-events:none;opacity:0;z-index:3;background:radial-gradient(ellipse at center,transparent 42%,rgba(150,8,8,.72) 100%)';
+document.body.append(rojo);
+function golpeado(k) {
+  shake = Math.max(shake, 1.5 * k);
+  rojo.animate([{opacity: k}, {opacity: 0}], {duration: 650, easing: 'ease-out'});
+}
+const oye = p => 1 / (1 + Math.max(0, S.cam.position.distanceTo(p) - 3) * 0.12);
+const ALVEC = {
+  decir(t, p) {
+    if (S.cam.position.distanceTo(p) > 45) return;
+    say('Vecino: ' + t, 2900);
+    snd.voz(t, oye(p));
+  },
+  puerta: (ab, q) => snd.golpecito(ab ? 420 : 210, 1.4, 0.45 * oye(q.w.position), ab ? 0.12 : 0.2, ab ? 0 : 82),
+  tiro: p => snd.golpecito(900, 0.7, 0.12 * oye(p), 0.2),
+  pique: (p, v) => snd.golpecito(330, 1.6, Math.min(0.4, v * 0.07) * oye(p), 0.09, 150),
+  patada: (p, v) => snd.golpecito(380, 1.3, Math.min(0.5, v * 0.13), 0.1, 130),
+  golpe(b, o, v, nx, nz) {
+    const c = o?.due,
+      k = oye(b.p);
+    if (v < 1) return;
+    snd.golpecito(c ? 300 : 420, 1.5, Math.min(0.9, v * 0.08) * k, c ? 0.24 : 0.1, c ? 92 : 140);
+    if (!c || b.pego || b.t > 1.6 || v < 5) return;
+    b.pego = true;
+    if (c === moto) {
+      if (!moto.montada && !moto.cae) moto.caer(-nx * 0.9, -nz * 0.9, 0.5);
+      return;
+    }
+    // un pelotazo hunde apenas la chapa y puede rajar la ventanilla (F repara)
+    if (c.dano && (c.cab || c.adoptado)) abollar(c, b.p.x, b.p.z, nx, nz, 2.5, 0.5, Math.min(1, b.p.y));
+    if (c === car && ctl === 'auto') {
+      shake = Math.max(shake, 0.5);
+      snd.thud(0.6);
+    } else c.alarma = 5;
+  },
+  // un golpe del vecino: a vos te sacude y te empuja; al vehículo le hunde la puerta
+  pina(o, q) {
+    const s = Math.sin(q.yaw),
+      c = Math.cos(q.yaw);
+    snd.thud(0.8);
+    snd.golpecito(o.auto ? 210 : 260, 1.2, 0.8, o.auto ? 0.22 : 0.1, o.auto ? 88 : 110);
+    if (o.vos && historia.presa) {
+      historia.hijo.x += s * 0.35;
+      historia.hijo.z += c * 0.35;
+      say('Benjamín: ¡Ay! ¡Aflojá, abuelo!', 1500);
+      return;
+    }
+    if (o.vos) {
+      pie.vx += s * 3.4;
+      pie.vz += c * 3.4;
+      pie.to = null;
+      pie.yaw += q.lado * 0.2;
+      pie.pit += 0.13;
+      golpeado(1);
+      return;
+    }
+    const a = o.auto;
+    if (a === moto) {
+      if (ctl === 'moto') golpeado(1);
+      else if (!moto.cae) moto.caer(s, c, 0.6);
+      return;
+    }
+    if (a.dano && (a.cab || a.adoptado)) abollar(a, q.x + s * 0.5, q.z + c * 0.5, -s, -c, 2.4, 0.45, 0.95);
+    if (a === car && ctl === 'auto') golpeado(0.55);
+    else a.alarma = 5;
+  },
+  pelotazo(b) {
+    if (historia.presa) {
+      snd.golpecito(330, 1.5, 0.5, 0.12, 130);
+      say('Benjamín: ¡Auch! ¿Y ese pelotazo?', 1800);
+      return;
+    }
+    shake = Math.max(shake, 0.9);
+    snd.thud(0.7);
+    snd.golpecito(330, 1.5, 0.6, 0.12, 130);
+    setTimeout(() => say('¡Pelotazo! Corré el vehículo del frente de la casa blanca.', 2600), 900);
+  },
+};
+function volar(e) {
+  const f = moto.f,
+    s = Math.sin(e.yaw),
+    c = Math.cos(e.yaw),
+    v = e.v;
+  vuelo = new Vuelo(new T.Vector3(f.x, 1.25, f.z), s * v * 0.56, c * v * 0.56, 2.5 + v * 0.12, e.yaw);
+  moto.caer(
+    -e.nx * -1 * v * 0.12 + (Math.random() - 0.5) * 2,
+    e.nz * v * 0.12 + (Math.random() - 0.5) * 2,
+    1.2 + v * 0.09,
+  );
+  ir('vuelo');
+  fade = 1;
+  say('¡Volaste! Menos mal que tenías casco.', 2600);
+}
+function terminaVuelo() {
+  const p = vuelo.p;
+  Object.assign(pie, {
+    x: p.x,
+    z: p.z,
+    yaw: vuelo.yaw,
+    my: vuelo.yaw,
+    pit: 0,
+    mp: 0,
+    vx: 0,
+    vz: 0,
+    v: 0,
+    to: null,
+    y: groundY(p.x, p.z),
+  });
+  chocaPie();
+  vuelo = null;
+  cvu = null;
+  ir('pie');
+  say('Estás entero. La moto quedó tirada: acercate y apretá E para levantarla.', 4200);
+}
+function repararTodo(aviso) {
+  familia.tele.fuego = false;
+  for (const c of flota) {
+    incendio.arreglar(c);
+    c.dano.reparar();
+    c.f.averia = 0;
+    c.alarma = 0;
+    c.tun.poner(c.tun.c);
+  }
+  for (const p of parados) {
+    if (p.adoptado) continue;
+    p.dano.reparar();
+    p.alarma = 0;
+    p.f.poner(p.x, p.z, p.r);
+    if (p.libre) p.sinc();
+  }
+  efe.replantar();
+  rejas.reparar();
+  moto.levantar();
+  sombraPend = true;
+  if (aviso) say('Todo como nuevo: chapa, vidrios y árboles');
+}
+// la explosión: a pie te empuja; a los autos de alrededor les salta la alarma
+function onda(c) {
+  const dx = pie.x - c.p.x,
+    dz = pie.z - c.p.z,
+    d = Math.hypot(dx, dz) || 1;
+  shake = Math.max(shake, 2.4 / (1 + S.cam.position.distanceTo(c.p) * 0.08));
+  if (enPie() && d < 9 && !pie.fijo) {
+    const k = 1 - d / 9;
+    pie.vx += (dx / d) * 9 * k;
+    pie.vz += (dz / d) * 9 * k;
+    pie.pit += 0.2 * k;
+    golpeado(0.35 + 0.6 * k);
+  }
+  for (const q of [...flota, ...parados]) if (q !== c && !q.adoptado && q.p.distanceTo(c.p) < 18) q.alarma = 9;
+  sombraPend = true;
+  setTimeout(() => say('Todo por tirar cortes… F lo deja como nuevo.', 4200), 1600);
+}
+// subirse a un auto ajeno: recién ahí se arma el auto completo, con cabina, espejos y motor. Se lleva puestos los golpes que tenía
+function adoptar(e) {
+  if (e.adoptado) return e.adoptado;
+  const ge = e.body.geometry,
+    c = new Car(null, S.scene, e.ficha2, flota[0], {
+      c: e.c,
+      met: e.met,
+      dust: e.dust,
+      placa: e.placa,
+      geo: ge,
+      bits: e.bits,
+      mb: e.mb,
+      w: e.w,
+    });
+  if (e.dano.propia)
+    Object.assign(c.dano, {
+      propia: true,
+      geo: ge,
+      tmp: e.dano.tmp,
+      cruda: e.dano.cruda,
+      nivel: e.dano.nivel,
+      motor: e.dano.motor,
+    });
+  c.f.averia = Math.min(0.85, c.dano.motor * 0.9);
+  c.f.poner(e.f.x, e.f.z, e.f.yaw);
+  c.casa = [e.x, e.z, e.r];
+  c.sinc(0);
+  c.cab.noche(U.uNight.value > 0.5);
+  c.setEnv(S.near(e.f.x, e.f.z));
+  const i = col.b.indexOf(e.box);
+  col.b[i] = c.box;
+  S.scene.remove(e.g);
+  e.adoptado = c;
+  flota.push(c);
+  preparaChoque(c);
+  return c;
+}
+// humo del capó, gomas que chillan, marcas en el piso y el escape que petardea
+let gasAnt = 0,
+  marchaAnt = 1,
+  tHumo = 0;
+const rAnt = [];
+function escena(dt) {
+  const f = car.f,
+    B = car.body.matrixWorld;
+  tHumo -= dt;
+  if (tHumo <= 0) {
+    tHumo = 0.09;
+    for (const c of flota) {
+      if (c.dano.motor < 0.42 || c.p.distanceTo(S.cam.position) > 45) continue;
+      const q = c.dano.motor;
+      efe.humo(
+        new T.Vector3((Math.random() - 0.5) * 0.7, c.ficha.capo - 0.18, c.ficha.largo - 0.75).applyMatrix4(
+          c.body.matrixWorld,
+        ),
+        new T.Vector3((Math.random() - 0.5) * 0.4, 0.9, (Math.random() - 0.5) * 0.4),
+        {c: q > 0.75 ? 0.12 : 0.6, vida: 2.6, op: 0.2 + 0.35 * q, r1: 1.7, sube: 0.7},
+      );
+    }
+  }
+  const usa = jugando() && ctl === 'auto';
+  // patinada: deriva de costado, freno de mano o demasiado motor en las ruedas de atrás
+  const V_ = Math.abs(f.u),
+    pat = usa
+      ? Math.max(
+          sm(Math.abs(f.v), 1.1, 3),
+          inp.hand && V_ > 3 ? 1 : 0,
+          f.tf < 0.5 && inp.gas && V_ < 9 && V_ > 0.4 && f.ks * f.tq > 1.2 ? 0.75 : 0,
+        )
+      : 0;
+  if (usa) {
+    const W = f.ruedas();
+    for (const i of [2, 3]) {
+      const a = rAnt[i],
+        b = {x: W[i][0], z: W[i][1]};
+      if (pat > 0.35 && a) {
+        efe.goma(a, b, 0.21);
+        if (Math.random() < pat * dt * 26)
+          efe.humo(
+            new T.Vector3(b.x, 0.15, b.z),
+            new T.Vector3((Math.random() - 0.5) * 0.8, 0.35, (Math.random() - 0.5) * 0.8),
+            {c: 0.72, vida: 2.1, op: 0.34 * pat, r1: 2, sube: 0.25},
+          );
+      }
+      if (!a || Math.hypot(a.x - b.x, a.z - b.z) > 0.07) rAnt[i] = b;
+    }
+  }
+  // escape de carrera: al soltar el acelerador entra nafta sin quemar al caño caliente y explota
+  const z = f.rpm / (6500 * f.ks),
+    loco = car.ficha.loco;
+  if (usa && car.corsa) {
+    const cola = (n, a, b) => {
+      let t = 0;
+      for (let i = 0; i < n; i++) {
+        t += a + Math.random() * (b - a);
+        petardos.push({t, k: (0.55 + 0.45 * Math.random()) * (1 - (i / n) * 0.45)});
+      }
+    };
+    if (gasAnt > 0.55 && f.gas < 0.5 && !inp.gas && z > 0.42) {
+      cola(loco ? 9 + ((Math.random() * 7) | 0) : 3 + ((Math.random() * 4) | 0), 0.035, loco ? 0.1 : 0.15);
+      gasAnt = 0;
+    }
+    if (f.marcha > marchaAnt && f.gas > 0.6) cola(loco ? 3 : 1, 0.02, 0.06);
+    if (f.larga && f.rpm > 4300 * f.ks && Math.random() < dt * (loco ? 17 : 9))
+      petardos.push({t: 0, k: 0.8 + 0.3 * Math.random()});
+    if (loco && !inp.gas && z > 0.3 && V_ > 3 && Math.random() < dt * 7)
+      petardos.push({t: 0, k: 0.45 + 0.3 * Math.random()});
+  }
+  if (inp.gas && f.gas > gasAnt) gasAnt = f.gas;
+  marchaAnt = f.marcha;
+  if (petardos.length) {
+    for (const p of petardos) p.t -= dt;
+    for (const p of petardos.filter(p => p.t <= 0)) {
+      snd.petardo(p.k * (loco ? 1 : 0.75), fp() ? 1 : 0);
+      for (const e of car.tun.salidas) {
+        const a = new T.Vector3(e[0], e[1], e[2] - 0.02).applyMatrix4(B),
+          d = new T.Vector3(0, 0.05, -1).transformDirection(B);
+        efe.llama(a, d, p.k * (loco ? 1.35 : 0.9), new T.Vector3(Math.sin(f.yaw) * f.u, 0, Math.cos(f.yaw) * f.u));
+        if (Math.random() < 0.5)
+          efe.humo(a, d.clone().multiplyScalar(1.4), {c: 0.3, vida: 0.7, op: 0.2, r0: 0.08, r1: 0.5});
+      }
+    }
+    petardos = petardos.filter(p => p.t > 0);
+  }
+  return pat;
+}
+function ir(c, k) {
   const v = veh();
+  petardos = [];
+  rAnt.length = 0;
+  if (c !== 'vuelo') vuelo = null;
+  if (c === 'moto' && moto.cae) moto.levantar();
   if (ctl === 'moto' && c !== 'moto') moto.montada = 0;
   if (ctl === 'auto' && c !== 'auto') car.f.gas = 0;
+  if (k) elegir(k);
   ctl = c;
   if (c === 'moto') moto.montada = 1;
-  if (c !== 'pie') veh().setEnv(S.near(veh().p.x, veh().p.z));
+  if (veh()) veh().setEnv(S.near(veh().p.x, veh().p.z));
   probeAll = true;
   const lu = lightsManual ?? hour !== 'dia';
-  car.lights(lu);
-  moto.lights(lu);
+  luces(lu);
+  bakeShadows();
   snap = true;
   orb.a = orb.b = 0;
   fade = 0;
   S.cut();
   ui();
 }
+// qué se puede hacer con E en este momento estando a pie: la primera que se cumple
+function accion() {
+  if (historia.quieto || familia.sue) return null;
+  if (pie.fijo) return {t: 'Pararte', f: () => fijar(null)};
+  const h = historia.accion(pie);
+  if (h) return h;
+  if (cerca()) return null; // un vehículo al lado: subir
+  if (pieza.cerca(pie)) return {t: 'Forzar la persiana', f: forzarPersiana};
+  const r = rejas.cerca(pie);
+  if (r) return {t: `Patear la reja (${Math.floor(r.dano)}/${GOLPES})`, f: () => patearReja(r)};
+  const q = familia.accion(pie);
+  if (q) return q;
+  const c = world.casa.ambiente(pie) ? null : historia.aQuien(pie);
+  if (c) return {t: 'Silbarle', f: () => historia.silbar(c)};
+  return null;
+}
+let tAccion = -9;
+function forzarPersiana() {
+  if (U.uTime.value - tAccion < 0.16) return;
+  tAccion = U.uTime.value;
+  const ya = pieza.forzar();
+  shake = Math.max(shake, 0.35);
+  snd.persiana(ya);
+  if (ya) say('La persiana quedó trabada arriba.', 1800);
+}
+function patearReja(r) {
+  if (U.uTime.value - tAccion < 0.42) return;
+  tAccion = U.uTime.value;
+  pie.pit -= 0.07;
+  golpeReja(r, pie.x, pie.z, 1);
+}
+function golpeReja(r, x, z, f) {
+  const cae = rejas.golpe(r, x, z, f),
+    b = r.box0,
+    p = new T.Vector3(lim(x, b.x0, b.x1), 0.85, lim(z, b.z0, b.z1));
+  snd.reja(Math.min(1, 0.5 + f * 0.3));
+  shake = Math.max(shake, 0.5);
+  efe.chispas(p, {x: 0, z: 0}, cae ? 26 : 8, 2);
+  sombraPend = true;
+  if (cae && Math.hypot(p.x - 7, p.z + 35) < 16) vecino.enojar('reja');
+}
 function usar() {
-  if (!jugando()) return;
+  if (!jugando() || ctl === 'vuelo') return;
   if (ctl === 'pie') {
+    const a = accion();
+    if (a) return a.f();
+    if (historia.quieto || familia.sue) return;
     const c = cerca();
+    if (c && (c.fuego || c.quemado)) {
+      say(c.fuego ? '¡Ni loco! ¡Está prendido fuego!' : 'Quedó hecho carbón. Con F lo dejás como nuevo.', 2600);
+      return;
+    }
     if (c) {
       snd.puerta(true);
-      ir(c);
+      if (c === moto && moto.cae) say('La levantaste');
+      c === moto ? ir('moto') : ir('auto', c.cab ? c : adoptar(c));
       say(
-        c === 'auto'
+        c !== moto
           ? 'E para bajar. C cambia la vista.'
           : 'E para bajar. C cambia la vista. Doblá con tiempo: se inclina.',
         3000,
@@ -922,8 +1623,19 @@ function usar() {
   ir('pie');
 }
 function alInicio() {
-  car.f.poner(...CASA.auto);
-  car.sinc(0);
+  if (historia.activa) historia.terminar();
+  if (pie.fijo) fijar(null);
+  familia.sue = null;
+  historia.cartel(null);
+  vecino.reiniciar();
+  pieza.reiniciar();
+  perro.guardar();
+  for (const c of [...flota, moto]) c.manejado = 0;
+  for (const c of flota) {
+    c.f.poner(...c.casa);
+    c.sinc(0);
+  }
+  repararTodo();
   moto.estacionar(...CASA.moto);
   Object.assign(pie, {
     x: CASA.pie[0],
@@ -943,8 +1655,9 @@ function alInicio() {
 
 // ---------- UI ----------
 const AYUDA = {
-  pie: '<b>W A S D</b> caminar, <b>Shift</b> correr, <b>arrastrá</b> para mirar (<b>M</b>: mouse libre), <b>E</b> subir',
-  auto: '<b>W A S D</b> o flechas para manejar, <b>Espacio</b> freno de mano, <b>C</b> vista, <b>E</b> bajar',
+  vuelo: '',
+  pie: '<b>W A S D</b> caminar, <b>Shift</b> correr, <b>arrastrá</b> para mirar (<b>M</b>: mouse libre), <b>E</b> subir, patear, silbar, besar',
+  auto: '<b>W A S D</b> o flechas para manejar, <b>Espacio</b> freno de mano (parado y acelerando: largada), <b>C</b> vista, <b>F</b> reparar, <b>E</b> bajar',
   moto: '<b>W A S D</b> o flechas para manejar, <b>C</b> vista, <b>E</b> bajar',
 };
 function setMode(m) {
@@ -952,6 +1665,7 @@ function setMode(m) {
     car.f.poner(...antes.auto);
     car.sinc(0);
     antes = null;
+    setTimeout(bakeShadows, 0);
   }
   mode = m;
   if (m === 'drive') {
@@ -964,7 +1678,7 @@ function setMode(m) {
 }
 function ui() {
   const g = mode !== 'intro',
-    p = ctl === 'pie';
+    p = ctl === 'pie' || ctl === 'vuelo';
   $('hud').hidden = !g;
   $('start').style.opacity = g ? 0 : 1;
   $('start').style.pointerEvents = g ? 'none' : '';
@@ -1016,8 +1730,7 @@ function nextHour(h) {
 }
 function toggleLights() {
   lightsManual = !car.lightsOn;
-  car.lights(lightsManual);
-  moto.lights(lightsManual);
+  luces(lightsManual);
   syncUI();
 }
 function seg(id, items, cb) {
@@ -1046,18 +1759,21 @@ seg(
   'sUso',
   [
     ['pie', 'A pie'],
-    ['auto', 'Camioneta'],
+    ['suv', 'Camioneta'],
+    ['sedan', 'Sedán'],
+    ['pickup', 'Pickup'],
     ['moto', 'Moto'],
   ],
   k => {
     if (mode === 'cine') setMode('drive');
-    if (k === ctl) return;
+    if (k === ctl || (ctl === 'auto' && k === car.tipo)) return;
+    if (ctl === 'vuelo') return;
     if (k === 'pie') {
       veh().f.u = 0;
       usar();
     } else {
-      if (ctl !== 'pie') veh().f.u = 0;
-      ir(k);
+      if (veh()) veh().f.u = 0;
+      k === 'moto' ? ir(k) : ir('auto', k);
     }
   },
 );
@@ -1069,13 +1785,48 @@ seg(
     ['blanco', '#e9e8e4'],
     ['gris', '#6a6d72'],
     ['rojo', '#8c1a20'],
+    ['verde', '#0f4a33'],
+    ['acero', '#2c5282'],
+    ['naranja', '#cf6312'],
+    ['uva', '#4a1f7a'],
   ].map(([k, c]) => [k, PAINTS[k][0], 'background-color:' + c]),
   k => {
     car.paint(k);
-    store.set('color', k);
+    if (car.tipo in CASA) store.set('color_' + car.tipo, k);
     syncUI();
   },
 );
+// taller: una fila de botones por opción; cada vehículo recuerda lo suyo
+const TIT = {
+  llanta: 'Llantas',
+  alto: 'Altura',
+  neon: 'Neón',
+  vidrio: 'Vidrios',
+  escape: 'Escape',
+  vinilo: 'Vinilo',
+  kit: 'Kit',
+};
+function segTun() {
+  if (!car?.tun) return;
+  $('sTun').innerHTML = Object.entries(OPC)
+    .map(
+      ([o, v]) =>
+        `<h3>${TIT[o]}</h3><div class="seg" data-o="${o}">${Object.entries(v)
+          .map(([k, d]) => `<button data-k="${k}" aria-pressed="${car.tun.c[o] === k}">${d[0]}</button>`)
+          .join('')}</div>`,
+    )
+    .join('');
+}
+$('sTun').onclick = e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const o = b.parentElement.dataset.o;
+  car.tun.poner({...car.tun.c, [o]: b.dataset.k});
+  if (car.tipo in CASA) store.set('tun_' + car.tipo, JSON.stringify(car.tun.c));
+  b.blur();
+  segTun();
+};
+$('sRep').onclick = () => repararTodo(true);
 seg(
   'sQ',
   [
@@ -1103,24 +1854,31 @@ function syncUI() {
   if (!car) return;
   press('sHora', hour);
   press('sCam', vista[ctl]);
-  press('sUso', ctl);
+  press('sUso', ctl === 'auto' ? car.tipo : ctl);
+  $('tCol').textContent = 'Color: ' + car.ficha.nombre.toLowerCase();
+  $('tTun').textContent = 'Taller: ' + car.ficha.nombre.toLowerCase();
   press('sCol', car.color);
   press('sQ', auto ? 'auto' : quality);
   $('sLuz').setAttribute('aria-pressed', !!car.lightsOn);
   $('sSon').setAttribute('aria-pressed', snd.on || !snd.c);
 }
-const empezar = c => {
+const empezar = (c, k) => {
   snd.start();
   alInicio();
-  if (c !== 'pie') ir(c);
+  if (c !== 'pie') ir(c, k);
   setMode('drive');
   cv.focus({preventScroll: true});
 };
 $('bPie').onclick = () => empezar('pie');
-$('bDrive').onclick = () => {
-  empezar('auto');
-  say('Estás frente a la casa. Acelerá con W o la flecha de arriba.', 3200);
-};
+for (const [b, k] of [
+  ['bDrive', 'suv'],
+  ['bSedan', 'sedan'],
+  ['bPick', 'pickup'],
+])
+  $(b).onclick = () => {
+    empezar('auto', k);
+    say('Estás frente a la casa. Acelerá con W o la flecha de arriba.', 3200);
+  };
 $('bMoto').onclick = () => {
   empezar('moto');
   say('Salí despacio por la entrada roja.', 3200);
@@ -1144,15 +1902,30 @@ $('sSon').onclick = () => {
   syncUI();
 };
 $('sVol').onclick = () => alInicio();
+$('sSolt').onclick = () => {
+  if (historia.activa) historia.terminar();
+  if (pie.fijo) fijar(null);
+  familia.separar();
+  say('Volviste a la soltería. Las tres rubias andan otra vez por la vereda.', 3600);
+};
 for (const b of document.querySelectorAll('#bar button,#menu button,#uso')) b.addEventListener('click', () => b.blur());
 let usoTxt = '';
 function avisoUso() {
   let t = '';
   if (jugando()) {
     if (ctl === 'pie') {
-      const c = cerca();
-      t = c === 'auto' ? 'Subir a la camioneta' : c === 'moto' ? 'Subir a la moto' : '';
-    } else if (Math.abs(veh().v) < 0.6) t = 'Bajar';
+      const c = cerca(),
+        a = accion();
+      t = a
+        ? a.t
+        : !c
+          ? ''
+          : c === moto
+            ? moto.cae
+              ? 'Levantar la moto'
+              : 'Subir a la moto'
+            : (c.ficha ?? FICHAS[c.ficha2]).subir;
+    } else if (veh() && Math.abs(veh().v) < 0.6) t = 'Bajar';
   }
   if (t !== usoTxt) {
     usoTxt = t;
@@ -1203,6 +1976,11 @@ function lod() {
     m.count = Math.max(1, Math.floor(m.userData.n * q.grass * (d < 9 ? 1 : d < 22 ? 0.62 : 0.34)));
   }
   for (const m of world.chunks) if (FINO.has(m.userData.mat)) m.visible = !lejos(m, q.fino);
+  for (const c of flota) {
+    c.cab.grupo.visible = c === car || c.p.distanceTo(p) < 26;
+    c.g.visible = c === car || c.p.distanceTo(p) < 170;
+  }
+  calle.lod(p, q.grass);
   world.chino.grupo.visible = world.chino.cerca(p);
   world.casa.grupo.visible = world.casa.cerca(p);
   if (U.uNight.value > 0.5) {
@@ -1221,21 +1999,43 @@ function lod() {
 const yo = {position: new T.Vector3()};
 function sombras() {
   const p = S.cam.position,
-    L = people.map(q => q.w);
+    L = people.filter(q => !q.dentro).map(q => q.w);
   if (enPie()) {
     yo.position.set(pie.x, pie.y, pie.z);
     L.push(yo);
   }
   L.sort((a, b) => a.position.distanceToSquared(p) - b.position.distanceToSquared(p));
   for (let i = 0; i < 3; i++) S.followPerson(i, L[i].position);
-  S.followCar(car.p);
+  // la sombra móvil de auto es para el tuyo; mientras Benjamín maneja y vos mirás, para el de él
+  S.followCar(historia.auto?.piloteado && enPie() ? historia.auto.p : car.p);
+  if (vuelo) S.followPerson(2, vuelo.p);
   S.followMoto(moto.p, moto.montada ? 1.6 : 1.45, moto.montada ? 1.0 : 0.85);
+}
+// de noche, el fuego se queda con uno de los cuatro faroles que se van moviendo: así ilumina la calle sin sumar una luz nueva
+function farolFuego() {
+  const l = lampL[3],
+    f = incendio.foco;
+  if (!l.visible || (!f && !l.prestado)) return;
+  l.prestado = !!f;
+  l.color.set(f ? 0xff7420 : 0xffcf94);
+  l.intensity = f ? 260 * f.k * (0.65 + 0.5 * Math.random()) : 105;
+  if (!f) return;
+  l.position.set(f.p.x, 3.4, f.p.z);
+  l.target.position.set(f.p.x, 0, f.p.z);
+  l.target.updateMatrixWorld();
 }
 let nf = 0,
   banio = null;
 const NADA = {gas: 0, brake: 0, steer: 0, hand: false};
 function frame(dt) {
   U.uTime.value += dt;
+  if (sombraPend) {
+    sombraPend = false;
+    bakeShadows();
+  }
+  if (vuelo) {
+    if (vuelo.update(dt, k => (snd.thud(k), (shake = Math.max(shake, k))))) terminaVuelo();
+  }
   const v = veh();
   if (jugando() && ctl !== 'pie') {
     inp.gas = key.KeyW || key.ArrowUp || tch.g ? 1 : 0;
@@ -1244,27 +2044,122 @@ function frame(dt) {
     inp.hand = !!key.Space;
   } else if (!jugando()) autopilot();
   const usaAuto = !jugando() || ctl === 'auto';
+  if (usaAuto && car.muerto) {
+    // motor fundido: no hay nafta que valga
+    inp.gas = 0;
+    car.f.rpm *= Math.exp(-dt * 3);
+  }
   if (usaAuto) car.update(dt, inp);
+  else if (car.f.suelto) (car.f.arrastre(dt), car.sinc(dt));
   else if (Math.abs(car.v) > 0.02) car.update(dt, {...NADA, brake: 1});
   else car.sinc(dt);
-  if (jugando() && ctl === 'moto') moto.update(dt, inp);
+  if (moto.tirada) {
+    moto.rodar(dt, chocar, k => snd.choque(k * 0.6));
+    if (moto.raspa && Math.random() < dt * 40)
+      efe.chispas(new T.Vector3(moto.f.x, 0.06, moto.f.z), {x: moto.tirada.vx * 0.12, z: moto.tirada.vz * 0.12}, 3, 2);
+  } else if (jugando() && ctl === 'moto') moto.update(dt, inp);
   else if (Math.abs(moto.v) > 0.02) moto.update(dt, {...NADA, brake: 1});
   else moto.sinc(dt);
-  if (enPie()) andar(dt);
-  const P = enPie() ? pie : v ? v.p : car.p;
+  if (enPie() && !historia.quieto) andar(dt);
+  const P = enPie() ? pie : vuelo ? vuelo.p : veh() ? veh().p : car.p;
+  for (const c of flota) {
+    if (c === car) continue;
+    if (c.f.suelto) {
+      c.f.arrastre(dt);
+      if (!c.f.suelto) sombraPend = true;
+    }
+    if (c.piloteado) {
+      c.update(dt, c.piloteado); // lo maneja Benjamín
+      continue;
+    }
+    c.sinc(dt);
+  }
+  for (const p of parados) {
+    if (p.adoptado) continue;
+    p.update(dt);
+    if (p.f.frenado) {
+      p.f.frenado = false;
+      sombraPend = true;
+    }
+  }
+  // golpes que dejó anotados la física en este cuadro
+  if (jugando()) {
+    for (const c of [...flota, ...parados]) {
+      const e = c.f.ev;
+      if (!e) continue;
+      c.f.ev = null;
+      if (!c.adoptado) golpear(c, e, c === car && ctl === 'auto');
+    }
+    const e = moto.f.ev;
+    moto.f.ev = null;
+    if (e && ctl === 'moto' && !e.o?.persona) {
+      golpear(moto, e, true);
+      if (e.v > 5.2) volar(e);
+    }
+  } else for (const c of flota) c.f.ev = null;
+  const pat = escena(dt);
+  efe.update(dt, S.cam, q => snd.arbol(q));
+  let si = 0;
+  for (const c of [...flota, ...parados])
+    if (c.alarma > 0 && !c.adoptado) si = Math.max(si, 0.05 / (1 + S.cam.position.distanceTo(c.p) * 0.06));
+  snd.sirena(si);
+  if (escondite.update(dt, enPie() ? pie : v ? v.p : car.p, () => snd.golpecito(700, 1.2, 0.3, 0.9))) {
+    if (jugando()) say('Encontraste el auto escondido. Subite, soltá el acelerador de golpe y escuchá.', 5200);
+  }
+  calle.update(dt, [P, ...flota.map(c => ({x: c.p.x, z: c.p.z, v: c.v}))]);
   const obs = [
-    {x: car.p.x, z: car.p.z, v: car.v, w: 2.0, l: 4.6},
+    ...flota.map(c => ({x: c.p.x, z: c.p.z, v: c.v, w: 2.0, l: 4.6})),
     {x: moto.p.x, z: moto.p.z, v: moto.v, w: 1.0, l: 3.2},
   ];
   if (enPie()) obs.push({x: pie.x, z: pie.z, v: 0, w: 0.55, l: 1.25});
+  if (!vecino.dentro) obs.push({x: vecino.x, z: vecino.z, v: 0, w: 0.6, l: 1.3});
+  // el señor de la casa blanca: solo le molesta lo que estacionaste vos
+  if (v && jugando() && Math.abs(v.v) > 1.5) v.manejado = 1;
+  vecino.pensar(dt, {
+    ...ALVEC,
+    moto: moto.box,
+    mal: jugando() ? [...flota, moto].find(c => c.manejado && Math.abs(c.v) < 0.5 && enSuFrente(c.p)) : null,
+    pie: historia.presa ?? (enPie() && !historia.activa ? Object.assign(pie, {alto: pie.y + 1.35}) : null),
+  });
+  if (!historia.hijo.dentro) obs.push({x: historia.hijo.x, z: historia.hijo.z, v: 0, w: 0.6, l: 1.3});
+  const sofi = historia.nena;
+  if (!sofi.dentro && !sofi.enCasa) obs.push({x: sofi.x, z: sofi.z, v: 0, w: 0.6, l: 1.3});
+  if (historia.est === 'beso' && !enPie()) historia.terminar();
+  historia.update(dt, S.cam);
+  familia.update(dt, S.cam, enPie());
   people.forEach(p => p.update(dt, obs));
+  historia.gesto();
+  incendio.update(dt, flota, jugando() && ctl === 'auto' ? car : null, S.cam);
+  pieza.update(dt, P, S.cam.position, U.uNight.value, U.uTime.value, {
+    nene() {
+      say('Nene: ¡Abueeelo! ¡Hay alguien en la ventana!', 2600);
+      snd.voz('¡Abueeelo! ¡Hay alguien en la ventana!', 0.9, 1.7);
+    },
+    perro: () => perro.salir(),
+    abuelo: () => vecino.enojar('ventana'),
+  });
+  perro.update(dt, P, p => snd.ladrido(oye(p)));
+  rejas.update(dt, (r, w) => {
+    snd.reja(Math.min(1, w * 0.4));
+    sombraPend = true;
+  });
   world.casa.update(dt, enPie() || (ctl === 'moto' && jugando() && Math.abs(moto.v) < 3) ? P : {x: 1e4, z: 1e4}, ab =>
     snd.puerta(ab),
   );
   // el cuerpo: piloto, conductor o (a pie) solo su sombra
   const ojo = fp();
   piloto.ver(true);
-  if (jugando() && ctl === 'moto') {
+  if (historia.est === 'beso') {
+    // la única vez que te ves de afuera estando a pie
+    piloto.cuerpo(true);
+    piloto.cabeza(true);
+    piloto.aPie(pie.x, pie.y, pie.z, pie.yaw, 0, dt);
+    historia.posar(piloto, dt);
+  } else if (vuelo) {
+    piloto.cuerpo(true);
+    piloto.cabeza(true);
+    piloto.enVuelo(vuelo);
+  } else if (jugando() && ctl === 'moto') {
     piloto.cuerpo(true);
     piloto.cabeza(!ojo);
     piloto.enMoto(moto, U.uTime.value, ojo ? 0 : orb.a * 0.4);
@@ -1272,20 +2167,21 @@ function frame(dt) {
     piloto.cuerpo(true);
     piloto.cabeza(!(ojo || (mode !== 'drive' && SHOTS[shot].in)));
     piloto.enAuto(car);
-    piloto.casco.visible = false;
+    piloto.sinCasco();
   } else {
     piloto.cuerpo(false);
     piloto.cabeza(false);
     piloto.aPie(pie.x, pie.y, pie.z, pie.yaw, pie.v, dt);
+    if (pie.fijo) piloto.ver(false); // la sombra de alguien parado arriba del sillón quedaría rara
   }
   if (v && v.hit > 0.12 && U.uTime.value - lastHit > 0.4) {
     lastHit = U.uTime.value;
-    snd.thud(v.hit);
-    shake = v.hit;
+    shake = Math.max(shake, v.hit);
   }
   camera(dt);
   sombras();
   lod();
+  farolFuego();
   avisoUso();
   const kh = v ? Math.abs(v.v) * 3.6 : 0;
   $('kmh').textContent = Math.round(kh);
@@ -1294,13 +2190,21 @@ function frame(dt) {
   const techo = enPie() ? (world.casa.ambiente(pie) ? 'casa' : world.chino.adentro(pie) ? 'chino' : null) : null,
     vol = q => 1 / (1 + Math.max(0, S.cam.position.distanceTo(q.p) - 3) * 0.25);
   snd.update({
-    auto: {rpm: car.f.rpm, gas: car.f.gas, on: usaAuto, vol: vol(car)},
+    fuego: incendio.ruido,
+    tele: familia.vol,
+    auto: {
+      rpm: car.f.rpm,
+      gas: car.f.larga ? 0.9 : car.f.gas,
+      on: usaAuto && !car.muerto,
+      vol: vol(car),
+      abierto: car.corsa,
+    },
     moto: {rpm: moto.f.rpm, gas: moto.f.gas, on: jugando() && ctl === 'moto', vol: vol(moto)},
     v: v ? v.v : mode === 'drive' ? 0 : car.v,
     tipo: jugando() ? ctl : 'auto',
     cabina: (ojo && ctl === 'auto') || (!jugando() && SHOTS[shot].in) ? 1 : 0,
     techo,
-    derrape: v && ctl === 'auto' ? sm(Math.abs(car.f.v), 1.0, 3.2) + (inp.hand && Math.abs(car.v) > 4 ? 0.7 : 0) : 0,
+    derrape: pat,
   });
   // espejos: los del vehículo en uso, o el del baño si estás adentro
   const b = enPie() && world.casa.ambiente(pie) === 'banio';

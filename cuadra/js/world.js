@@ -403,7 +403,7 @@ function gwindow(o, d, th = 0.16) {
         fr,
         'ftu',
       );
-  B.quad('glass', [u, y, -k], [u + w, y, -k], [u + w, y + h, -k], [u, y + h, -k]);
+  if (!o.sinv) B.quad('glass', [u, y, -k], [u + w, y, -k], [u + w, y + h, -k], [u, y + h, -k]);
   const cc = pick([C('#d8cfbd'), C('#e8e4da'), C('#b9ac98'), C('#c7b8a4')]);
   const op = o.open ?? rr(0.1, 0.6);
   if (!o.hueca)
@@ -743,6 +743,27 @@ function altillo(a, b, d, y, c = '#e4e2da', dark) {
     ? roofMetal(a - 0.25, b + 0.25, d - 0.35, y1, 1.3, 0.22, '#1c1e21', '#1c1e21')
     : roofFront(a - 0.22, b + 0.22, d - 0.32, y1, 1.25, 0.3, {lum: 0.36});
 }
+// tramos de reja: qué pedazo de la malla de metal ocupa cada uno y qué caja lo hace sólido (los usa rejas.js)
+const TRAMOS = [];
+function tramo(a, b, d, H, lo, dibuja) {
+  const g = B.buf('metal'),
+    v0 = g.p.length / 3,
+    i0 = g.i.length;
+  dibuja();
+  solids(a, b, d, d + 0.25);
+  TRAMOS.push({
+    key: B.key,
+    v0,
+    v1: g.p.length / 3,
+    i0,
+    i1: g.i.length,
+    box: col.b.at(-1),
+    lo,
+    y0: 0.2,
+    alto: H,
+    tope: lo > 0.15 ? 1.2 : 1.52,
+  });
+}
 function solids(u0, u1, d0, d1) {
   solid('', u0, u1, d0, d1);
 }
@@ -779,7 +800,7 @@ export function real(w, s) {
       if (o.fr) o.fr = hx(o.fr);
       if (o.rollC) o.rollC = hx(o.rollC);
       if (o.rejC) o.rejC = hx(o.rejC);
-      o.hueca = s.hueca;
+      o.hueca ??= s.hueca;
       if (o.k === 'win') gwindow(o, d, 0.18);
       else if (o.k === 'door') gdoor(o.u, o.w, o.h, d, hx(o.c || '#6b4020'));
       else if (o.k === 'gar' && !s.hueca) garageDoor(o.u, o.w, o.y, o.h, d + 0.1, o.t || 'slat', hx(o.c || '#7a5430'));
@@ -909,13 +930,19 @@ export function real(w, s) {
     if (lo && t !== 'gate') B.box(o.lm || 'plaster', a, b, 0.1, lo + 0.1, d, d + 0.2, hx(o.lc || '#c9c5b8'), 'ftlrb');
     if (t === 'bars' || t === 'gate') {
       const y = t === 'gate' ? 0.24 : lo ? lo + 0.1 : 0.2;
-      bars(a, b, y, H, d + 0.1, k, o.st || 0.125, o.r || 0.009);
       const n = Math.max(1, Math.round((b - a) / (o.pp || 2.4)));
-      for (let i = 0; i <= n; i++) {
-        const u = a + ((b - a) * i) / n,
+      // cada paño entre dos parantes es un tramo aparte: se puede romper sin tirar los demás
+      for (let i = 0; i < n; i++) {
+        const u0 = a + ((b - a) * i) / n,
+          u1 = a + ((b - a) * (i + 1)) / n,
           q = o.pr || 0.038;
-        B.box('metal', u - q, u + q, 0.1, H + 0.12, d + 0.1 - q, d + 0.1 + q, k, 'fblrt');
+        tramo(u0, u1, d, H, t === 'gate' ? 0 : lo, () => {
+          bars(u0, u1, y, H, d + 0.1, k, o.st || 0.125, o.r || 0.009);
+          for (const u of i === n - 1 ? [u0, u1] : [u0])
+            B.box('metal', u - q, u + q, 0.1, H + 0.12, d + 0.1 - q, d + 0.1 + q, k, 'fblrt');
+        });
       }
+      continue;
     }
     if (t === 'rail') {
       for (let i = 0; i < 6; i++) {
@@ -1640,6 +1667,7 @@ export function buildWorld(scene) {
       m.receiveShadow = true;
       m.userData.st = 1;
       m.userData.mat = n;
+      if (n === 'metal') for (const r of TRAMOS) if (r.key === k) r.malla = m;
       q.computeBoundingSphere();
       if (n === 'glass') m.renderOrder = 3;
       scene.add(m);
@@ -1687,7 +1715,7 @@ export function buildWorld(scene) {
     m.castShadow = true;
     scene.add(m);
   }
-  return {tileGroups, barrio, chino, casa: casaInt, plano: K.plano, chunks: meshes};
+  return {tileGroups, barrio, chino, casa: casaInt, plano: K.plano, chunks: meshes, rejas: TRAMOS};
 }
 // altura del piso en (x,z): la usan las ruedas, los pies y el pasto. Es la distancia al cordón más cercano convertida en escalón
 const escalon = d => {

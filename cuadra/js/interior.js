@@ -952,31 +952,34 @@ export function construirInterior(scene, K) {
     out_mon = [m1, m2];
   }
   // --- pieza matrimonial ---
+  let colcha;
   {
     const X = -20.15,
       w = 1.42;
     bx('mueble', X - w / 2, X + w / 2, y + 0.1, y + 0.28, 7.08, 9.0, MD, 0.01);
     bx('mueble', X - w / 2 - 0.03, X + w / 2 + 0.03, y, y + 1.05, 8.98, 9.03, MD, 0.01);
     alm(X, y + 0.37, 8.03, w - 0.04, 0.22, 1.88, CR, [0, 0, 0], 8);
-    put(
-      'tela',
-      malla(
-        (u, v) => {
-          const a = (u - 0.5) * 2,
-            z = 7.06 + v * 1.32,
-            dr = Math.pow(Math.abs(a), 10) + (v < 0.04 ? (1 - v / 0.04) ** 2 * 0.8 : 0);
-          return [
-            X + a * (w / 2 + 0.02),
-            y + 0.5 - dr * 0.26 + Math.sin(a * 9 + z * 6) * 0.007 + Math.sin(z * 17 + a * 4) * 0.004,
-            z,
-          ];
-        },
-        30,
-        30,
-        true,
-      ),
-      C('#8c6a5a'),
+    const cg = malla(
+      (u, v) => {
+        const a = (u - 0.5) * 2,
+          z = 7.06 + v * 1.32,
+          dr = Math.pow(Math.abs(a), 10) + (v < 0.04 ? (1 - v / 0.04) ** 2 * 0.8 : 0);
+        return [
+          X + a * (w / 2 + 0.02),
+          y + 0.5 - dr * 0.26 + Math.sin(a * 9 + z * 6) * 0.007 + Math.sin(z * 17 + a * 4) * 0.004,
+          z,
+        ];
+      },
+      30,
+      30,
+      true,
     );
+    cg.setAttribute(
+      'color',
+      new T.Float32BufferAttribute(Array.from({length: cg.attributes.position.count}, () => C('#8c6a5a')).flat(), 3),
+    );
+    colcha = new T.Mesh(cg, MAT.tela);
+    colcha.receiveShadow = true;
     for (const s of [-0.34, 0.34]) alm(X + s, y + 0.56, 8.72, 0.58, 0.14, 0.38, BLANCO, [-0.18, 0, 0], 3.4);
     caja(X - w / 2 - 0.03, X + w / 2 + 0.03, 7.05, 9.05);
     for (const s of [-1, 1]) {
@@ -1391,6 +1394,7 @@ export function construirInterior(scene, K) {
       led: new T.MeshStandardMaterial({color: 0x000000, emissive: 0x2f7bff, emissiveIntensity: 1.2}),
     };
   const g = new T.Group();
+  g.add(colcha);
   g.name = 'casa';
   scene.add(g);
   const ms = Q.montar('m', MM, g, {sinSombra: ['led', 'calido']});
@@ -1618,7 +1622,7 @@ export function construirInterior(scene, K) {
     },
     [Xd(14.3), Xd(14.1), ...P.fondo],
   );
-  // portón de la calle: dos hojas de tablas claras con una franja de vidrio cada una, como el de la foto
+  // portón de la calle: dos hojas de tablas claras con una franja de vidrio cada una
   const tablas = w => add => {
     const n = Math.round(w / 0.105);
     for (let i = 0; i < n; i++) add(box([(w * (i + 0.5)) / n, 1.08, 0.021], [w / n - 0.01, 2.1, 0.012], 0.003), mF);
@@ -1654,6 +1658,8 @@ export function construirInterior(scene, K) {
   return {
     puertas,
     espejo,
+    colcha,
+    color: C,
     grupo: g,
     ambiente(p) {
       for (const k in AMB) {

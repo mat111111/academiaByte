@@ -231,6 +231,7 @@ export class Lote {
       const m = new T.Mesh(mergeGeometries(this.g[grupo][k]), M[k]);
       m.castShadow = !(o.sinSombra || []).includes(k);
       m.receiveShadow = true;
+      m.name = k;
       if ((o.ultimo || []).includes(k)) m.renderOrder = 6;
       padre.add(m);
       out[k] = m;

@@ -885,7 +885,7 @@ export function construirBarrio(scene, K) {
     }
   }
 
-  // --- árboles medidos en las fotos: [tipo, x, z, escala, giro, tinte] ---
+  // --- árboles: [tipo, x, z, escala, giro, tinte] ---
   const EU = [0.8, 0.86, 0.66],
     EU2 = [0.92, 0.92, 0.62];
   trees.push(
